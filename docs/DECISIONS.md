@@ -26,3 +26,13 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context:** the release workflow can sign the APK and RPK from repository secrets, but that means uploading the signing keys to GitHub, a decision only the owner can take.
 - **Decision:** until the owner decides, release artifacts are built and signed locally with `scripts/` and uploaded with `gh release`; the CI release workflow stays in place and skips signing when the secrets are absent.
 - **Consequences:** no key leaves the machine; releases need this machine. Revisit at v1.0.0.
+
+## ADR-04 — Watchface spec clarifications
+
+- **Context:** the asset work raised four open points in the Orbit spec.
+- **Decision:**
+  1. The ring anchors at 0.15 and 0.65 follow the low and high settings, so the target band always covers the same arc and the static ring layer never needs regenerating (matches `watchface/src/glyco.lua`).
+  2. The stale strike-through is as wide as the value text plus 16 px, at least 140 px.
+  3. AOD shows only the time, the value and the arrow, as the spec says; no date, no delta.
+  4. The battery icon uses 20 % steps; the text gives the exact value.
+- **Consequences:** the designer records these in `docs/design/watchface.md`.
