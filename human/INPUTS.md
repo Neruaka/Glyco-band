@@ -73,4 +73,4 @@ This file is maintained by Frederick only.
 
 Newest first.
 
-—
+- **2026-12-06 — Real weather on the watchface too.** With fallback A (Gadgetbridge + weather channel), I would like the watchface to keep showing the real weather if possible: at least the current temperature and the weather condition icon, and today's min/max if there is room. Priority: glucose first. Weather is a nice-to-have and must never take a field that the glucose value, the trend or the data age needs. If both cannot fit in the weather fields, tell me in a checkpoint and drop the weather.
