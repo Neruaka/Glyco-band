@@ -5,6 +5,31 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 
 <!-- checkpoints go below this line -->
 
+## CP-10 — Install the Orbit face with the steps fix
+- **Status:** open
+- **Opened:** 2026-12-06
+
+### Why
+In CP-09 the Orbit face showed `3 840` steps. The band stores its own data sources multiplied by 256 (like battery and weather), and Orbit showed the raw step value instead of dividing it. The rebuilt face divides steps and sleep by 256. This checkpoint checks that the steps shown are the band's own steps. About 10 minutes. Keep Gadgetbridge and Glyco Bridge running as in CP-09.
+
+### Steps
+1. Wear the band. On the band, open the steps screen (activity) and note its step count, called **A** below.
+2. Copy `\\wsl$\kali-linux\home\fred\glyco-band\dist\faces\glyco-orbit-test.face` to the phone. It is a new build (79 488 bytes) that replaces the CP-09 one.
+3. In Gadgetbridge: the band → App Manager (watchfaces) → **+** → pick the file. Select it on the band.
+4. Wait for the next glucose reading (up to 5 minutes), then note the steps shown at the bottom of the Orbit face, called **B**.
+5. Walk about 50 steps. Note the band's own count again (**A2**) and the Orbit steps (**B2**). Orbit may need up to a minute to refresh.
+6. Only if B or B2 is far from A or A2: copy `\\wsl$\kali-linux\home\fred\glyco-band\dist\faces\glyco-probe4.face` to the phone, install and select it the same way, and copy the three lines that start with `steps`, `sleep` and `battery`. Then select the Orbit face again.
+
+Step and battery counts are not glucose readings and need not be hidden. Do not write any glucose value: if a photo or a copied line shows one, replace it with `xxx`.
+
+### Question
+1. A, B, A2, B2 (four numbers). Do the Orbit steps match the band's own steps? yes / no (describe)
+2. If you ran step 6: the `steps`, `sleep` and `battery` lines of the probe.
+3. Anything else wrong on Orbit (time, date, value, arrow, age, ring, battery)? none / describe.
+
+### Answer
+_(pending)_
+
 ## CP-09 — Switch the band to Gadgetbridge and test the weather channel
 - **Status:** open
 - **Opened:** 2026-12-06
