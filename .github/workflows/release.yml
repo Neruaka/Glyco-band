@@ -44,6 +44,16 @@ jobs:
         working-directory: band-app
         run: npm ci
 
+      - name: Cache XMS SDK
+        if: hashFiles('android/gradlew') != ''
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: android/app/libs
+          key: xms-sdk-${{ hashFiles('android/scripts/fetch-xms-sdk.sh') }}
+      - name: Fetch XMS SDK
+        if: hashFiles('android/gradlew') != ''
+        run: ./android/scripts/fetch-xms-sdk.sh
+
       - name: Verify
         run: ./scripts/verify.sh
 
@@ -100,7 +110,7 @@ jobs:
         run: rm -f band-app/sign/release/private.pem band-app/sign/release/certificate.pem
 
       - name: Package watchface
-        if: hashFiles('watchface/src/*.lua') != ''
+        if: hashFiles('watchface/src/orbit.lua') != ''
         env:
           VERSION: ${{ steps.v.outputs.version }}
         run: ./scripts/package-watchface.sh "$VERSION"
