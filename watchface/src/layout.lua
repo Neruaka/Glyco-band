@@ -88,24 +88,35 @@ function L.fmt_date(wday, day, month, lang)
   return string.format("%s %d %s", d[wday], day, m[month])
 end
 
--- The scale of the raw data source values is unproven (hypotheses, see orbit.lua).
--- Battery: the 8 Pro sample divides the raw value by 256 (raw 100 % = 25600).
+-- Data source values are fixed point: raw = value * DATA_SCALE (seen on the band: battery
+-- 55 % = 14080, the weather fields, and a step counter of 15 = 3840). The scale is a setting
+-- of the face; sleep unit (minutes or seconds after scaling) is still unverified.
+L.DATA_SCALE = 256
+
+function L.scaled(v)
+  if type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge then return nil end
+  return math.floor(v / L.DATA_SCALE + 0.5)
+end
+
+-- Battery: values up to 100 are taken as a plain percentage (samples report raw/256).
 function L.battery_from_raw(v)
   if type(v) ~= "number" or v ~= v then return nil end
-  if v > 100 then return math.floor(v / 256) end
+  if v > 100 then return L.scaled(v) end
   return v
 end
 
 function L.steps_from_raw(v)
-  if type(v) ~= "number" or v ~= v or v < 0 then return nil end
-  return math.floor(v)
+  local n = L.scaled(v)
+  if n == nil or n < 0 then return nil end
+  return n
 end
 
--- mode "minutes": raw is minutes; "seconds": raw is seconds.
+-- mode "minutes": scaled value is minutes; "seconds": scaled value is seconds.
 function L.sleep_minutes_from_raw(v, mode)
-  if type(v) ~= "number" or v ~= v or v <= 0 then return nil end
-  if mode == "seconds" then return math.floor(v / 60) end
-  return math.floor(v)
+  local n = L.scaled(v)
+  if n == nil or n <= 0 then return nil end
+  if mode == "seconds" then return math.floor(n / 60) end
+  return n
 end
 
 return L

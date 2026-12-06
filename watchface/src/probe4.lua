@@ -34,10 +34,22 @@ if dataman_ok and type(dataman) == "table" then
   end
 end
 
+-- Raw values of the health and battery sources, to check which one feeds which widget.
+local extra = { steps = nil, sleep = nil, battery = nil }
+local EXTRA_SOURCES = { steps = "healthStepCount", sleep = "healthSleepDuration", battery = "systemStatusBattery" }
+if dataman_ok and type(dataman) == "table" then
+  for key, name in pairs(EXTRA_SOURCES) do
+    pcall(dataman.subscribe, name, root, function(_, value) extra[key] = value end)
+  end
+end
+
 local function render()
   local ok, lines = pcall(function()
     local now = os.time()
     local l = weather.debug_lines(raw, now)
+    for _, key in ipairs({ "steps", "sleep", "battery" }) do
+      l[#l + 1] = key .. "=" .. tostring(extra[key]) .. " (" .. EXTRA_SOURCES[key] .. ")"
+    end
     l[#l + 1] = rm_line
     l[#l + 1] = "dataman: " .. tostring(dataman_ok)
     return l
