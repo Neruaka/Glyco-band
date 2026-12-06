@@ -35,7 +35,7 @@ Answered 2026-12-06.
 3. Anything else wrong on Orbit: **none** (time, date, value, arrow, age, ring and battery look right).
 
 ## CP-09 — Switch the band to Gadgetbridge and test the weather channel
-- **Status:** open
+- **Status:** closed
 - **Opened:** 2026-12-06
 
 ### Why
