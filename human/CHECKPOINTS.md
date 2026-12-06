@@ -38,7 +38,7 @@ CP-01 showed that the Mi Fitness mod uploader refuses a zip of the `.face` and `
 _(pending)_
 
 ## CP-03 — Fix the Android signing settings
-- **Status:** answered
+- **Status:** closed
 - **Opened:** 2026-12-06
 
 ### Why
@@ -67,7 +67,7 @@ Answered 2026-12-06.
 3. Glyco Bridge: **yes**, Start tapped and notifications allowed; the phone was left unlocked. No other dialog was reported.
 
 ## CP-02 — Two quick checks and one permission for installing the band app
-- **Status:** answered
+- **Status:** closed
 - **Opened:** 2026-12-06
 
 ### Why
@@ -91,7 +91,7 @@ Answered 2026-12-06.
 3. Helper program over adb to open the hidden install page: **yes**. Nothing may be installed on the band until a later checkpoint says so.
 
 ## CP-01 — Phone access, first watchface on the band, custom app install
-- **Status:** answered
+- **Status:** closed
 - **Opened:** 2026-12-06
 
 ### Why
