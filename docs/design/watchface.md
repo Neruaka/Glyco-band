@@ -37,7 +37,9 @@ All text must fit at the extreme values below without overlapping the ring.
 | 250 | 0.85 |
 | ≥ 400 | 1.00 |
 
-- Layers, back to front: full track (`track`), target band between the low and high thresholds (`zone`), two 1.5 px tick marks at the thresholds (`muted`), the value arc from 0 to the current value (state color, 90 % opacity), and a marker ring at the current value (radius 11, 4 px stroke in state color, black fill).
+- The 70 and 180 anchors are the low and high settings, not fixed values: the target range always covers fractions 0.15 → 0.65, so the pre-rendered static layer stays valid for any thresholds (ADR-04).
+
+- Layers, back to front: full track (`track`), target band between the low and high thresholds (`zone`), two 1.5 px tick marks at the thresholds (`muted`), the value arc from 0 to the current value (state color, 90 % opacity; `stale` color at 35 % opacity when stale), and a marker ring at the current value (radius 11, 4 px stroke in state color, black fill).
 - The thresholds come from the settings at the top of `main.lua` (defaults 70 and 180), never hard-coded in drawing code.
 
 ## Colors
@@ -62,9 +64,10 @@ Color is never the only signal: the arrow, the ring position and the strike-thro
 | State | Rule | Rendering |
 | --- | --- | --- |
 | Fresh | age ≤ 10 min | value in state color, full ring |
-| Stale | 10 min < age ≤ 30 min | value and arc in `stale`, value struck through (4 px line), age text in `ink` |
+| Stale | 10 min < age ≤ 30 min | value and arc in `stale`, value struck through (4 px line, as wide as the value text + 16 px, at least 140 px), age text in `ink` |
 | Very stale | age > 30 min, no data, or invalid data | value shows `---`, no value arc, no arrow, age text says how old the last value is (or "no data") |
 | Low battery | battery < 20 % | battery icon in `high` color |
+| Battery level | battery ≥ 20 % | icon fill in 20 % steps; the text gives the exact value |
 | Sleep unavailable | the sleep data source returns nothing | the sleep column shows `--` |
 
 ## Trend arrows
@@ -100,9 +103,19 @@ Draw arrows as small PNG images (the system font may not contain these glyphs).
 
 ## AOD (always-on) variant
 
-Time (same position) and glucose value with arrow only, in `muted`, no ring, no bottom row. Stale and very-stale rules still apply.
+Time (same position) and glucose value with arrow only, in `muted`: no date, no delta, no age, no ring, no bottom row. Stale and very-stale rules still apply.
 
 ## Performance
 
 - Redraw on a 15–30 s timer; pause it in `pageOnPause` and resume it in `pageOnResume`.
 - Pre-render static layers (track, zone, ticks) once; only the value arc, marker and texts change.
+
+## Clarifications (ADR-04)
+
+Recorded after the first asset pass (see `docs/DECISIONS.md`, ADR-04, and `assets.md`); none of them changes the validated look.
+
+1. Ring anchors follow the threshold settings, so `ring_static.png` never needs regenerating. Reason: the spec gives the target range half of the ring whatever the thresholds.
+2. Stale strike-through width = value text width + 16 px, minimum 140 px. Reason: a fixed 140 px line does not cover a 3-digit value such as `401`.
+3. AOD shows the time, the value and the arrow only. Reason: the spec listed them as the only AOD elements; the date and delta are left out to keep the AOD minimal.
+4. Battery icon fill in 20 % steps (`icon_battery_20` … `icon_battery_100`, `icon_battery_low` under 20 %). Reason: a few pre-rendered images instead of a drawn fill; the exact value is in the text.
+5. Stale value arc at 35 % opacity (90 % when fresh). Reason: as in the validated mockup, the arc steps back so the eye goes to the struck-through value and the `ink` age text; the dimming is a second, non-color signal of staleness.

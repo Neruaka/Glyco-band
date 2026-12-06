@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="228" height="196" viewBox="0 0 228 196">
+<!-- static ring layer, thresholds 70/180 mg/dL; place at x=54, y=148 on the 336x480 screen -->
+<path d="M40.46 187.54 A104 104 0 1 1 187.54 187.54" fill="none" stroke="#1C2329" stroke-width="10" stroke-linecap="round"/>
+<path d="M10.32 122.16 A104 104 0 0 1 181.54 34.92" fill="none" stroke="#173A31" stroke-width="10"/>
+<line x1="19.29" y1="121.45" x2="1.35" y2="122.87" stroke="#8A96A3" stroke-width="1.5"/><line x1="175.70" y1="41.76" x2="187.39" y2="28.07" stroke="#8A96A3" stroke-width="1.5"/>
+</svg>
