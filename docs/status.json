@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-06T13:54:24Z",
+  "updated": "2026-12-06T14:23:33Z",
   "milestone": "feat/phase-4-spike",
-  "summary": "Bootstrap merged; spike app, band app and probe watchface are built and wait for the owner to install them.",
+  "summary": "Spike built; phone app and band app share the owner signature; waiting for the owner to install the probe watchface and the signed phone app.",
   "phases": [
     {
       "n": 0,
@@ -53,9 +53,9 @@
     {
       "id": "android",
       "name": "Android app",
-      "progress": 30,
-      "state": "blocked",
-      "note": "Spike app built; signing password to fix (CP-03)"
+      "progress": 45,
+      "state": "in progress",
+      "note": "Owner-signed build ready, same certificate as the band app; owner reinstalls it (CP-05)"
     },
     {
       "id": "bandapp",
@@ -67,9 +67,9 @@
     {
       "id": "watchface",
       "name": "Watchface",
-      "progress": 35,
+      "progress": 45,
       "state": "in progress",
-      "note": "Probe face staged; Orbit v1 layer in progress"
+      "note": "Probe face and uploader packaging ready (CP-04); Orbit v1 layer written"
     },
     {
       "id": "design",
