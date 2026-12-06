@@ -42,8 +42,29 @@ CP-04 proved the watchface route. Our band app was embedded in the probe face bu
 2. Transcribe the three pages (or as much as you can read): page 1 (`SCRIPT_PATH`, `ls /`, `ls /data`, lines with `glyco` or `watchdrip`), page 2 (`ls /bin`, `uname`, `ps`, the watchdrip folder and manifest), page 3 (every `name=value` weather line).
 
 ### Answer
-_(pending)_
+Partial answer, 2026-12-06: **probe v2** (installed before this checkpoint switched to v3). Probe v3 comes next.
 
+1. Probe v2 installed: **yes**, through the local path, no error.
+2. Probe v2 screen after 30 s (one photo, the whole output fits on screen; `..` marks lines cut by the probe itself, `…` marks text cut at the screen edge):
+
+time 16:01:23 t=1796569283
+SP /data/app/watchface/market/L0000000003//lua/
+os.execute:true popen:true time:true
+ls /: 62b exec 0
+/: data/ dev/ etc/ log/ mnt/ proc/ system/ tmp/ var/
+ls /data: 168b exec 0
+/data: glyco_probe.tmp quickapp/ cache/ media_manage_data.bin app/ power_event/
+ls -R /data/app: 12692b exec 0
+..face/market/L0000000003/lua/glyco.lua
+..om.neruaka.glycoband.release.0.1.0.rpk
+..om.neruaka.glycoband.release.0.1.0.rpk
+ls -R /data/quickapp: 53b exec 0
+no file at #1,2,3,4,5,6,7,8,9,10 ; /data/app/com.neruaka.glycoband/files/glyco.json: Unknown error 2
+no file found
+
+- No line contains `watchdrip`.
+- Two lines mention our band app package (`…om.neruaka.glycoband.release.0.1.0.rpk`), so the `.rpk` does reach the band inside `/data/app`, even though no app appears in the band app list. This corrects the guess in the CP-04 answer that the app was probably not embedded.
+- `/data` contains `glyco_probe.tmp`.
 
 ## CP-05 — Reinstall Glyco Bridge with your signature, open the installer page
 - **Status:** closed
