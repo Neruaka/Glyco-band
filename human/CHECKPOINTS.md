@@ -6,7 +6,7 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 <!-- checkpoints go below this line -->
 
 ## CP-11 — Install the Orbit face with larger text
-- **Status:** open
+- **Status:** answered
 - **Opened:** 2026-12-06
 
 ### Why
@@ -37,7 +37,12 @@ Do not write any glucose value: if a photo shows one, hide it or replace it with
 4. Go for the v1.0.0 release with this face? go / change first (describe)
 
 ### Answer
-_(pending)_
+Answered 2026-12-06: **change first**.
+
+1. Date: still a bit small. Make it **2 px larger (21 px)** and use a **bold / heavier font weight**.
+2. Age line ("il y a x min"): same request, **2 px larger (18 px)** and **bold / heavier**. The bottom row (steps, sleep, battery: values and icons) is fine as built.
+3. Glucose value, time and ring: no remark; keep them unchanged.
+4. Not yet: rebuild with the two changes above, send a new before/after render and the rebuilt face in a short checkpoint, then v1.0.0 after the owner's go.
 
 ## CP-10 — Install the Orbit face with the steps fix
 - **Status:** answered
