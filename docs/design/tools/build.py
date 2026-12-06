@@ -48,6 +48,19 @@ TRENDS = {  # xDrip+ name -> file stem
     "DoubleDown": "double_down",
 }
 BATTERY_LEVELS = [20, 40, 60, 80, 100]
+
+# Secondary text and bottom row. "v1" is the first validated layout, kept for the
+# before/after comparison; "v2" enlarged the date, age and bottom row; "v3" (current)
+# makes the date and age larger again and demibold (600, MiSans-Demibold on the band).
+LAYOUTS = {
+    "v1": dict(date_size=16, date_y=120, age_size=14, age_y=342,
+               icon=18, batt_w=22, icon_top=409, stat_size=19, stat_y=448),
+    "v2": dict(date_size=19, date_y=123, age_size=16, age_y=343,
+               icon=22, batt_w=27, icon_top=404, stat_size=22, stat_y=449),
+    "v3": dict(date_size=21, date_y=125, date_weight=600, age_size=18, age_y=356, age_weight=600,
+               icon=22, batt_w=27, icon_top=404, stat_size=22, stat_y=449),
+}
+LAYOUT = LAYOUTS["v3"]
 FILL_TOKENS = ["in_range", "high", "very_high", "low", "stale"]
 
 
@@ -185,9 +198,10 @@ def text_width(text, size, weight, spacing=0):
 
 
 # ---------------------------------------------------------------- assets
-def svg_doc(w, h, body):
+def svg_doc(w, h, body, vb=None):
+    vb = vb or f"0 0 {w} {h}"
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
-            f'viewBox="0 0 {w} {h}">\n{body}\n</svg>\n')
+            f'viewBox="{vb}">\n{body}\n</svg>\n')
 
 
 ARROW_STROKE = 2.6
@@ -207,25 +221,25 @@ def arrow_svg(trend, color):
     return svg_doc(22, 22, f'<g {s} transform="rotate({rot} 11 11){scale}">{shape}</g>')
 
 
-def steps_svg(color):
-    return svg_doc(18, 18, f'<g fill="{color}"><ellipse cx="4.2" cy="6.2" rx="3.6" ry="5.5"/>'
-                           f'<ellipse cx="13.8" cy="11.8" rx="3.6" ry="5.5"/></g>')
+def steps_svg(color, px=18):
+    return svg_doc(px, px, f'<g fill="{color}"><ellipse cx="4.2" cy="6.2" rx="3.6" ry="5.5"/>'
+                           f'<ellipse cx="13.8" cy="11.8" rx="3.6" ry="5.5"/></g>', "0 0 18 18")
 
 
-def sleep_svg(color):
-    return svg_doc(18, 18,
+def sleep_svg(color, px=18):
+    return svg_doc(px, px,
                    '<defs><mask id="m"><rect width="18" height="18" fill="#fff"/>'
                    '<circle cx="12.6" cy="5.4" r="6.2" fill="#000"/></mask></defs>'
-                   f'<circle cx="8.6" cy="9.4" r="7.6" fill="{color}" mask="url(#m)"/>')
+                   f'<circle cx="8.6" cy="9.4" r="7.6" fill="{color}" mask="url(#m)"/>', "0 0 18 18")
 
 
-def battery_svg(color, level):
+def battery_svg(color, level, w=22, h=18):
     fill_w = 14 * level / 100
-    return svg_doc(22, 18,
+    return svg_doc(w, h,
                    f'<rect x="1" y="3.5" width="18" height="11" rx="2.5" fill="none" '
                    f'stroke="{color}" stroke-width="1.6"/>'
                    f'<rect x="19.5" y="7" width="2" height="4" rx="1" fill="{color}"/>'
-                   f'<rect x="3" y="5.5" width="{fill_w:.1f}" height="7" rx="1.2" fill="{color}"/>')
+                   f'<rect x="3" y="5.5" width="{fill_w:.1f}" height="7" rx="1.2" fill="{color}"/>', "0 0 22 18")
 
 
 def ring_static_svg(low, high, mapping="thresholds"):
@@ -267,11 +281,12 @@ def build_assets(low=70, high=180, mapping="thresholds"):
         write_asset(f"arrow_{stem}", arrow_svg(trend, C["white"]), 22, 22)
         for st in ARROW_STATES:
             write_asset(f"arrow_{stem}_{st}", arrow_svg(trend, C[st]), 22, 22)
-    write_asset("icon_steps", steps_svg(C["muted"]), 18, 18)
-    write_asset("icon_sleep", sleep_svg(C["muted"]), 18, 18)
+    ip, bw = LAYOUT["icon"], LAYOUT["batt_w"]
+    write_asset("icon_steps", steps_svg(C["muted"], ip), ip, ip)
+    write_asset("icon_sleep", sleep_svg(C["muted"], ip), ip, ip)
     for lv in BATTERY_LEVELS:
-        write_asset(f"icon_battery_{lv}", battery_svg(C["muted"], lv), 22, 18)
-    write_asset("icon_battery_low", battery_svg(C["high"], 15), 22, 18)
+        write_asset(f"icon_battery_{lv}", battery_svg(C["muted"], lv, bw, ip), bw, ip)
+    write_asset("icon_battery_low", battery_svg(C["high"], 15, bw, ip), bw, ip)
     write_asset("ring_static", ring_static_svg(low, high, mapping), RING_W, RING_H)
     # Full-screen solid fills for an ImageBar-based value arc (the widget masks
     # the image into the arc). Opaque state colors; opacity is applied at runtime.
@@ -297,8 +312,9 @@ def battery_icon(pct):
     return f"icon_battery_{min(100, (pct // 20) * 20)}"
 
 
-def screen_svg(s, layers=("ring", "content")):
+def screen_svg(s, layers=("ring", "content"), lay=None):
     """s: dict describing one screen state. Returns an SVG string 336x480."""
+    L = lay or LAYOUT
     aod = s.get("aod", False)
     age = s.get("age_min", 2)
     value = s.get("value")
@@ -330,7 +346,7 @@ def screen_svg(s, layers=("ring", "content")):
         time_col = C["muted"] if aod else C["ink"]
         txt(168, 92, 64, 600, time_col, s.get("time", "14:32"), -1)
         if not aod:
-            txt(168, 120, 16, 400, C["muted"], s.get("date", "dim. 6 déc."))
+            txt(168, L["date_y"], L["date_size"], L.get("date_weight", 400), C["muted"], s.get("date", "dim. 6 déc."))
         vtext = "---" if very_stale else str(value)
         vcol = C["muted"] if aod else col
         txt(168, 282, 78, 700, vcol, vtext, -2)
@@ -354,13 +370,13 @@ def screen_svg(s, layers=("ring", "content")):
                 img(name, 157, 299, 22, 22)
         if not aod:
             age_text = s.get("age_text") or f"il y a {age} min"
-            txt(168, 342, 14, 400, C["ink"] if (stale or very_stale) else C["muted"], age_text)
+            txt(168, L["age_y"], L["age_size"], L.get("age_weight", 400), C["ink"] if (stale or very_stale) else C["muted"], age_text)
             for x, icon, val in ((56, "icon_steps", s.get("steps", "8 412")),
                                  (168, "icon_sleep", s.get("sleep", "7 h 12")),
                                  (280, battery_icon(s.get("battery", 87)), f'{s.get("battery", 87)} %')):
-                iw = 22 if icon.startswith("icon_battery") else 18
-                img(icon, x - iw / 2, 409, iw, 18)
-                txt(x, 448, 19, 600, C["ink"], val)
+                iw = L["batt_w"] if icon.startswith("icon_battery") else L["icon"]
+                img(icon, x - iw / 2, L["icon_top"], iw, L["icon"])
+                txt(x, L["stat_y"], L["stat_size"], 600, C["ink"], val)
 
     bg = '<rect width="336" height="480" fill="#000"/>' if s.get("_bg", True) else ""
     return svg_doc(W, H, bg + "\n" + "\n".join(out))
@@ -386,15 +402,16 @@ STATES = [
      dict(value=128, trend="FortyFiveDown", delta="-5", age_min=4, battery=15)),
     ("09-sleep-unavailable", "sleep unavailable",
      dict(value=143, trend="Flat", delta="0", age_min=2, sleep="--")),
-    ("10-extreme-401", "extremes: 401, 88 888 steps, 10 h 59",
+    ("10-extreme-401", "extremes: 401, 99 999 steps, 10 h 59",
      dict(value=401, trend="DoubleUp", delta="+28", age_min=10, time="23:59",
-          date="mer. 30 sept.", steps=f"88{THIN}888", sleep="10 h 59", battery=100,
+          date="mer. 30 sept.", steps=f"99{THIN}999", sleep="10 h 59", battery=100,
           age_text="il y a 10 min")),
     ("11-extreme-39", "extremes: 39",
      dict(value=39, trend="DoubleDown", delta="-28", age_min=5, time="00:00",
           steps="0", sleep="0 h 00", battery=1)),
     ("12-stale-401", "stale 3-digit (401, 29 min)",
-     dict(value=401, trend="DoubleUp", delta="+28", age_min=29, steps=f"88{THIN}888")),
+     dict(value=401, trend="DoubleUp", delta="+28", age_min=29, steps=f"99{THIN}999",
+          date="mer. 30 sept.", sleep="10 h 59", battery=100)),
     ("13-aod", "AOD (112, Flat)",
      dict(value=112, trend="Flat", age_min=2, aod=True)),
     ("14-aod-stale", "AOD stale (96, 14 min)",
@@ -425,7 +442,27 @@ def build_renders():
         parts.append(f'<text x="{x + cw / 2}" y="{y + ch + 30}" text-anchor="middle" '
                      f'font-family="{FONT}" font-size="18" fill="#5b6670">{caption}</text>')
     rsvg(svg_doc(sw, sh, "\n".join(parts)), os.path.join(RENDERS, "overview.png"))
+    build_before_after()
     print(f"{len(cells)} renders + overview written to {os.path.relpath(RENDERS, ROOT)}")
+
+
+def build_before_after():
+    """Fresh in-range state, first layout (v1) next to the current one (v3).
+    v1 icons are the current icons drawn at their old size (same drawing, scaled)."""
+    s = STATES[0][2]
+    cw, ch, pad = 336, 480, 40
+    parts = [f'<rect width="{pad * 3 + cw * 2}" height="{pad + ch + 60}" fill="#fff"/>',
+             f'<clipPath id="c"><rect width="{cw}" height="{ch}" rx="{SCREEN_RADIUS}"/></clipPath>']
+    for i, (key, caption) in enumerate((("v1", "before (v1)"), ("v3", "after (v3)"))):
+        png = os.path.join(tempfile.mkdtemp(), "s.png")
+        rsvg(screen_svg(s, lay=LAYOUTS[key]), png)
+        x = pad + i * (cw + pad)
+        parts.append(f'<g transform="translate({x},{pad})"><image width="{cw}" height="{ch}" '
+                     f'clip-path="url(#c)" href="{data_uri(png)}"/></g>')
+        parts.append(f'<text x="{x + cw / 2}" y="{pad + ch + 30}" text-anchor="middle" '
+                     f'font-family="{FONT}" font-size="18" fill="#5b6670">{caption}</text>')
+    rsvg(svg_doc(pad * 3 + cw * 2, pad + ch + 60, "\n".join(parts)),
+         os.path.join(RENDERS, "text-size-before-after.png"))
 
 
 # ---------------------------------------------------------------- checks
@@ -484,10 +521,11 @@ def run_checks():
         expect[f"arrow_{stem}"] = (22, 22)
         for st in ARROW_STATES:
             expect[f"arrow_{stem}_{st}"] = (22, 22)
-    expect["icon_steps"] = expect["icon_sleep"] = (18, 18)
+    ip, bw = LAYOUT["icon"], LAYOUT["batt_w"]
+    expect["icon_steps"] = expect["icon_sleep"] = (ip, ip)
     for lv in BATTERY_LEVELS:
-        expect[f"icon_battery_{lv}"] = (22, 18)
-    expect["icon_battery_low"] = (22, 18)
+        expect[f"icon_battery_{lv}"] = (bw, ip)
+    expect["icon_battery_low"] = (bw, ip)
     expect["ring_static"] = (RING_W, RING_H)
     for tok in FILL_TOKENS:
         expect[f"ring_fill_{tok}"] = (W, H)

@@ -6,6 +6,19 @@ local L = {}
 L.SCREEN_W, L.SCREEN_H = 336, 480
 L.CENTER_X, L.CENTER_Y, L.RADIUS = 168, 262, 104
 L.RING_STROKE = 10
+-- Frozen by tests/test_frozen.lua: time, glucose value and ring do not move.
+L.TIME = { baseline = 92, size = 64 }
+L.VALUE = { baseline = 282, size = 78 }
+L.RING_STATIC = { x = 54, y = 148 }
+-- Secondary text and bottom row (design spec clarification 6, text size v2).
+L.DATE = { baseline = 125, size = 21, bold = true }
+L.AGE = { baseline = 356, size = 18, bold = true }
+L.STAT = { baseline = 449, size = 22, cols = { 56, 168, 280 }, label_w = 112 }
+L.ICON_Y = 404
+L.ICON_STEP_W, L.ICON_BATT_W = 22, 27   -- steps/sleep 22x22, battery 27x22
+
+-- x of an icon centered on column `cx`: col - 11 (22 px) or col - 14 (27 px, 13.5 rounded up).
+function L.icon_x(cx, w) return cx - math.floor((w + 1) / 2) end
 L.MARKER_R, L.MARKER_STROKE = 11, 4
 L.STRIKE_H, L.STRIKE_PAD, L.STRIKE_MIN = 4, 16, 140
 L.ARROW_W, L.ARROW_GAP = 22, 6
@@ -88,24 +101,35 @@ function L.fmt_date(wday, day, month, lang)
   return string.format("%s %d %s", d[wday], day, m[month])
 end
 
--- The scale of the raw data source values is unproven (hypotheses, see orbit.lua).
--- Battery: the 8 Pro sample divides the raw value by 256 (raw 100 % = 25600).
+-- Data source values are fixed point: raw = value * DATA_SCALE (seen on the band: battery
+-- 55 % = 14080, the weather fields, and a step counter of 15 = 3840). The scale is a setting
+-- of the face; sleep unit (minutes or seconds after scaling) is still unverified.
+L.DATA_SCALE = 256
+
+function L.scaled(v)
+  if type(v) ~= "number" or v ~= v or v == math.huge or v == -math.huge then return nil end
+  return math.floor(v / L.DATA_SCALE + 0.5)
+end
+
+-- Battery: values up to 100 are taken as a plain percentage (samples report raw/256).
 function L.battery_from_raw(v)
   if type(v) ~= "number" or v ~= v then return nil end
-  if v > 100 then return math.floor(v / 256) end
+  if v > 100 then return L.scaled(v) end
   return v
 end
 
 function L.steps_from_raw(v)
-  if type(v) ~= "number" or v ~= v or v < 0 then return nil end
-  return math.floor(v)
+  local n = L.scaled(v)
+  if n == nil or n < 0 then return nil end
+  return n
 end
 
--- mode "minutes": raw is minutes; "seconds": raw is seconds.
+-- mode "minutes": scaled value is minutes; "seconds": scaled value is seconds.
 function L.sleep_minutes_from_raw(v, mode)
-  if type(v) ~= "number" or v ~= v or v <= 0 then return nil end
-  if mode == "seconds" then return math.floor(v / 60) end
-  return math.floor(v)
+  local n = L.scaled(v)
+  if n == nil or n <= 0 then return nil end
+  if mode == "seconds" then return math.floor(n / 60) end
+  return n
 end
 
 return L

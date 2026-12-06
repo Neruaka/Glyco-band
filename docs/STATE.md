@@ -1,10 +1,10 @@
 # Project state
 
-_Last update: 2026-12-06 15:18 UTC_
+_Last update: 2026-12-06 15:33 UTC_
 
 ## Current milestone
 
-`feat/phase-4-spike` wraps up as a negative result (gate 1 no-go); next milestone `feat/fallback-a` (weather channel through Gadgetbridge, ADR-14).
+`feat/fallback-a` — glucose as weather through Gadgetbridge (ADR-14). Phase 4 spike merged to `main` (PR #2) as a documented negative result.
 
 ## Gates
 
@@ -12,7 +12,7 @@ _Last update: 2026-12-06 15:18 UTC_
 | --- | --- | --- |
 | 1 | Does the Band 9 Pro accept a third-party app? | **no-go** — apps install, but every one (ours included) crashes and reboots the band on opening (CP-08) |
 | 2 | Does the XMS SDK reach the band app on the 9 Pro? | **no-go** (moot) — the SDK sees the band, but there is no band app that can run |
-| 3 | Can the watchface read the data? (now: weather fields pushed by Gadgetbridge) | untested — weather fields are readable from Lua (CP-06) |
+| 3 | Can the watchface read the data? (now: weather fields pushed by Gadgetbridge) | **go** — live readings decoded on the band (CP-09) |
 
 ## Session plan (2026-12-06)
 
@@ -27,21 +27,19 @@ _Last update: 2026-12-06 15:18 UTC_
 
 ## Done
 
-- Phase 0 and bootstrap (PR #1 merged).
-- Spike software: phone app (owner-signed, same certificate as the band app), band app, probe faces v1-v3, uploader packaging (`make-mwz.sh`), command-line face build (`build-face.sh`), Orbit v1 layer.
-- Proven on the hardware: custom watchfaces install through the Mi Fitness mod local uploader (CP-04); the hidden "Third App Support" page opens from our app; the XMS SDK sees the band (CP-05).
-- Embedding the band app in a watchface (`_rpk/`) does not install it on the band.
+- Bootstrap (PR #1) and phase 4 spike (PR #2) merged; gate 1 no-go on the global Band 9 Pro.
+- Proven on the band: custom Lua watchfaces install and run; `io.popen` and `os.time` (UTC) work; weather data sources are readable (raw value × 256).
+- Fallback A software: phone app reads xDrip+ and publishes encoded weather to Gadgetbridge (UTC time, check value, ADR-13, ADR-15); watchface decoder with 23 shared test vectors (no divergence between Kotlin and Lua); Orbit face with the weather source, LOW/HIGH, on-band delta and fail-safe `---`; probe v4.
 
 ## In progress
 
-- Nothing; the team is stopped until the owner answers.
+- PR #3 (`feat/fallback-a` → `main`, v1.0.0): reviewed, all review follow-ups fixed, CI green.
 
 ## Blocked
 
-- CP-06: probe v3 photos (band folders, system info, weather fields).
-- CP-07: owner decisions (try our own band app; fallback if band apps cannot run).
+- CP-12: owner checks the Orbit face with bold date and age line and gives the go for v1.0.0.
+- CP-09 item 6: owner's opinion on Gadgetbridge after a few days.
 
 ## Next
 
-- If our band app runs: gate 2 end to end, then gate 3 with the band app writing its file.
-- If not: the owner's fallback choice (Gadgetbridge weather channel, other watch, or stop).
+- After the go: merge PR #3, tag v1.0.0, build the release locally (signed APK, Orbit `.face`, watchface zip, checksums) and publish it.

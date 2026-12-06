@@ -1,0 +1,933 @@
+{
+ "comment": "Dummy values. fields = integers sent in WeatherJson (temperatures in Kelvin). band_values = what the band reads after Gadgetbridge subtracts 273. raw = value*256. Times are UTC. no_data = true when the encoder must send glucose 0 (explicit no data): the face has to show no reading.",
+ "vectors": [
+  {
+   "name": "note example",
+   "sgv": 123,
+   "trend": "Flat",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 123,
+    "uvIndex": 4,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 287,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 123,
+    "weatherCurrentUVIndex": 4,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 14
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 31488,
+    "weatherCurrentUVIndex": 1024,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 3584
+   },
+   "no_data": false
+  },
+  {
+   "name": "lower bound",
+   "sgv": 40,
+   "trend": "Flat",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 40,
+    "uvIndex": 4,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 286,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 40,
+    "weatherCurrentUVIndex": 4,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 13
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 10240,
+    "weatherCurrentUVIndex": 1024,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 3328
+   },
+   "no_data": false
+  },
+  {
+   "name": "upper bound",
+   "sgv": 400,
+   "trend": "Flat",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 400,
+    "uvIndex": 4,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 277,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 400,
+    "weatherCurrentUVIndex": 4,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 4
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 102400,
+    "weatherCurrentUVIndex": 1024,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 1024
+   },
+   "no_data": false
+  },
+  {
+   "name": "below range (LOW)",
+   "sgv": 39,
+   "trend": "Flat",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 40,
+    "uvIndex": 4,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 286,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 40,
+    "weatherCurrentUVIndex": 4,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 13
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 10240,
+    "weatherCurrentUVIndex": 1024,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 3328
+   },
+   "no_data": false
+  },
+  {
+   "name": "above range (HIGH)",
+   "sgv": 401,
+   "trend": "Flat",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 400,
+    "uvIndex": 4,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 277,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 400,
+    "weatherCurrentUVIndex": 4,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 4
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 102400,
+    "weatherCurrentUVIndex": 1024,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 1024
+   },
+   "no_data": false
+  },
+  {
+   "name": "far above range",
+   "sgv": 2000,
+   "trend": "Flat",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 400,
+    "uvIndex": 4,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 277,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 400,
+    "weatherCurrentUVIndex": 4,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 4
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 102400,
+    "weatherCurrentUVIndex": 1024,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 1024
+   },
+   "no_data": false
+  },
+  {
+   "name": "trend DoubleDown",
+   "sgv": 150,
+   "trend": "DoubleDown",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 150,
+    "uvIndex": 1,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 293,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 150,
+    "weatherCurrentUVIndex": 1,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 20
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 38400,
+    "weatherCurrentUVIndex": 256,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 5120
+   },
+   "no_data": false
+  },
+  {
+   "name": "trend SingleDown",
+   "sgv": 150,
+   "trend": "SingleDown",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 150,
+    "uvIndex": 2,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 300,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 150,
+    "weatherCurrentUVIndex": 2,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 27
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 38400,
+    "weatherCurrentUVIndex": 512,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 6912
+   },
+   "no_data": false
+  },
+  {
+   "name": "trend FortyFiveDown",
+   "sgv": 150,
+   "trend": "FortyFiveDown",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 150,
+    "uvIndex": 3,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 307,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 150,
+    "weatherCurrentUVIndex": 3,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 34
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 38400,
+    "weatherCurrentUVIndex": 768,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 8704
+   },
+   "no_data": false
+  },
+  {
+   "name": "trend Flat",
+   "sgv": 150,
+   "trend": "Flat",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 150,
+    "uvIndex": 4,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 273,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 150,
+    "weatherCurrentUVIndex": 4,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 0
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 38400,
+    "weatherCurrentUVIndex": 1024,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 0
+   },
+   "no_data": false
+  },
+  {
+   "name": "trend FortyFiveUp",
+   "sgv": 150,
+   "trend": "FortyFiveUp",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 150,
+    "uvIndex": 5,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 280,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 150,
+    "weatherCurrentUVIndex": 5,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 7
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 38400,
+    "weatherCurrentUVIndex": 1280,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 1792
+   },
+   "no_data": false
+  },
+  {
+   "name": "trend SingleUp",
+   "sgv": 150,
+   "trend": "SingleUp",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 150,
+    "uvIndex": 6,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 287,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 150,
+    "weatherCurrentUVIndex": 6,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 14
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 38400,
+    "weatherCurrentUVIndex": 1536,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 3584
+   },
+   "no_data": false
+  },
+  {
+   "name": "trend DoubleUp",
+   "sgv": 150,
+   "trend": "DoubleUp",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 150,
+    "uvIndex": 7,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 294,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 150,
+    "weatherCurrentUVIndex": 7,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 21
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 38400,
+    "weatherCurrentUVIndex": 1792,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 5376
+   },
+   "no_data": false
+  },
+  {
+   "name": "trend NONE",
+   "sgv": 150,
+   "trend": "NONE",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 150,
+    "uvIndex": 0,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 286,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 150,
+    "weatherCurrentUVIndex": 0,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 13
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 38400,
+    "weatherCurrentUVIndex": 0,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 3328
+   },
+   "no_data": false
+  },
+  {
+   "name": "unknown trend name",
+   "sgv": 150,
+   "trend": "NOT COMPUTABLE",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 150,
+    "uvIndex": 0,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 286,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 150,
+    "weatherCurrentUVIndex": 0,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 13
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 38400,
+    "weatherCurrentUVIndex": 0,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 3328
+   },
+   "no_data": false
+  },
+  {
+   "name": "midnight UTC",
+   "sgv": 100,
+   "trend": "Flat",
+   "ts_ms": 1796601600000,
+   "fields": {
+    "airQuality.aqi": 100,
+    "uvIndex": 4,
+    "currentTemp": 273,
+    "currentHumidity": 0,
+    "todayMaxTemp": 280,
+    "todayMinTemp": 285,
+    "timestamp": 1796601600
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 100,
+    "weatherCurrentUVIndex": 4,
+    "weatherCurrentTemperature": 0,
+    "weatherCurrentHumidity": 0,
+    "weatherTodayTemperatureMax": 7,
+    "weatherTodayTemperatureMin": 12
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 25600,
+    "weatherCurrentUVIndex": 1024,
+    "weatherCurrentTemperature": 0,
+    "weatherCurrentHumidity": 0,
+    "weatherTodayTemperatureMax": 1792,
+    "weatherTodayTemperatureMin": 3072
+   },
+   "no_data": false
+  },
+  {
+   "name": "one second before midnight UTC",
+   "sgv": 100,
+   "trend": "Flat",
+   "ts_ms": 1796601599000,
+   "fields": {
+    "airQuality.aqi": 100,
+    "uvIndex": 4,
+    "currentTemp": 296,
+    "currentHumidity": 59,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 289,
+    "timestamp": 1796601599
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 100,
+    "weatherCurrentUVIndex": 4,
+    "weatherCurrentTemperature": 23,
+    "weatherCurrentHumidity": 59,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 16
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 25600,
+    "weatherCurrentUVIndex": 1024,
+    "weatherCurrentTemperature": 5888,
+    "weatherCurrentHumidity": 15104,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 4096
+   },
+   "no_data": false
+  },
+  {
+   "name": "end of month",
+   "sgv": 100,
+   "trend": "Flat",
+   "ts_ms": 1796083140000,
+   "fields": {
+    "airQuality.aqi": 100,
+    "uvIndex": 4,
+    "currentTemp": 296,
+    "currentHumidity": 59,
+    "todayMaxTemp": 303,
+    "todayMinTemp": 313,
+    "timestamp": 1796083140
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 100,
+    "weatherCurrentUVIndex": 4,
+    "weatherCurrentTemperature": 23,
+    "weatherCurrentHumidity": 59,
+    "weatherTodayTemperatureMax": 30,
+    "weatherTodayTemperatureMin": 40
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 25600,
+    "weatherCurrentUVIndex": 1024,
+    "weatherCurrentTemperature": 5888,
+    "weatherCurrentHumidity": 15104,
+    "weatherTodayTemperatureMax": 7680,
+    "weatherTodayTemperatureMin": 10240
+   },
+   "no_data": false
+  },
+  {
+   "name": "start of month",
+   "sgv": 100,
+   "trend": "Flat",
+   "ts_ms": 1796083200000,
+   "fields": {
+    "airQuality.aqi": 100,
+    "uvIndex": 4,
+    "currentTemp": 273,
+    "currentHumidity": 0,
+    "todayMaxTemp": 274,
+    "todayMinTemp": 279,
+    "timestamp": 1796083200
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 100,
+    "weatherCurrentUVIndex": 4,
+    "weatherCurrentTemperature": 0,
+    "weatherCurrentHumidity": 0,
+    "weatherTodayTemperatureMax": 1,
+    "weatherTodayTemperatureMin": 6
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 25600,
+    "weatherCurrentUVIndex": 1024,
+    "weatherCurrentTemperature": 0,
+    "weatherCurrentHumidity": 0,
+    "weatherTodayTemperatureMax": 256,
+    "weatherTodayTemperatureMin": 1536
+   },
+   "no_data": false
+  },
+  {
+   "name": "end of year",
+   "sgv": 100,
+   "trend": "Flat",
+   "ts_ms": 1798761540000,
+   "fields": {
+    "airQuality.aqi": 100,
+    "uvIndex": 4,
+    "currentTemp": 296,
+    "currentHumidity": 59,
+    "todayMaxTemp": 304,
+    "todayMinTemp": 273,
+    "timestamp": 1798761540
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 100,
+    "weatherCurrentUVIndex": 4,
+    "weatherCurrentTemperature": 23,
+    "weatherCurrentHumidity": 59,
+    "weatherTodayTemperatureMax": 31,
+    "weatherTodayTemperatureMin": 0
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 25600,
+    "weatherCurrentUVIndex": 1024,
+    "weatherCurrentTemperature": 5888,
+    "weatherCurrentHumidity": 15104,
+    "weatherTodayTemperatureMax": 7936,
+    "weatherTodayTemperatureMin": 0
+   },
+   "no_data": false
+  },
+  {
+   "name": "start of year",
+   "sgv": 100,
+   "trend": "Flat",
+   "ts_ms": 1798761600000,
+   "fields": {
+    "airQuality.aqi": 100,
+    "uvIndex": 4,
+    "currentTemp": 273,
+    "currentHumidity": 0,
+    "todayMaxTemp": 274,
+    "todayMinTemp": 279,
+    "timestamp": 1798761600
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 100,
+    "weatherCurrentUVIndex": 4,
+    "weatherCurrentTemperature": 0,
+    "weatherCurrentHumidity": 0,
+    "weatherTodayTemperatureMax": 1,
+    "weatherTodayTemperatureMin": 6
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 25600,
+    "weatherCurrentUVIndex": 1024,
+    "weatherCurrentTemperature": 0,
+    "weatherCurrentHumidity": 0,
+    "weatherTodayTemperatureMax": 256,
+    "weatherTodayTemperatureMin": 1536
+   },
+   "no_data": false
+  },
+  {
+   "name": "leap day",
+   "sgv": 100,
+   "trend": "Flat",
+   "ts_ms": 1835438400000,
+   "fields": {
+    "airQuality.aqi": 100,
+    "uvIndex": 4,
+    "currentTemp": 285,
+    "currentHumidity": 0,
+    "todayMaxTemp": 302,
+    "todayMinTemp": 302,
+    "timestamp": 1835438400
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 100,
+    "weatherCurrentUVIndex": 4,
+    "weatherCurrentTemperature": 12,
+    "weatherCurrentHumidity": 0,
+    "weatherTodayTemperatureMax": 29,
+    "weatherTodayTemperatureMin": 29
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 25600,
+    "weatherCurrentUVIndex": 1024,
+    "weatherCurrentTemperature": 3072,
+    "weatherCurrentHumidity": 0,
+    "weatherTodayTemperatureMax": 7424,
+    "weatherTodayTemperatureMin": 7424
+   },
+   "no_data": false
+  },
+  {
+   "name": "max check inputs",
+   "sgv": 400,
+   "trend": "DoubleUp",
+   "ts_ms": 1798761540000,
+   "fields": {
+    "airQuality.aqi": 400,
+    "uvIndex": 7,
+    "currentTemp": 296,
+    "currentHumidity": 59,
+    "todayMaxTemp": 304,
+    "todayMinTemp": 307,
+    "timestamp": 1798761540
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 400,
+    "weatherCurrentUVIndex": 7,
+    "weatherCurrentTemperature": 23,
+    "weatherCurrentHumidity": 59,
+    "weatherTodayTemperatureMax": 31,
+    "weatherTodayTemperatureMin": 34
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 102400,
+    "weatherCurrentUVIndex": 1792,
+    "weatherCurrentTemperature": 5888,
+    "weatherCurrentHumidity": 15104,
+    "weatherTodayTemperatureMax": 7936,
+    "weatherTodayTemperatureMin": 8704
+   },
+   "no_data": false
+  },
+  {
+   "name": "special code 12 is no data",
+   "sgv": 12,
+   "trend": "Flat",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 0,
+    "uvIndex": 0,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 300,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 0,
+    "weatherCurrentUVIndex": 0,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 27
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 0,
+    "weatherCurrentUVIndex": 0,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 6912
+   },
+   "no_data": true
+  },
+  {
+   "name": "special code 1 is no data",
+   "sgv": 1,
+   "trend": "Flat",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 0,
+    "uvIndex": 0,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 300,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 0,
+    "weatherCurrentUVIndex": 0,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 27
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 0,
+    "weatherCurrentUVIndex": 0,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 6912
+   },
+   "no_data": true
+  },
+  {
+   "name": "lowest real low 13",
+   "sgv": 13,
+   "trend": "Flat",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 40,
+    "uvIndex": 4,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 286,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 40,
+    "weatherCurrentUVIndex": 4,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 13
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 10240,
+    "weatherCurrentUVIndex": 1024,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 3328
+   },
+   "no_data": false
+  },
+  {
+   "name": "xdrip error marker 38 with hidden slope",
+   "sgv": 38,
+   "trend": "9",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 0,
+    "uvIndex": 0,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 300,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 0,
+    "weatherCurrentUVIndex": 0,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 27
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 0,
+    "weatherCurrentUVIndex": 0,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 6912
+   },
+   "no_data": true
+  },
+  {
+   "name": "38 with a real slope is LOW",
+   "sgv": 38,
+   "trend": "SingleDown",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 40,
+    "uvIndex": 2,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 313,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 40,
+    "weatherCurrentUVIndex": 2,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 40
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 10240,
+    "weatherCurrentUVIndex": 512,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 10240
+   },
+   "no_data": false
+  },
+  {
+   "name": "39 (xdrip minimum) is LOW",
+   "sgv": 39,
+   "trend": "SingleDown",
+   "ts_ms": 1796566800000,
+   "fields": {
+    "airQuality.aqi": 40,
+    "uvIndex": 2,
+    "currentTemp": 287,
+    "currentHumidity": 20,
+    "todayMaxTemp": 279,
+    "todayMinTemp": 313,
+    "timestamp": 1796566800
+   },
+   "band_values": {
+    "weatherCurrentAirQualityIndex": 40,
+    "weatherCurrentUVIndex": 2,
+    "weatherCurrentTemperature": 14,
+    "weatherCurrentHumidity": 20,
+    "weatherTodayTemperatureMax": 6,
+    "weatherTodayTemperatureMin": 40
+   },
+   "expected_raw_on_band": {
+    "weatherCurrentAirQualityIndex": 10240,
+    "weatherCurrentUVIndex": 512,
+    "weatherCurrentTemperature": 3584,
+    "weatherCurrentHumidity": 5120,
+    "weatherTodayTemperatureMax": 1536,
+    "weatherTodayTemperatureMin": 10240
+   },
+   "no_data": false
+  }
+ ]
+}

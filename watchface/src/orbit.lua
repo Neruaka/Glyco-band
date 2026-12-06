@@ -8,6 +8,7 @@ local lvgl = require("lvgl")
 local dataman = require("dataman")
 local glyco = require("glyco")
 local layout = require("layout")
+local weather = require("weather")
 
 -- Settings (edit here) -----------------------------------------------------
 local USER = {
@@ -16,12 +17,15 @@ local USER = {
   stale_after_s = 600, hide_after_s = 1800,
   lang = "fr",                             -- "fr" or "en"
 }
--- Path of the file written by the band app. To be fixed by the spike result.
+-- Where the reading comes from:
+--   "weather": the phone publishes it as weather values (docs/research/weather-channel.md);
+--   "file": JSON file written by the band app (DATA_PATHS below).
+local SOURCE = "weather"
+-- Path of the file written by the band app (SOURCE = "file"). To be fixed by the spike result.
 local DATA_PATHS = {
   "/data/app/com.neruaka.glycoband/files/glyco.json",
 }
--- (a global GLYCO_TEST_PATHS, set only by the host tests, overrides it)
-if rawget(_G, "GLYCO_TEST_PATHS") then DATA_PATHS = GLYCO_TEST_PATHS end
+if rawget(_G, "GLYCO_TEST_PATHS") then DATA_PATHS = GLYCO_TEST_PATHS; SOURCE = "file" end
 local REFRESH_MS = 20000
 -- true builds the always-on layout (time, value, arrow only) instead of the full face.
 local AOD = false
@@ -100,7 +104,7 @@ end
 local W = {}
 if not AOD then
   -- Static layer: track, target band, ticks (228 x 196 at 54,148).
-  W.ring_static = new_image("ring_static", 54, 148)
+  W.ring_static = new_image("ring_static", layout.RING_STATIC.x, layout.RING_STATIC.y)
 end
 
 -- Value arc. Two backends, both unproven on the 9 Pro (hypotheses):
@@ -153,9 +157,9 @@ if not AOD then
   end)
 end
 
-W.time = new_label(92, 64, C.ink, true)
-if not AOD then W.date = new_label(120, 16, C.muted, false) end
-W.value = new_label(282, 78, C.ink, true)
+W.time = new_label(layout.TIME.baseline, layout.TIME.size, C.ink, true)
+if not AOD then W.date = new_label(layout.DATE.baseline, layout.DATE.size, C.muted, layout.DATE.bold) end
+W.value = new_label(layout.VALUE.baseline, layout.VALUE.size, C.ink, true)
 W.strike = try(function()
   return root:Object {
     w = layout.STRIKE_MIN, h = layout.STRIKE_H, x = 0, y = 252, radius = 0,
@@ -165,14 +169,14 @@ end)
 W.arrow = new_image("arrow_flat_muted", 146, 299)
 if not AOD then
   W.delta = new_label(316, 17, C.muted, false, 0, 80)
-  W.age = new_label(342, 14, C.muted, false)
-  local cols = { 56, 168, 280 }
-  W.icon_steps = new_image("icon_steps", cols[1] - 9, 409)
-  W.icon_sleep = new_image("icon_sleep", cols[2] - 9, 409)
-  W.icon_batt = new_image("icon_battery_100", cols[3] - 11, 409)
-  W.steps = new_label(448, 19, C.ink, true, cols[1] - 56, 112)
-  W.sleep = new_label(448, 19, C.ink, true, cols[2] - 56, 112)
-  W.batt = new_label(448, 19, C.ink, true, cols[3] - 56, 112)
+  W.age = new_label(layout.AGE.baseline, layout.AGE.size, C.muted, layout.AGE.bold)
+  local cols, st = layout.STAT.cols, layout.STAT
+  W.icon_steps = new_image("icon_steps", layout.icon_x(cols[1], layout.ICON_STEP_W), layout.ICON_Y)
+  W.icon_sleep = new_image("icon_sleep", layout.icon_x(cols[2], layout.ICON_STEP_W), layout.ICON_Y)
+  W.icon_batt = new_image("icon_battery_100", layout.icon_x(cols[3], layout.ICON_BATT_W), layout.ICON_Y)
+  W.steps = new_label(st.baseline, st.size, C.ink, true, cols[1] - math.floor(st.label_w / 2), st.label_w)
+  W.sleep = new_label(st.baseline, st.size, C.ink, true, cols[2] - math.floor(st.label_w / 2), st.label_w)
+  W.batt = new_label(st.baseline, st.size, C.ink, true, cols[3] - math.floor(st.label_w / 2), st.label_w)
 end
 
 -- Rendering ------------------------------------------------------------------
@@ -211,7 +215,7 @@ end
 
 local function draw_view(v)
   set(W.value, { text = v.text, text_color = v.color })
-  local strike_w = layout.strike_width(layout.est_text_width(v.text, 78))
+  local strike_w = layout.strike_width(layout.est_text_width(v.text, layout.VALUE.size))
   set(W.strike, { w = strike_w, x = layout.CENTER_X - math.floor(strike_w / 2), bg_color = v.color })
   hide(W.strike, not v.strike)
   if AOD then
@@ -251,7 +255,31 @@ end
 local sys = {}      -- latest raw values from data sources
 local clock = {}    -- hour, minute, day, month, wday
 
+local function now_s()
+  local t = try(os.time)
+  if type(t) == "number" then return t + CLOCK_OFFSET_S end
+  return nil
+end
+
+-- The six weather fields arrive as six separate callbacks. While an update is in flight, a
+-- mix of old and new fields passes the check value about 1 time in 41, so nothing is decoded
+-- from `wraw` directly: the callbacks only mark it dirty, and a short timer copies it to
+-- `stable` once no callback has arrived for SETTLE_TICKS seconds. refresh() decodes `stable`
+-- only, and the tracker only ever sees settled readings. Limit: a field delivered more than
+-- SETTLE_TICKS seconds after the others can still be decoded as a mix (1 in 41), until the
+-- late callback makes the data dirty again and the next settle replaces it.
+local SETTLE_MS = 1000
+local SETTLE_TICKS = 2
+local wraw = {}      -- latest raw weather data source values (may be mid-update)
+local stable = {}    -- last settled copy of wraw
+local dirty, quiet = false, 0
+local tracker = weather.new_tracker()
+
 local function read_reading()
+  if SOURCE == "weather" then
+    local reading = weather.decode(stable, now_s())
+    return tracker:update(reading, now_s())  -- adds the delta (ADR-15)
+  end
   for _, path in ipairs(DATA_PATHS) do
     local f = io.open(path, "r")
     if f then
@@ -260,12 +288,6 @@ local function read_reading()
       if text then return glyco.parse(text) end
     end
   end
-  return nil
-end
-
-local function now_s()
-  local t = try(os.time)
-  if type(t) == "number" then return t + CLOCK_OFFSET_S end
   return nil
 end
 
@@ -301,6 +323,11 @@ end
 local function sub(name, cb)
   try(dataman.subscribe, name, root, function(_, value) pcall(cb, value) end)
 end
+if SOURCE == "weather" then
+  for key, name in pairs(weather.SOURCES) do
+    sub(name, function(v) wraw[key] = v; dirty = true; quiet = 0 end)
+  end
+end
 sub("timeHour", function(v) clock.hour = v; pcall(update_clock) end)
 sub("timeMinute", function(v) clock.minute = v; pcall(update_clock) end)
 sub("healthStepCount", function(v) sys.steps = v; refresh() end)
@@ -311,8 +338,20 @@ pcall(update_clock)
 refresh()
 local timer = lvgl.Timer { period = REFRESH_MS, cb = function() pcall(update_clock); refresh() end }
 
-pageOnPause = function() try(timer.pause, timer) end
+-- Settle timer: after SETTLE_TICKS quiet seconds the fields are copied and rendered.
+local settle_timer = lvgl.Timer { period = SETTLE_MS, cb = function()
+  if not dirty then return end
+  quiet = quiet + 1
+  if quiet >= SETTLE_TICKS then
+    dirty = false
+    stable = {}
+    for k, v in pairs(wraw) do stable[k] = v end
+    refresh()
+  end
+end }
+
+pageOnPause = function() try(timer.pause, timer); try(settle_timer.pause, settle_timer) end
 pageOnResume = function()
   pcall(update_clock); refresh()
-  try(timer.resume, timer)
+  try(timer.resume, timer); try(settle_timer.resume, settle_timer)
 end

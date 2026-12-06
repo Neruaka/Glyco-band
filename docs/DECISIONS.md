@@ -97,3 +97,33 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context (CP-08):** our band app installs from the hidden "Third App Support" page and appears in the app list, but opening it shows a black screen and reboots the band, exactly like the catalogue apps (including a plain calculator). The quick app runtime of the global Band 9 Pro firmware 2.1.58 cannot run third-party apps.
 - **Decision:** gate 1 no-go, so gate 2 (XMS to a band app) is moot. Per the owner's choice (CP-07), build fallback A: a phone app reads xDrip+ and publishes each reading as weather to Gadgetbridge, which pushes it to the band; the Orbit watchface decodes it (encoding in `docs/research/weather-channel.md`, UTC per ADR-13). The owner first tests Gadgetbridge for a few days. The phase 4 spike is merged to `main` as a documented negative result; no pre-release is cut because nothing works end to end.
 - **Consequences:** the band app and the XMS code stop here and stay in the repository as evidence; Mi Fitness is replaced by Gadgetbridge while the band is paired with it. Gate 3 becomes "can the watchface read the weather fields Gadgetbridge pushes?".
+
+## ADR-15 — Weather channel: LOW/HIGH and delta
+
+- **Context:** the weather encoding carries the value, trend and time, not a flag for out-of-range values nor the delta. xDrip+ does not broadcast a delta either.
+- **Decision:** the phone clamps values to 40-400 mg/dL; the watchface shows `LOW` at 40 and `HIGH` at 400 (the Dexcom G6 range). The watchface computes the delta itself from the previous decoded reading when both are fresh and at most 10 minutes apart; otherwise it shows no delta. Encoder and decoder share one set of test vectors with made-up values, checked on both sides by `verify.sh`.
+- **Consequences:** after a band restart the first reading has no delta.
+
+## ADR-16 — Gate 3 (weather channel) is go
+
+- **Context (CP-09):** the band key was found in the Mi Fitness logs and Gadgetbridge paired with the band. A made-up reading from the phone app and then real xDrip+ readings reached the band; probe v4 decoded value, trend, time and check correctly, with a plausible age; the Orbit test face matched the mockup. Bug: the steps widget showed the raw weather temperature value.
+- **Decision:** gate 3 is go for the weather channel. Next: fix the steps source, study whether real weather can share the weather fields (owner message of 2026-12-06), write the test plan and the install guide, then a pre-release for the field test.
+- **Consequences:** phase 5 continues on `feat/fallback-a`; the owner's few-day Gadgetbridge trial doubles as the start of the field test once the steps bug is fixed.
+
+## ADR-17 — Health data sources are scaled by 256 (steps fix confirmed)
+
+- **Context:** CP-09 showed `3 840` steps on Orbit. Band data sources are fixed point (raw = value × 256), like battery and weather; Orbit printed the raw step count.
+- **Decision:** `layout.lua` divides steps and sleep by `DATA_SCALE = 256`, as it already did for battery (commit 88b4c63). A test checks that each widget reads only its own data source.
+- **Consequences:** CP-10 confirmed on the band that Orbit's steps follow the band's own count. The sleep unit after scaling is still unchecked (needs a night of data).
+
+## ADR-18 — Real weather dropped (option A)
+
+- **Context:** the owner first asked to keep the real weather next to glucose; research found it possible with limits (encoding v2, Breezy Weather as source, probe v5 to validate). The owner then chose option A: the current Orbit content is all that is needed.
+- **Decision:** no real weather. The weather fields stay fully used by the glucose encoding (ADR-13). Encoding v2 and the Breezy Weather receiver are not built; probe v5 and the debug "field probe" buttons stay as unused development tools and are not run.
+- **Consequences:** a real weather app must not push to Gadgetbridge at the same time, or it overwrites the reading until the next one (the check value rejects it). `docs/research/weather-coexistence.md` is kept for reference.
+
+## ADR-19 — Orbit text sizes and v1.0.0 go
+
+- **Context:** the owner asked for a larger date, age line and bottom row (CP-11), then a larger and bolder date and age line (CP-12).
+- **Decision:** date 21 px demibold, age line 18 px demibold (moved 13 px lower to keep clear of the ring marker and ends), bottom row values 22 px and icons 22 px. Time, glucose value and ring are frozen by a test. `MiSans-Demibold` is confirmed on the band (CP-12: visibly bolder).
+- **Consequences:** the owner gave the go for v1.0.0 with this face (CP-12).

@@ -26,7 +26,6 @@ class BandSender(context: Context) {
         nodeApi.getConnectedNodes()
             .addOnSuccessListener { nodes ->
                 Log.i(TAG, "nodes=${nodes.size} ${nodes.joinToString { describe(it) }}")
-                BridgeStatus.update { it.copy(nodes = "${nodes.size} (${nodes.joinToString { n -> describe(n) }})") }
                 val node = nodes.firstOrNull()
                 if (node == null) fail("no connected node", onDone) else ensurePermission(node, reading, onDone)
             }
@@ -38,25 +37,20 @@ class BandSender(context: Context) {
             .addOnSuccessListener { granted ->
                 Log.i(TAG, "checkPermission DEVICE_MANAGER=$granted")
                 if (granted == true) {
-                    BridgeStatus.update { it.copy(permission = "granted") }
                     launch(node, reading, onDone)
                 } else {
                     Log.i(TAG, "requestPermission DEVICE_MANAGER (a dialog may appear)")
-                    BridgeStatus.update { it.copy(permission = "requesting") }
                     authApi.requestPermission(node.id, Permission.DEVICE_MANAGER)
                         .addOnSuccessListener { perms ->
                             val names = perms.joinToString { it.name }
                             Log.i(TAG, "requestPermission granted=[$names]")
                             if (perms.any { it.name == Permission.DEVICE_MANAGER.name }) {
-                                BridgeStatus.update { it.copy(permission = "granted") }
                                 launch(node, reading, onDone)
                             } else {
-                                BridgeStatus.update { it.copy(permission = "denied") }
                                 fail("permission not granted", onDone)
                             }
                         }
                         .addOnFailureListener {
-                            BridgeStatus.update { s -> s.copy(permission = "failed") }
                             fail("requestPermission", it, onDone)
                         }
                 }

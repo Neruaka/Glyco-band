@@ -8,9 +8,9 @@ name: Release
 #   ANDROID_KEYSTORE_PASSWORD  keystore password
 #   ANDROID_KEY_ALIAS          key alias
 #   ANDROID_KEY_PASSWORD       key password
-#   BAND_SIGN_PRIVATE_PEM_BASE64 / BAND_SIGN_CERT_PEM_BASE64  base64 of the band-app
-#                              release signing key and certificate
-# Without them the corresponding artifact is skipped (unsigned builds are never published).
+# Without them the APK is skipped (unsigned builds are never published); see
+# scripts/release-local.sh for the local flow. The band app is not part of releases.
+# The compiled .face is attached from the owner's machine (EasyFace is not on CI).
 
 on:
   push:
@@ -84,30 +84,11 @@ jobs:
             echo "keyPassword=$KEY_PASS"
           } > android/keystore.properties
           (cd android && ./gradlew --no-daemon assembleRelease)
-          cp "$(find android -path '*outputs/apk/release/*.apk' | head -n1)" "dist/glyco-band-${VERSION}.apk"
+          cp "$(find android -path '*outputs/apk/release/*.apk' | head -n1)" "dist/glyco-bridge-${VERSION}.apk"
 
       - name: Remove Android signing material
         if: always()
         run: rm -f android/keystore.properties "$RUNNER_TEMP/release.jks"
-
-      - name: Build signed RPK
-        if: hashFiles('band-app/package.json') != ''
-        env:
-          PRIV_B64: ${{ secrets.BAND_SIGN_PRIVATE_PEM_BASE64 }}
-          CERT_B64: ${{ secrets.BAND_SIGN_CERT_PEM_BASE64 }}
-          VERSION: ${{ steps.v.outputs.version }}
-        run: |
-          if [ -z "$PRIV_B64" ] || [ -z "$CERT_B64" ]; then echo "::warning::Band signing secrets missing, RPK skipped"; exit 0; fi
-          npm install -g aiot-toolkit@2.0.5
-          mkdir -p band-app/sign/release
-          echo "$PRIV_B64" | base64 -d > band-app/sign/release/private.pem
-          echo "$CERT_B64" | base64 -d > band-app/sign/release/certificate.pem
-          (cd band-app && aiot release)
-          cp "$(find band-app/dist -name '*.rpk' | head -n1)" "dist/glyco-band-${VERSION}.rpk"
-
-      - name: Remove band signing material
-        if: always()
-        run: rm -f band-app/sign/release/private.pem band-app/sign/release/certificate.pem
 
       - name: Package watchface
         if: hashFiles('watchface/src/orbit.lua') != ''

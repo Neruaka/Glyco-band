@@ -2,6 +2,9 @@
 # Runs the checks of every module that exists. Exit 0 = all green, exit 2 = failure.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+if [ -z "${ANDROID_HOME:-}" ] && [ -z "${ANDROID_SDK_ROOT:-}" ] && [ -d "$HOME/Android/Sdk" ]; then
+  export ANDROID_HOME="$HOME/Android/Sdk"
+fi
 fail=0
 say() { printf '\n== %s ==\n' "$1"; }
 
