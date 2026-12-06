@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      android: ${{ steps.d.outputs.android }}
+      bandapp: ${{ steps.d.outputs.bandapp }}
+      watchface: ${{ steps.d.outputs.watchface }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: d
+        run: |
+          [ -f android/gradlew ] && echo "android=true" >> "$GITHUB_OUTPUT" || echo "android=false" >> "$GITHUB_OUTPUT"
+          [ -f band-app/package.json ] && echo "bandapp=true" >> "$GITHUB_OUTPUT" || echo "bandapp=false" >> "$GITHUB_OUTPUT"
+          ls watchface/tests/*.lua >/dev/null 2>&1 && echo "watchface=true" >> "$GITHUB_OUTPUT" || echo "watchface=false" >> "$GITHUB_OUTPUT"
+
+  android:
+    needs: detect
+    if: needs.detect.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests
+        working-directory: android
+        run: ./gradlew --no-daemon testDebugUnitTest
+      - name: Assemble debug
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+
+  band-app:
+    needs: detect
+    if: needs.detect.outputs.bandapp == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: band-app
+        run: |
+          npm ci || npm install
+          npm test --if-present
+          npm run build --if-present
+
+  watchface:
+    needs: detect
+    if: needs.detect.outputs.watchface == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y lua5.4
+      - working-directory: watchface
+        run: |
+          for t in tests/*.lua; do lua5.4 "$t"; done
+
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y lua5.4 jq
+      - uses: actions/setup-java@v4
+        if: hashFiles('android/gradlew') != ''
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        if: hashFiles('band-app/package.json') != ''
+        with:
+          node-version: '22'
+      - name: Install band-app dependencies
+        if: hashFiles('band-app/package.json') != ''
+        working-directory: band-app
+        run: npm ci || npm install
+      - run: ./scripts/verify.sh
