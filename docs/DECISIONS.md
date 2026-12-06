@@ -36,3 +36,16 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
   3. AOD shows only the time, the value and the arrow, as the spec says; no date, no delta.
   4. The battery icon uses 20 % steps; the text gives the exact value.
 - **Consequences:** the designer records these in `docs/design/watchface.md`.
+
+## ADR-05 — XMS SDK: official AAR as a fetched build dependency
+
+- **Context:** the official `xms-wearable-lib_1.4_release.aar` comes from Xiaomi's interconnect demo and has no license, so it cannot be committed to a public repository. A clean-room MIT reimplementation exists (OrPudding/XMS_Wearable_SDK_CleanRoom) but is unproven. The Watchdrip-Xiaomi `SDK/` folder is not the official AAR and has no license. The phone runs Mi Fitness mod as `com.xiaomi.wearable` (checked with `adb shell pm list packages`).
+- **Options:** commit the AAR; fetch it at build time with a checksum; use the clean-room SDK.
+- **Decision:** a script downloads the AAR from the official URL into an ignored folder and checks its SHA-256; the Android build depends on it. The clean-room SDK is the fallback if the download disappears or the license question blocks the public release.
+- **Consequences:** CI fetches the AAR the same way; nothing of Xiaomi's is redistributed.
+
+## ADR-06 — Gate 1 tested through two install routes
+
+- **Context:** community reports say global firmware of Band 9/10 lacks the third-party app Bluetooth service that Gadgetbridge, AstroBox and the official Debug menu use. EasyFace ≥ 4.50 can embed an `.rpk` in a watchface (`_rpk/` folder), which goes through the watchface channel instead.
+- **Decision:** the spike ships the band app both as a plain `.rpk` (for the Debug menu, if the mod has it) and embedded in the spike watchface. Gadgetbridge and AstroBox are tried only if both fail, because they take over the Bluetooth link from Mi Fitness.
+- **Consequences:** the spike watchface must be built with EasyFace ≥ 4.50; gate 1 and gate 3 are tested in the same owner session.
