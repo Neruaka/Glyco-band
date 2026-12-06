@@ -5,7 +5,7 @@
 > Never use it to make treatment decisions. The band shows no alarms: keep the alarms of your official CGM app and of xDrip+ turned on, on your phone.
 > Data older than 10 minutes is flagged as stale, and beyond 30 minutes the value is no longer displayed. The display is a convenience only.
 
-Glucose on the Xiaomi Smart Band 9 Pro: a companion Android app reads values from xDrip+, sends them to a small app on the band, and a custom watchface shows them next to the time, steps, sleep and battery.
+Glucose on the Xiaomi Smart Band 9 Pro: a companion Android app reads values from xDrip+, hands them to the band through Gadgetbridge, and a custom Lua watchface shows them next to the time, steps, sleep and battery.
 
 ![Watchface concept (placeholder values)](docs/design/watchface-mockup.png)
 
@@ -13,37 +13,43 @@ Glucose on the Xiaomi Smart Band 9 Pro: a companion Android app reads values fro
 
 ## Status
 
-**Work in progress.** Nothing is installable yet. Current state and plan: [docs/STATE.md](docs/STATE.md).
+**Work in progress.** Nothing is installable yet and nothing works end to end. Current state and plan: [docs/STATE.md](docs/STATE.md); decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
 
-The project starts with three go / no-go gates. Each one checks that the Band 9 Pro can do something the chain depends on, and none has a result yet:
+The project started with three go / no-go gates. Results so far, tested on a Band 9 Pro with global firmware 2.1.58:
 
-1. **Gate 1:** does the Band 9 Pro accept a third-party band app (`.rpk`)?
-2. **Gate 2:** does the XMS SDK deliver a phone message to that app on the Band 9 Pro?
-3. **Gate 3:** can the watchface read the data the band app writes?
+| Gate | Question | Result |
+| --- | --- | --- |
+| 1 | Does the Band 9 Pro accept a third-party band app (`.rpk`)? | **No-go.** Apps install, but opening any of them (including a plain calculator and our own) shows a black screen and reboots the band. See [docs/research/gate1-crash.md](docs/research/gate1-crash.md). |
+| 2 | Does the XMS SDK deliver a phone message to a band app? | **No-go** (moot): the SDK sees the band, but no band app can run. |
+| 3 | Can the watchface read the data? | **Not tested yet.** Weather fields are readable from Lua; whether the values pushed by Gadgetbridge can be read is still to be checked. |
 
-If a gate fails, the project switches to a fallback plan rather than continuing blindly.
+Custom Lua watchfaces do install and run on this band. The project therefore switched to a different data path (fallback A, [ADR-14](docs/DECISIONS.md)) that needs no band app.
 
 ## How it works
 
+Planned architecture, **in progress**:
+
 ```
 Dexcom sensor -> xDrip+ (phone) -> companion app (Android)
-              -> XMS SDK via Mi Fitness mod -> band app (Vela quick app)
+              -> Gadgetbridge (published as weather data)
               -> watchface (Lua)
 ```
 
-Three components are built in this repository:
+The companion app publishes each reading to Gadgetbridge as weather fields; Gadgetbridge pushes them to the band and the watchface decodes them. The encoding is a paper design in [docs/research/weather-channel.md](docs/research/weather-channel.md) and is not implemented or tested yet.
+
+**Trade-off:** while the band is paired with Gadgetbridge, it is not paired with Mi Fitness. Gadgetbridge replaces Mi Fitness for that period; you can go back to Mi Fitness, but the two do not run side by side.
 
 | Component | Directory | Role | Status |
 | --- | --- | --- | --- |
-| Companion app | `android/` | Receives xDrip+ broadcasts and forwards each new reading to the band | planned |
-| Band app | `band-app/` | Vela quick app (`.rpk`) that receives the message and stores the latest reading | planned |
-| Watchface | `watchface/` | Lua / LVGL face showing glucose, trend, data age, time, steps, sleep and battery | planned |
+| Companion app | `android/` | Reads xDrip+ broadcasts; next step is publishing readings to Gadgetbridge | spike code only |
+| Watchface | `watchface/` | Lua face showing glucose, trend, data age, time, steps, sleep and battery | in progress |
+| Band app | `band-app/` | Vela quick app and XMS transport from the first plan | **abandoned**, kept as a documented negative result |
 
 The design target for the watchface is described in [docs/design/watchface.md](docs/design/watchface.md).
 
 ### Message format
 
-The phone sends the band a small, versioned JSON message:
+The reading is modelled as a small, versioned JSON message (used by the abandoned band-app route; the weather encoding carries the same information in other fields):
 
 ```json
 {"v":1,"sgv":142,"trend":"Flat","delta":-3,"ts":1764512345000,"unit":"mgdl"}
@@ -60,12 +66,13 @@ The phone sends the band a small, versioned JSON message:
 
 ## Requirements
 
-All of the following are planned and not tested yet.
+All of the following are planned and not tested end to end.
 
-- Xiaomi Smart Band 9 Pro (global firmware)
+- Xiaomi Smart Band 9 Pro (tested firmware: global 2.1.58)
 - Android phone (iOS is not supported)
 - xDrip+ with its broadcast service enabled, fed by your CGM
-- A community-modified Mi Fitness app ("Mi Fitness mod"), which is required for third-party band apps and watchfaces. It is not an official Xiaomi build: read the risks before installing it.
+- [Gadgetbridge](https://gadgetbridge.org/), paired with the band instead of Mi Fitness
+- A way to install a custom watchface on the band. The spike used the local uploader of a community-modified Mi Fitness app, which is not an official Xiaomi build: read the risks before installing it.
 
 ## Installation
 
@@ -73,14 +80,14 @@ Coming with the first release. Installation steps will be written once they have
 
 ## Privacy
 
-glyco-band itself runs no server and sends nothing to the internet; there is no cloud component. The phone-to-band link goes through Mi Fitness mod, a third-party closed app outside this project's control, so what that app does with the data cannot be verified here. Test data, screenshots and documentation use made-up values only.
+glyco-band itself runs no server and sends nothing to the internet; there is no cloud component. The phone-to-band link goes through Gadgetbridge (open source) or, for watchface installation, a community-modified Mi Fitness app, a third-party closed app outside this project's control whose handling of data cannot be verified here. Test data, screenshots and documentation use made-up values only.
 
 ## Repository layout
 
 ```
-android/    companion app (planned)
-band-app/   Vela quick app (planned)
-watchface/  Lua watchface (planned)
+android/    companion app (spike code)
+band-app/   Vela quick app (abandoned, kept as evidence)
+watchface/  Lua watchface (in progress)
 docs/       design spec, research notes, project state and decisions
 scripts/    verification and tooling scripts
 ```
