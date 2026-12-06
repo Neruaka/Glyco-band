@@ -73,7 +73,7 @@ Coming with the first release. Installation steps will be written once they have
 
 ## Privacy
 
-No health data leaves your phone and your band. There is no server and no cloud component. Test data, screenshots and documentation use made-up values only.
+glyco-band itself runs no server and sends nothing to the internet; there is no cloud component. The phone-to-band link goes through Mi Fitness mod, a third-party closed app outside this project's control, so what that app does with the data cannot be verified here. Test data, screenshots and documentation use made-up values only.
 
 ## Repository layout
 

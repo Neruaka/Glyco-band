@@ -74,7 +74,7 @@ Battery level → file: `< 20` → `icon_battery_low`; otherwise `icon_battery_<
 It contains, back to front: the full track (`#1C2329`, 10 px, round caps, 135° → 405°, radius 104, center 168, 262), the target band (`#173A31`, butt caps) and the two 1.5 px threshold ticks (`muted`, radius 95 → 113).
 The crop leaves room for a tick anywhere on the ring.
 
-Drawn at runtime by the watchface code, not pre-rendered: the value arc (state color, 90 % opacity, 35 % when stale, round caps) and the marker (radius 11, 4 px stroke, black fill).
+Drawn at runtime by the watchface code, not pre-rendered: the value arc (state color at 90 % opacity; `stale` color at 35 % when stale, see the spec's clarification 5; round caps) and the marker (radius 11, 4 px stroke, black fill).
 Angles use the LVGL convention (0° = 3 o'clock, clockwise), so an LVGL arc with `bg_start_angle = 135` and `bg_end_angle = 45` matches the track exactly.
 
 ### Thresholds
@@ -102,7 +102,7 @@ Values are fake. The renders use the actual PNG assets above; text is drawn with
 | `04-low.png` | 61, SingleDown |
 | `05-stale.png` | 96, 14 min (struck through, age in `ink`) |
 | `06-very-stale.png` | `---`, 47 min |
-| `07-no-data.png` | `---`, "aucune donnée" |
+| `07-no-data.png` | `---`, "pas de données" |
 | `08-low-battery.png` | battery 15 % |
 | `09-sleep-unavailable.png` | sleep `--` |
 | `10-extreme-401.png` | 401, DoubleUp, `23:59`, `mer. 30 sept.`, `88 888` steps, `10 h 59`, `100 %` |

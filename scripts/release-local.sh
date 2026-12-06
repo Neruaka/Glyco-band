@@ -25,7 +25,7 @@ fi
 
 if [ -f band-app/package.json ]; then
   if [ -d band-app/sign/release ]; then
-    (cd band-app && { npm ci || npm install; } && aiot release)
+    (cd band-app && npm ci && aiot release)
     rpk="$(find band-app/dist -name '*.rpk' | head -n1)"
     cp "$rpk" "dist/glyco-band-${version}.rpk"
   else

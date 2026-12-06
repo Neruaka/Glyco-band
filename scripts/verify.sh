@@ -6,16 +6,23 @@ fail=0
 say() { printf '\n== %s ==\n' "$1"; }
 
 say "secrets tracked by git"
-if git ls-files | grep -Ei '\.(jks|p12|keystore)$|private\.pem$|certificate\.pem$|keystore\.properties$'; then
+if git ls-files | grep -Ei '\.(jks|p12|pfx|p8|pem|keystore)$|(^|/)keystore\.properties$'; then
   echo "FAIL: a secret is tracked by git (see above)." >&2; fail=1
 else echo "ok"; fi
 
 say "tracked files: no attribution or tool mentions"
 # patterns are assembled from fragments so that this file does not match itself
-pat="Co-Auth""ored-By|Generated w""ith|clau""de|anthr""opic|$(printf '\xf0\x9f\xa4\x96')"
+sep='[[:space:]_-]*'
+pat="co${sep}auth""ored${sep}by|generated[[:space:]_-]+w""ith|clau""de|anthr""opic|$(printf '\xf0\x9f\xa4\x96')"
 hits=$(git ls-files -z | xargs -0 -r grep -IlEi -- "$pat" 2>/dev/null || true)
 if [ -n "$hits" ]; then
   echo "$hits" >&2; echo "FAIL: forbidden attribution text in the files above." >&2; fail=1
+else echo "ok"; fi
+
+say "local-only files must not be tracked"
+local_pat='^(CLAU''DE\.md|\.clau''de/|\.agents/|third_party/|human/inputs/)'
+if git ls-files | grep -E "$local_pat" | grep -v '^human/inputs/\.gitkeep$'; then
+  echo "FAIL: local-only files are tracked (see above)." >&2; fail=1
 else echo "ok"; fi
 
 say "docs/status.json structure"
