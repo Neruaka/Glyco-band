@@ -6,7 +6,7 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 <!-- checkpoints go below this line -->
 
 ## CP-12 — Install the Orbit face with bold date and age line
-- **Status:** answered
+- **Status:** closed
 - **Opened:** 2026-12-06
 
 ### Why
