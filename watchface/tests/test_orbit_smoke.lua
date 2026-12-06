@@ -3,6 +3,18 @@ package.path = "./src/?.lua;./tests/?.lua;" .. package.path
 local T = require("lib")
 local eq, test = T.eq, T.test
 
+local LAST
+-- Lets the weather settle timer (second Timer, 1 s period) fire twice, as after 2 quiet seconds.
+local function settle()
+  local n = 0
+  for _, wd in ipairs(LAST) do
+    if wd.kind == "Timer" then
+      n = n + 1
+      if n == 2 then wd.props.cb(); wd.props.cb() end
+    end
+  end
+end
+
 local function run(opts)
   local widgets = {}
   local function newobj(kind, props)
@@ -47,6 +59,7 @@ local function run(opts)
   _G.GLYCO_TEST_PATHS = opts.path and { opts.path } or nil
   _G.pageOnPause, _G.pageOnResume = nil, nil
   dofile("src/orbit.lua")
+  LAST = widgets
   return widgets, subs
 end
 
@@ -92,9 +105,11 @@ test("weather source decodes and shows a reading", function()
   subs.weatherCurrentAirQualityIndex(nil, g * 256); subs.weatherCurrentUVIndex(nil, t * 256)
   subs.weatherCurrentTemperature(nil, u.hour * 256); subs.weatherCurrentHumidity(nil, u.min * 256)
   subs.weatherTodayTemperatureMax(nil, u.day * 256); subs.weatherTodayTemperatureMin(nil, c * 256)
+  settle()
   eq(has(texts(w), "142"), true)
   eq(has(texts(w), "+3"), false, "no delta on the first reading")
   subs.weatherTodayTemperatureMin(nil, ((c + 1) % 41) * 256)   -- bad check: back to no data
+  settle()
   eq(has(texts(w), "---"), true)
 end)
 test("weather source: LOW, HIGH and delta between two readings", function()
@@ -106,6 +121,7 @@ test("weather source: LOW, HIGH and delta between two readings", function()
     subs.weatherCurrentAirQualityIndex(nil, g * 256); subs.weatherCurrentUVIndex(nil, 4 * 256)
     subs.weatherCurrentTemperature(nil, u.hour * 256); subs.weatherCurrentHumidity(nil, u.min * 256)
     subs.weatherTodayTemperatureMax(nil, u.day * 256); subs.weatherTodayTemperatureMin(nil, c * 256)
+  settle()
   end
   local w, subs = run({ arc = true })
   push(subs, 100, 300); eq(has(texts(w), "100"), true)
@@ -196,6 +212,7 @@ test("each widget reads its own data source", function()
   subs.weatherCurrentAirQualityIndex(nil, 142 * 256); subs.weatherCurrentUVIndex(nil, 4 * 256)
   subs.weatherCurrentTemperature(nil, 15 * 256); subs.weatherCurrentHumidity(nil, u.min * 256)
   subs.weatherTodayTemperatureMax(nil, u.day * 256); subs.weatherTodayTemperatureMin(nil, c * 256)
+  settle()
   subs.healthStepCount(nil, 5231 * 256)
   subs.healthSleepDuration(nil, 395 * 256)
   subs.systemStatusBattery(nil, 71 * 256)
@@ -205,10 +222,12 @@ test("each widget reads its own data source", function()
   eq(has(t, "6 h 35"), true, "sleep"); eq(has(t, "71 %"), true, "battery")
   -- a weather field changing must not move the other widgets
   subs.weatherCurrentTemperature(nil, 3 * 256)
+  settle()
   t = texts(w)
   eq(has(t, "5 231"), true); eq(has(t, "71 %"), true); eq(has(t, "6 h 35"), true)
   -- and a step update must not alter the weather decoding (still bad check -> ---)
   subs.healthStepCount(nil, 9000 * 256)
+  settle()
   eq(has(texts(w), "9 000"), true); eq(has(texts(w), "---"), true)
 end)
 -- Weather mode helpers (G4, G5): the clock is fake and aligned on a minute.
@@ -219,6 +238,7 @@ local function push_weather(subs, g, trend_code, ts_s, check_delta)
   subs.weatherCurrentAirQualityIndex(nil, g * 256); subs.weatherCurrentUVIndex(nil, trend_code * 256)
   subs.weatherCurrentTemperature(nil, u.hour * 256); subs.weatherCurrentHumidity(nil, u.min * 256)
   subs.weatherTodayTemperatureMax(nil, u.day * 256); subs.weatherTodayTemperatureMin(nil, c * 256)
+  settle()
 end
 local function is_hidden(w) return w.flags[3] == true end
 local function arrow_widget(widgets)
@@ -284,4 +304,94 @@ test("G5: without new data the value goes stale at 10 min, hidden at 30 min, age
     eq(seen_stale, 620, "first stale tick"); eq(seen_hidden, 1820, "first hidden tick")
   end)
 end)
+-- All arrival orders of the six fields between two real readings: no mixed snapshot is
+-- ever decoded, so no mixed value and no wrong delta can appear.
+local function permutations(list)
+  local out = {}
+  local function go(arr, k)
+    if k > #arr then out[#out + 1] = { table.unpack(arr) }; return end
+    for i = k, #arr do
+      arr[k], arr[i] = arr[i], arr[k]
+      go(arr, k + 1)
+      arr[k], arr[i] = arr[i], arr[k]
+    end
+  end
+  go({ table.unpack(list) }, 1)
+  return out
+end
+
+test("every arrival order of the 6 fields never decodes a mixed snapshot", function()
+  local W = require("weather")
+  local KEYS = { "aqi", "uv", "temp", "hum", "max", "min" }
+  local function fields(g, t, ts_s)
+    local u = W.utc_fields(ts_s)
+    return { aqi = g * 256, uv = t * 256, temp = u.hour * 256, hum = u.min * 256, max = u.day * 256,
+             min = W.check_value(g, t, u.hour, u.min, u.day) * 256 }
+  end
+  local base = 1800000000                       -- minute aligned
+  local a_ts, b_ts = base - 600, base - 300      -- readings 5 minutes apart
+  local A = fields(100, 4, a_ts)
+  -- pick a B for which at least one mixed snapshot (old and new fields) passes the check
+  local B, mixed_valid
+  for g = 90, 130 do
+    for tcode = 0, 7 do
+      local cand = fields(g, tcode, b_ts)
+      local count = 0
+      for mask = 1, 62 do
+        local mix = {}
+        for i, k in ipairs(KEYS) do mix[k] = (mask >> (i - 1)) & 1 == 1 and cand[k] or A[k] end
+        local same_a, same_b = true, true
+        for _, k in ipairs(KEYS) do
+          if mix[k] ~= A[k] then same_a = false end
+          if mix[k] ~= cand[k] then same_b = false end
+        end
+        if not same_a and not same_b and W.fields(mix) then count = count + 1 end
+      end
+      if count > 0 and not B then B, mixed_valid = cand, count end
+    end
+  end
+  eq(B ~= nil, true, "a test pair with a valid mixed snapshot exists")
+  local function same(raw, ref)
+    for _, k in ipairs(KEYS) do if raw[k] ~= ref[k] then return false end end
+    return true
+  end
+  local orders = permutations(KEYS)
+  eq(#orders, 720)
+  local SRC = W.SOURCES
+  local real_decode = W.decode
+  local bad = 0
+  for _, order in ipairs(orders) do
+    with_clock(a_ts + 60, function(clock)
+      local seen = {}
+      W.decode = function(raw, now) seen[#seen + 1] = { table.unpack({}) }; local c = {}
+        for k, v in pairs(raw) do c[k] = v end; seen[#seen] = c; return real_decode(raw, now) end
+      local w, subs = run({ arc = true })
+      for _, k in ipairs(KEYS) do subs[SRC[k]](nil, A[k]) end
+      settle()
+      local value = find(w, function(x) return x.kind == "Label" and x.props.text == "100" end)
+      eq(value ~= nil, true, "A shown")
+      local timers = {}
+      for _, wd in ipairs(w) do if wd.kind == "Timer" then timers[#timers + 1] = wd end end
+      clock.now = b_ts + 60
+      for i, k in ipairs(order) do
+        subs[SRC[k]](nil, B[k])
+        timers[1].props.cb()                  -- the 20 s refresh may fire at any point
+        if i < 6 then timers[2].props.cb() end -- one settle tick: still below the settle delay
+      end
+      settle()
+      for _, raw in ipairs(seen) do
+        if next(raw) ~= nil and not (same(raw, A) or same(raw, B)) then bad = bad + 1 end
+      end
+      -- final state: B shown with the delta between the two real readings
+      local texts_now = texts(w)
+      local gb = B.aqi // 256
+      eq(has(texts_now, tostring(gb)), true, "B shown (" .. gb .. ")")
+      eq(has(texts_now, gb == 100 and "0" or string.format("%+d", gb - 100)), true, "delta of the two real readings")
+      W.decode = real_decode
+    end)
+  end
+  W.decode = real_decode
+  eq(bad, 0, "mixed snapshots decoded")
+end)
+
 T.finish()

@@ -261,12 +261,23 @@ local function now_s()
   return nil
 end
 
-local wraw = {}   -- latest raw weather data source values
+-- The six weather fields arrive as six separate callbacks. While an update is in flight, a
+-- mix of old and new fields passes the check value about 1 time in 41, so nothing is decoded
+-- from `wraw` directly: the callbacks only mark it dirty, and a short timer copies it to
+-- `stable` once no callback has arrived for SETTLE_TICKS seconds. refresh() decodes `stable`
+-- only, and the tracker only ever sees settled readings. Limit: a field delivered more than
+-- SETTLE_TICKS seconds after the others can still be decoded as a mix (1 in 41), until the
+-- late callback makes the data dirty again and the next settle replaces it.
+local SETTLE_MS = 1000
+local SETTLE_TICKS = 2
+local wraw = {}      -- latest raw weather data source values (may be mid-update)
+local stable = {}    -- last settled copy of wraw
+local dirty, quiet = false, 0
 local tracker = weather.new_tracker()
 
 local function read_reading()
   if SOURCE == "weather" then
-    local reading = weather.decode(wraw, now_s())
+    local reading = weather.decode(stable, now_s())
     return tracker:update(reading, now_s())  -- adds the delta (ADR-15)
   end
   for _, path in ipairs(DATA_PATHS) do
@@ -314,7 +325,7 @@ local function sub(name, cb)
 end
 if SOURCE == "weather" then
   for key, name in pairs(weather.SOURCES) do
-    sub(name, function(v) wraw[key] = v; refresh() end)
+    sub(name, function(v) wraw[key] = v; dirty = true; quiet = 0 end)
   end
 end
 sub("timeHour", function(v) clock.hour = v; pcall(update_clock) end)
@@ -327,8 +338,20 @@ pcall(update_clock)
 refresh()
 local timer = lvgl.Timer { period = REFRESH_MS, cb = function() pcall(update_clock); refresh() end }
 
-pageOnPause = function() try(timer.pause, timer) end
+-- Settle timer: after SETTLE_TICKS quiet seconds the fields are copied and rendered.
+local settle_timer = lvgl.Timer { period = SETTLE_MS, cb = function()
+  if not dirty then return end
+  quiet = quiet + 1
+  if quiet >= SETTLE_TICKS then
+    dirty = false
+    stable = {}
+    for k, v in pairs(wraw) do stable[k] = v end
+    refresh()
+  end
+end }
+
+pageOnPause = function() try(timer.pause, timer); try(settle_timer.pause, settle_timer) end
 pageOnResume = function()
   pcall(update_clock); refresh()
-  try(timer.resume, timer)
+  try(timer.resume, timer); try(settle_timer.resume, settle_timer)
 end
