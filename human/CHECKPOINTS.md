@@ -6,7 +6,7 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 <!-- checkpoints go below this line -->
 
 ## CP-08 — Install and open our band app (gates 1, 2 and 3)
-- **Status:** answered
+- **Status:** closed
 - **Opened:** 2026-12-06
 
 ### Why
