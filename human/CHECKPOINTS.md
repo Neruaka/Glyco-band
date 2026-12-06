@@ -5,6 +5,27 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 
 <!-- checkpoints go below this line -->
 
+## CP-06 — Install probe v2 (find where band apps live)
+- **Status:** open
+- **Opened:** 2026-12-06
+
+### Why
+CP-04 proved the watchface route. Our band app was embedded in the probe face but the band did not install it, so gate 1 now goes through the hidden install page (CP-05). Probe v2 lists the band's folders with `io.popen` (read only) and looks for the WatchDripXiaomi app you found, which tells us where band apps keep their files (gate 3). About 5 minutes.
+
+### Steps
+1. Copy `\\wsl$\kali-linux\home\fred\glyco-band\dist\upload\glyco-probe2.zip` to the phone. (The team already compiled and packed it; nothing to build.)
+2. Mi Fitness mod → Local watchface uploader, both switches off, select the zip.
+3. On the band, wait 30 seconds on the watchface and take one or more photos of the whole screen (it may be long: the bottom lines matter most).
+4. Put your usual watchface back if you want.
+
+### Question
+1. Installed? yes / no (message).
+2. Transcribe the screen: lines starting with `SCRIPT_PATH`, `ls /`, `ls /data`, the command status lines, and every line containing `glyco` or `watchdrip`.
+
+### Answer
+_(pending)_
+
+
 ## CP-05 — Reinstall Glyco Bridge with your signature, open the installer page
 - **Status:** open
 - **Opened:** 2026-12-06
@@ -32,7 +53,7 @@ _(pending)_
 
 
 ## CP-04 — Install the sample, then the probe watchface (gates 1 and 3)
-- **Status:** answered
+- **Status:** closed
 - **Opened:** 2026-12-06 (rewritten after the CP-01 answer)
 
 ### Why
