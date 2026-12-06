@@ -3,36 +3,36 @@
 Ground truth provided by the project owner: device versions, results of manual checks, settings and messages to the team.
 This file is maintained by Frederick only.
 
-- **Ready to start:** no
-- **Last update:** —
+- **Ready to start:** yes
+- **Last update:** 2026-12-06
 
 ## 1. Devices and versions
 
 | Item | Value |
 | --- | --- |
-| Band firmware | — |
-| Mi Fitness mod version | — |
-| Mi Fitness mod source | — |
-| Phone and Android version | — |
-| xDrip+ version | — |
-| Band MAC address | — |
+| Band firmware | 2.1.58 |
+| Mi Fitness mod version | v3.52.0 |
+| Mi Fitness mod source | https://t.me/mi_watch_news |
+| Phone and Android version | Google Pixel 9 Pro XL, Android 17 |
+| xDrip+ version | 805ba04-2026-03-01 |
+| Band MAC address | provided, kept private |
 
 ## 2. Gate 1 — third-party apps on the band
 
 | Check | Result |
 | --- | --- |
-| "Device → Apps" tab in Mi Fitness mod | — |
-| What the tab offers | — |
-| A third-party app installs and opens on the band | — |
-| Which app | — |
-| How to install an `.rpk` from a file | — |
-| Gate 1 verdict | — |
+| "Device → Apps" tab in Mi Fitness mod | exists |
+| What the tab offers | "Installed" and "Available" lists; nothing suggests that apps not validated by the mod maintainer can be installed |
+| A third-party app installs and opens on the band | yes |
+| Which app | Wallet and Calculator (from the mod catalogue) |
+| How to install an `.rpk` from a file | unknown — question pending with the mod community |
+| Gate 1 verdict | uncertain |
 
 ## 3. Watchfaces
 
 | Check | Result |
 | --- | --- |
-| Editor access to the community watchface database | — |
+| Editor access to the community watchface database | yes |
 | EasyFace installed and builds the 9 Pro sample | — |
 | The sample displays on the band | — |
 
@@ -44,30 +44,30 @@ This file is maintained by Frederick only.
 
 | Item | Value |
 | --- | --- |
-| Package name | — |
-| Keystore and PEM files in place | — |
+| Package name | `com.neruaka.glycoband` |
+| Keystore and PEM files in place | yes |
 
 ## 6. Phone access for automation
 
 | Item | Value |
 | --- | --- |
-| Wireless adb connected | — |
-| Team may install the APK and read logs | — |
+| Wireless adb connected | yes |
+| Team may install the APK and read logs | not answered — do not use adb until confirmed |
 
 ## 7. GitHub
 
 | Item | Value |
 | --- | --- |
-| Repository | — |
-| Initial visibility | — |
+| Repository | `Neruaka/glyco-band` |
+| Initial visibility | public |
 
 ## 8. Glucose display settings
 
 | Item | Value |
 | --- | --- |
-| Unit | — |
-| Low threshold | — |
-| High threshold | — |
+| Unit | mg/dL |
+| Low threshold | 70 |
+| High threshold | 180 |
 
 ## Messages
 
