@@ -33,13 +33,15 @@ _Last update: 2026-12-06 15:33 UTC_
 
 ## In progress
 
-- Nothing; the team is stopped until the owner answers CP-09.
+- Nothing; the team is stopped until the owner answers CP-10.
 
 ## Blocked
 
-- CP-09: switch the band to Gadgetbridge (band key from Mi Fitness logs), test the channel with a made-up reading, then real readings and the Orbit face, then a few days of wear.
+- CP-10: install the Orbit face with the steps fix (steps were shown unscaled, raw = value x 256) and compare with the band's own count.
+- CP-09 item 6: a few days of normal wear with Gadgetbridge.
 
 ## Next
 
+- After CP-10: open a checkpoint for probe v5 (`dist/faces/glyco-probe5.face`, debug buttons "Send field probe" and "Send field probe (negatives)") and the Breezy Weather decision, then code weather encoding v2.
 - If the channel works: fix what the band shows on Orbit, field test plan (qa), install docs (docs), release `v0.2.0-alpha.1`.
 - If the band key cannot be found: owner decision on the cloud token extractor (needs the Xiaomi password).
