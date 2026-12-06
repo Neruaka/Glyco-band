@@ -5,6 +5,40 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 
 <!-- checkpoints go below this line -->
 
+## CP-11 — Install the Orbit face with larger text
+- **Status:** open
+- **Opened:** 2026-12-06
+
+### Why
+You asked for a larger date, age line and bottom row (steps, sleep, battery: values and icons). The glucose value, the time and the ring are unchanged; a test now fails if they move. This is the last check before the v1.0.0 release. About 5 minutes.
+
+| Item | Before | After |
+| --- | --- | --- |
+| Date | 16 px | 19 px |
+| Age line ("il y a x min") | 14 px | 16 px |
+| Steps, sleep, battery values | 19 px | 22 px |
+| Steps and sleep icons | 18 × 18 | 22 × 22 |
+| Battery icon | 22 × 18 | 27 × 22 |
+
+Before/after render (made-up values): `\\wsl$\kali-linux\home\fred\glyco-band\docs\design\renders\text-size-before-after.png`, also on GitHub in `docs/design/renders/text-size-before-after.png` on branch `feat/fallback-a`.
+
+### Steps
+1. Open the before/after render above and check the new sizes.
+2. Copy `\\wsl$\kali-linux\home\fred\glyco-band\dist\faces\glyco-orbit-test.face` to the phone. It is a new build (81 380 bytes).
+3. In Gadgetbridge: the band → App Manager (watchfaces) → **+** → pick the file. Select it on the band.
+4. Wait for the next glucose reading (up to 5 minutes) and look at the band.
+
+Do not write any glucose value: if a photo shows one, hide it or replace it with `xxx`.
+
+### Question
+1. Is the date readable now? yes / still too small / too big
+2. Do the age line and the bottom row (values and icons) look right, with nothing cut off or overlapping the ring? yes / no (describe)
+3. Are the glucose value, the time and the ring unchanged? yes / no (describe)
+4. Go for the v1.0.0 release with this face? go / change first (describe)
+
+### Answer
+_(pending)_
+
 ## CP-10 — Install the Orbit face with the steps fix
 - **Status:** answered
 - **Opened:** 2026-12-06
