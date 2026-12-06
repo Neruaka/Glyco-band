@@ -14,7 +14,7 @@ This one install tests two gates. The probe watchface carries our band app insid
 
 ### Steps
 1. Check that your EasyFace is version 4.50 or newer (Help → About). If it is older, update it first from https://github.com/m0tral/EasyFace/releases.
-2. In Windows Explorer, open `\\wsl$\Ubuntu\home\fred\glyco-band\dist\watchface-spike\` and copy the folder `GlycoSpike` to a Windows folder, for example `C:\GlycoSpike`.
+2. In Windows Explorer, open `\\wsl$\kali-linux\home\fred\glyco-band\dist\watchface-spike\` and copy the folder `GlycoSpike` to a Windows folder, for example `C:\GlycoSpike`.
 3. In EasyFace, open `C:\GlycoSpike\GlycoSpike.fprj` and build it, as you did for the sample.
 4. Copy the full text of the build log (it should contain "App found, packing.."), or write down any error line containing "Rpk".
 5. Upload the built `.face` to the community database and install it on the band from Mi Fitness mod, as for the sample.
@@ -40,7 +40,7 @@ The Android build cannot sign the app: Gradle reports "keystore password was inc
 
 ### Steps
 1. In a WSL terminal, run `keytool -list -v -keystore ~/glyco-band/android/glyco.jks` and type the keystore password you chose. Check that it opens and that an alias named `glyco` is listed.
-2. Open `~/glyco-band/android/keystore.properties` in a text editor (from Windows: `\\wsl$\Ubuntu\home\fred\glyco-band\android\keystore.properties`). It must contain exactly four lines: `storeFile=glyco.jks`, `storePassword=...`, `keyAlias=glyco`, `keyPassword=...`.
+2. Open `~/glyco-band/android/keystore.properties` in a text editor (from Windows: `\\wsl$\kali-linux\home\fred\glyco-band\android\keystore.properties`). It must contain exactly four lines: `storeFile=glyco.jks`, `storePassword=...`, `keyAlias=glyco`, `keyPassword=...`.
 3. Check the two passwords. In this file format, a backslash `\` must be written as `\\`, and `#`, `!`, `:` and `=` inside a value are safest preceded by a backslash. Remove any space at the end of a line. If you never set a separate key password, `keyPassword` is the same as `storePassword`.
 4. Save the file. Do not paste any password anywhere else.
 5. Optional check: in the same terminal, run `cd ~/glyco-band/android && ./gradlew assembleRelease` and note whether it ends with "BUILD SUCCESSFUL".
