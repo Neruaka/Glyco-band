@@ -77,7 +77,7 @@ Before you start, let Mi Fitness sync fully. Anything not synced then may never 
 
 ### Known problems of the current watchface
 
-- The steps widget has shown the weather temperature field instead of the band's own step count (steps read `3 840` while the band had counted almost nothing). Do not rely on the displayed steps until this is fixed.
+- Steps were shown unscaled in the first test face (system data sources report values multiplied by 256); fixed, waiting for confirmation on the band.
 - Sleep shows `--` until data is available; it has not been verified after a full night.
 - The language and date format are not yet configurable.
 
