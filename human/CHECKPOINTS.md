@@ -24,7 +24,7 @@ Before/after render (made-up values): `\\wsl$\kali-linux\home\fred\glyco-band\do
 
 ### Steps
 1. Open the before/after render above and check the new sizes.
-2. Copy `\\wsl$\kali-linux\home\fred\glyco-band\dist\faces\glyco-orbit-test.face` to the phone. It is a new build (81 380 bytes).
+2. Copy `\\wsl$\kali-linux\home\fred\glyco-band\dist\faces\glyco-orbit-test.face` to the phone. It is a new build (82 604 bytes; updated 2026-12-06 after the review: it also waits until all weather fields of a new reading have arrived before decoding). If you already installed the 81 380-byte build, install this one instead.
 3. In Gadgetbridge: the band → App Manager (watchfaces) → **+** → pick the file. Select it on the band.
 4. Wait for the next glucose reading (up to 5 minutes) and look at the band.
 
