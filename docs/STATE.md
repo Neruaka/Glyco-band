@@ -1,10 +1,10 @@
 # Project state
 
-_Last update: 2026-12-06 13:47 UTC_
+_Last update: 2026-12-06 13:54 UTC_
 
 ## Current milestone
 
-`feat/phase-4-spike` — fake reading from the phone to the band app and the watchface. Bootstrap is in review (PR #1).
+`feat/phase-4-spike` — bootstrap merged into `main` (PR #1). Spike artifacts are built; waiting for the owner to install them.
 
 ## Gates
 
@@ -27,23 +27,21 @@ _Last update: 2026-12-06 13:47 UTC_
 
 ## Done
 
-- Phase 0: owner inputs complete (devices, versions, signing, thresholds).
-- Bootstrap (PR #1, in review): toolchain (Android SDK, aiot-toolkit 2.0.5, Lua 5.4), `verify.sh`, CI and release workflows, README, watchface logic (185 assertions), design assets and 15 state renders, five research notes.
-- Wireless adb to the phone works and is authorised (CP-01).
+- Phase 0: owner inputs complete.
+- Bootstrap merged (PR #1, reviewed, two blocking safety issues fixed: truncated JSON and future timestamps).
+- Spike: Android app (XMS SDK, fake reading every 30 s, 6 unit tests), band app (validated receive, atomic write, marker files, 10 tests, signed with the owner keys), probe watchface (10 candidate paths + bounded discovery listing) staged with the band app embedded.
+- Wireless adb works and is authorised.
 
 ## In progress
 
-- android: spike companion app (official XMS AAR fetched at build time, fake reading every 30 s), install and logcat on the phone.
-- vela: spike band app (receive, validate, atomic write, marker file, status page).
-- face: spike probe watchface (reads candidate paths) with the band app embedded (`_rpk/`).
-- research: candidate file paths, `rpk_info.json` format, minimal `.fprj`.
-- review: PR #1.
+- face: Orbit v1 LVGL layer (`watchface/src/orbit.lua`).
+- research: recipe for the hidden Mi Fitness install page (needs owner permission, CP-02).
 
 ## Blocked
 
-- CP-01 items 2-3 (EasyFace sample on the band, `.face` output folder): owner in progress.
+- CP-01 (EasyFace sample on the band, output folder), CP-02 (Debug menu, app order, permission for the hidden install page), CP-03 (Android signing password, tap Start in the app).
 
 ## Next
 
-- CP-02: owner installs the spike face (and the plain `.rpk` if the Debug menu exists), reports gates 1-3.
+- CP-04: install the probe watchface (band app embedded) and report gates 1 and 3; then the owner-signed APK for gate 2.
 - Pre-release `v0.1.0-alpha.1`.
