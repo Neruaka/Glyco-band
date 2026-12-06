@@ -26,4 +26,21 @@ test("summary", function()
   eq(P.summary(v, r), "sgv 142 fresh il y a 2 min")
   eq(P.summary(g.view(nil, 0), nil), "parse: invalid")
 end)
+test("find_paths in ls -R output", function()
+  local listing = "/data/app:\ncom.x\ncom.neruaka.glycoband\n\n/data/app/com.neruaka.glycoband:\nfiles\nmanifest.json\n\n" ..
+    "/data/app/com.neruaka.glycoband/files:\nglyco.json\nglyco_marker.txt\n\n/data/quickapp:\nglyco.json\n"
+  local names = { ["glyco.json"] = true, ["glyco_marker.txt"] = true }
+  local r = P.find_paths(listing, names)
+  eq(#r, 3)
+  eq(r[1], "/data/app/com.neruaka.glycoband/files/glyco.json")
+  eq(r[2], "/data/app/com.neruaka.glycoband/files/glyco_marker.txt")
+  eq(r[3], "/data/quickapp/glyco.json")
+  eq(#P.find_paths(listing, names, 1), 1)
+  eq(#P.find_paths("", names), 0); eq(#P.find_paths(nil, names), 0)
+  eq(#P.find_paths("garbage without headers\nglyco.json", names), 1)
+end)
+test("merge_unique", function()
+  local l = { "a", "b" }
+  eq(P.merge_unique(l, { "b", "c", "c" }), 3); eq(l[3], "c")
+end)
 L.finish()

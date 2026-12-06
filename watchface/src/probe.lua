@@ -36,4 +36,34 @@ function P.summary(view, reading)
   return string.format("sgv %s %s %s", view.text, view.state, view.age)
 end
 
+-- Parses the output of `ls -R` (possibly truncated) and returns the full paths of
+-- entries whose name is in `names` (a set: { ["glyco.json"] = true }), at most `max`.
+-- Directory headers look like "/data/app/x:"; entries follow, one per line.
+function P.find_paths(listing, names, max)
+  max = max or 8
+  local found, dir = {}, ""
+  for line in (listing or ""):gmatch("[^\r\n]+") do
+    local header = line:match("^(/.-):%s*$")
+    if header then
+      dir = header
+    else
+      local name = line:match("^%s*(.-)%s*$")
+      if names[name] and #found < max then
+        found[#found + 1] = (dir == "/" and "" or dir) .. "/" .. name
+      end
+    end
+  end
+  return found
+end
+
+-- Appends to `list` the paths not already in it (returns the new list size).
+function P.merge_unique(list, extra)
+  local seen = {}
+  for _, v in ipairs(list) do seen[v] = true end
+  for _, v in ipairs(extra) do
+    if not seen[v] then list[#list + 1] = v; seen[v] = true end
+  end
+  return #list
+end
+
 return P

@@ -34,3 +34,12 @@ watchface/tools/stage-face.sh path/to/release.rpk
 
 This writes `dist/watchface-spike/GlycoSpike/`. Compile it with EasyFace 4.50 or
 newer on Windows (the command line form is in `docs/research/easyface-cli.md`).
+
+Options: `--rpk-at=app|root|both` chooses where `_rpk/` goes (`app/_rpk/` by default,
+`_rpk/` next to the project file, or both). The layout EasyFace expects is not documented.
+
+Discovery probe: at startup the debug screen runs one read-only `ls -R` through
+`os.execute` (switch `DISCOVERY_ENABLED` at the top of `main.lua`), reads at most
+128 KiB of its output from a temporary file (deleted right after) and lists the
+paths of `glyco.json` / `glyco_marker.txt` it finds. It also shows whether
+`os.execute`, `io.popen` and `os.time` exist.
