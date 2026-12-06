@@ -39,7 +39,7 @@ local function run(opts)
   package.loaded.dataman = { subscribe = function(name, _, cb) subs[name] = cb end }
   package.loaded.glyco, package.loaded.layout = nil, nil
   _G.SCRIPT_PATH = "./assets/"
-  _G.GLYCO_TEST_PATHS = { opts.path }
+  _G.GLYCO_TEST_PATHS = opts.path and { opts.path } or nil
   _G.pageOnPause, _G.pageOnResume = nil, nil
   dofile("src/orbit.lua")
   return widgets, subs
@@ -75,6 +75,20 @@ end)
 
 test("builds without lvgl.Arc", function()
   local w = run({ path = "/nonexistent/glyco.json", arc = false })
+  eq(has(texts(w), "---"), true)
+end)
+test("weather source decodes and shows a reading", function()
+  local W = require("weather")
+  local now = os.time()
+  local u = W.utc_fields(now - 120)
+  local g, t = 142, 4
+  local c = W.check_value(g, t, u.hour, u.min, u.day)
+  local w, subs = run({ arc = true })
+  subs.weatherCurrentAirQualityIndex(nil, g * 256); subs.weatherCurrentUVIndex(nil, t * 256)
+  subs.weatherCurrentTemperature(nil, u.hour * 256); subs.weatherCurrentHumidity(nil, u.min * 256)
+  subs.weatherTodayTemperatureMax(nil, u.day * 256); subs.weatherTodayTemperatureMin(nil, c * 256)
+  eq(has(texts(w), "142"), true)
+  subs.weatherTodayTemperatureMin(nil, ((c + 1) % 41) * 256)   -- bad check: back to no data
   eq(has(texts(w), "---"), true)
 end)
 T.finish()

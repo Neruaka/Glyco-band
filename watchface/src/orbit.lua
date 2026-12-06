@@ -8,6 +8,7 @@ local lvgl = require("lvgl")
 local dataman = require("dataman")
 local glyco = require("glyco")
 local layout = require("layout")
+local weather = require("weather")
 
 -- Settings (edit here) -----------------------------------------------------
 local USER = {
@@ -16,12 +17,15 @@ local USER = {
   stale_after_s = 600, hide_after_s = 1800,
   lang = "fr",                             -- "fr" or "en"
 }
--- Path of the file written by the band app. To be fixed by the spike result.
+-- Where the reading comes from:
+--   "weather": the phone publishes it as weather values (docs/research/weather-channel.md);
+--   "file": JSON file written by the band app (DATA_PATHS below).
+local SOURCE = "weather"
+-- Path of the file written by the band app (SOURCE = "file"). To be fixed by the spike result.
 local DATA_PATHS = {
   "/data/app/com.neruaka.glycoband/files/glyco.json",
 }
--- (a global GLYCO_TEST_PATHS, set only by the host tests, overrides it)
-if rawget(_G, "GLYCO_TEST_PATHS") then DATA_PATHS = GLYCO_TEST_PATHS end
+if rawget(_G, "GLYCO_TEST_PATHS") then DATA_PATHS = GLYCO_TEST_PATHS; SOURCE = "file" end
 local REFRESH_MS = 20000
 -- true builds the always-on layout (time, value, arrow only) instead of the full face.
 local AOD = false
@@ -230,7 +234,19 @@ end
 local sys = {}      -- latest raw values from data sources
 local clock = {}    -- hour, minute, day, month, wday
 
+local function now_s()
+  local t = try(os.time)
+  if type(t) == "number" then return t + CLOCK_OFFSET_S end
+  return nil
+end
+
+local wraw = {}   -- latest raw weather data source values
+
 local function read_reading()
+  if SOURCE == "weather" then
+    local reading = weather.decode(wraw, now_s())
+    return reading
+  end
   for _, path in ipairs(DATA_PATHS) do
     local f = io.open(path, "r")
     if f then
@@ -239,12 +255,6 @@ local function read_reading()
       if text then return glyco.parse(text) end
     end
   end
-  return nil
-end
-
-local function now_s()
-  local t = try(os.time)
-  if type(t) == "number" then return t + CLOCK_OFFSET_S end
   return nil
 end
 
@@ -279,6 +289,11 @@ end
 -- on the 9 Pro, and in which unit, is unverified (hypothesis).
 local function sub(name, cb)
   try(dataman.subscribe, name, root, function(_, value) pcall(cb, value) end)
+end
+if SOURCE == "weather" then
+  for key, name in pairs(weather.SOURCES) do
+    sub(name, function(v) wraw[key] = v; refresh() end)
+  end
 end
 sub("timeHour", function(v) clock.hour = v; update_clock() end)
 sub("timeMinute", function(v) clock.minute = v; update_clock() end)
