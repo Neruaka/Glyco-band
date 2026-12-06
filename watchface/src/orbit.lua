@@ -104,7 +104,7 @@ end
 local W = {}
 if not AOD then
   -- Static layer: track, target band, ticks (228 x 196 at 54,148).
-  W.ring_static = new_image("ring_static", 54, 148)
+  W.ring_static = new_image("ring_static", layout.RING_STATIC.x, layout.RING_STATIC.y)
 end
 
 -- Value arc. Two backends, both unproven on the 9 Pro (hypotheses):
@@ -157,9 +157,9 @@ if not AOD then
   end)
 end
 
-W.time = new_label(92, 64, C.ink, true)
+W.time = new_label(layout.TIME.baseline, layout.TIME.size, C.ink, true)
 if not AOD then W.date = new_label(120, 16, C.muted, false) end
-W.value = new_label(282, 78, C.ink, true)
+W.value = new_label(layout.VALUE.baseline, layout.VALUE.size, C.ink, true)
 W.strike = try(function()
   return root:Object {
     w = layout.STRIKE_MIN, h = layout.STRIKE_H, x = 0, y = 252, radius = 0,
@@ -215,7 +215,7 @@ end
 
 local function draw_view(v)
   set(W.value, { text = v.text, text_color = v.color })
-  local strike_w = layout.strike_width(layout.est_text_width(v.text, 78))
+  local strike_w = layout.strike_width(layout.est_text_width(v.text, layout.VALUE.size))
   set(W.strike, { w = strike_w, x = layout.CENTER_X - math.floor(strike_w / 2), bg_color = v.color })
   hide(W.strike, not v.strike)
   if AOD then

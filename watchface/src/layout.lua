@@ -6,6 +6,10 @@ local L = {}
 L.SCREEN_W, L.SCREEN_H = 336, 480
 L.CENTER_X, L.CENTER_Y, L.RADIUS = 168, 262, 104
 L.RING_STROKE = 10
+-- Frozen by tests/test_frozen.lua: time, glucose value and ring do not move.
+L.TIME = { baseline = 92, size = 64 }
+L.VALUE = { baseline = 282, size = 78 }
+L.RING_STATIC = { x = 54, y = 148 }
 L.MARKER_R, L.MARKER_STROKE = 11, 4
 L.STRIKE_H, L.STRIKE_PAD, L.STRIKE_MIN = 4, 16, 140
 L.ARROW_W, L.ARROW_GAP = 22, 6
