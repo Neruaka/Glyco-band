@@ -5,31 +5,37 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 
 <!-- checkpoints go below this line -->
 
-## CP-04 — Install the probe watchface (gates 1 and 3)
+## CP-04 — Install the sample, then the probe watchface (gates 1 and 3)
 - **Status:** open
-- **Opened:** 2026-12-06
+- **Opened:** 2026-12-06 (rewritten after the CP-01 answer)
 
 ### Why
-This one install tests two gates. The probe watchface carries our band app inside it (EasyFace ≥ 4.50 feature), so we learn whether the band accepts our app (gate 1), and the face shows on screen which file paths it can read (gate 3). The band app will show "waiting" because the phone app cannot talk to it yet; that is expected. Do it after CP-01 (you need EasyFace working). About 20 minutes.
+CP-01 showed that the Mi Fitness mod uploader refuses a zip of the `.face` and `.info`. The team found the layout it expects (see `docs/research/face-upload.md`) and wrote a script that packs a `.face` into it. First we check the route with the known-good sample, then we install the probe watchface, which carries our band app inside it: one install tests gate 1 (does the band accept our app?) and gate 3 (which files can the watchface read?). The band app will show "waiting" because the phone app cannot talk to it yet; that is expected. About 30 minutes.
 
 ### Steps
-1. Check that your EasyFace is version 4.50 or newer (Help → About). If it is older, update it first from https://github.com/m0tral/EasyFace/releases.
-2. In Windows Explorer, open `\\wsl$\kali-linux\home\fred\glyco-band\dist\watchface-spike\` and copy the folder `GlycoSpike` to a Windows folder, for example `C:\GlycoSpike`.
-3. In EasyFace, open `C:\GlycoSpike\GlycoSpike.fprj` and build it, as you did for the sample.
-4. Copy the full text of the build log (it should contain "App found, packing.."), or write down any error line containing "Rpk".
-5. Upload the built `.face` to the community database and install it on the band from Mi Fitness mod, as for the sample.
-6. On the band, wait 30 seconds on the watchface, then take a photo of the screen. It shows a list of numbered lines (`1 ok ...` or `1 -- ...`), a "discovery" line and a line starting with `os.execute:`.
-7. Open the band app list and scroll to the end. Note whether an app named "Glyco" (or `com.neruaka.glycoband`) appeared. If it did, open it and take a photo of its screen.
-8. Put your usual watchface back if you want; nothing else needs to stay installed.
+1. Write below the full Windows path of the EasyFace folder that contains `Compiler.exe` (for example `C:\Program Files (x86)\EasyFace\`). Next time the team will compile faces itself.
+2. Open a WSL (Kali) terminal and run:
+   `~/glyco-band/watchface/tools/make-mwz.sh "/mnt/c/glyco/<path to>/MiBand9Pro/ImageBarTest/output/<name>.face"`
+   It prints the path of a new `.zip` under `~/glyco-band/dist/upload/`.
+3. Copy that `.zip` to the phone (for example with Windows Explorer from `\\wsl$\kali-linux\home\fred\glyco-band\dist\upload\`, then USB or any file transfer you trust).
+4. On the phone, open Mi Fitness mod → Local watchface uploader. **Turn off** "Verify signature" and "Verify capability set". Tap "Select the mwz/zip file" and pick the zip.
+5. Watch the progress. If a task appears in the list under the button with "Executing..." (the app is sending the file to a Xiaomi server to rebuild it, instead of sending it to the band), stop and note the exact text: the team will check first that this is acceptable to you. If the page shows `VERIFY_FAILED`, note it.
+6. If the sample shows on the band: go on. If not, write the exact error and stop here.
+7. In Windows Explorer, copy the folder `\\wsl$\kali-linux\home\fred\glyco-band\dist\watchface-spike\GlycoSpike` to `C:\GlycoSpike`. Open `C:\GlycoSpike\GlycoSpike.fprj` in EasyFace (version 4.50 or newer: Help → About) and build it. Copy the build log text, especially any line with "App found" or "Rpk".
+8. Pack and install it like the sample (steps 2 to 5), using `/mnt/c/GlycoSpike/output/<name>.face`.
+9. On the band, wait 30 seconds on the watchface and take a photo of the screen (numbered lines `1 ok ...` / `1 -- ...`, a "discovery" line, a line starting with `os.execute:`).
+10. Open the band app list, scroll to the end, and note whether an app "Glyco" (or `com.neruaka.glycoband`) appeared. If it did, open it and take a photo.
+11. Put your usual watchface back if you want.
 
 ### Question
-1. Build log: paste it, or the error lines.
-2. Watchface: attach or describe the photo (all numbered lines, the discovery line, the `os.execute:` line).
-3. Band app list: did our app appear? yes / no. If yes, what does its screen show?
+1. EasyFace folder with `Compiler.exe`: full path.
+2. Sample: did the uploader accept it, and does it show on the band? yes / no (exact message).
+3. Did any cloud / packaging message appear? no / yes (exact text).
+4. Probe face: build log lines, photo or description of the screen.
+5. Band app list: did our app appear? yes / no. If yes, what does its screen show?
 
 ### Answer
 _(pending)_
-
 
 ## CP-03 — Fix the Android signing settings
 - **Status:** open
