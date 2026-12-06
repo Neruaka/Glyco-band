@@ -73,3 +73,9 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context (CP-04):** the EasyFace sample and the probe face both installed through the local uploader (no cloud packaging). Lua on the band has `os.execute`, `io.popen` and `os.time` (UTC). The probe's `.face` was too small to contain the band app, so EasyFace's GUI did not embed it, and our app is not on the band. A third-party app "WatchDripXiaomi" is already installed on the band.
 - **Decision:** compile faces ourselves with the EasyFace command-line compiler (`Compiler.exe` 4.51, owner's install) to read the packing log; switch the discovery probe to `io.popen`; look for the WatchDripXiaomi folder to learn where band apps live. Gate 1 continues through the hidden install page (CP-05).
 - **Consequences:** watchface delivery is no longer a risk. Gate 1 and gate 3 remain open.
+
+## ADR-11 — Gate 1 at risk: catalogue band apps crash the band
+
+- **Context:** the owner corrected the gate 1 input: Wallet, Calculator and WatchDripXiaomi install from the mod catalogue, but opening any of them shows a black screen and reboots the band. Our band app embedded in a watchface was not installed.
+- **Decision:** gate 1 stays `pending` until our own minimal band app has been tried through the hidden install page (a later checkpoint, with the owner's consent, since it may reboot the band). In parallel, research the crash cause and the fallback channels that feed a Lua watchface without a band app while keeping Mi Fitness (weather, notifications, media), ahead of the guide's fallback B (Gadgetbridge).
+- **Consequences:** the watchface work stays useful in every branch; the band app work is paused.
