@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-06T13:47:15Z",
+  "updated": "2026-12-06T13:54:24Z",
   "milestone": "feat/phase-4-spike",
-  "summary": "Bootstrap is in review; the phase 4 spike (fake reading from phone to band app to watchface) is being built.",
+  "summary": "Bootstrap merged; spike app, band app and probe watchface are built and wait for the owner to install them.",
   "phases": [
     {
       "n": 0,
@@ -53,23 +53,23 @@
     {
       "id": "android",
       "name": "Android app",
-      "progress": 10,
-      "state": "in progress",
-      "note": "Spike app with official XMS SDK"
+      "progress": 30,
+      "state": "blocked",
+      "note": "Spike app built; signing password to fix (CP-03)"
     },
     {
       "id": "bandapp",
       "name": "Band app",
-      "progress": 10,
+      "progress": 35,
       "state": "in progress",
-      "note": "Spike band app: receive and write the reading"
+      "note": "Spike band app built and signed; install route to test"
     },
     {
       "id": "watchface",
       "name": "Watchface",
-      "progress": 20,
+      "progress": 35,
       "state": "in progress",
-      "note": "Pure Lua logic with 185 test assertions; LVGL layer waits on research"
+      "note": "Probe face staged; Orbit v1 layer in progress"
     },
     {
       "id": "design",
@@ -81,14 +81,14 @@
     {
       "id": "ci",
       "name": "CI and releases",
-      "progress": 50,
+      "progress": 65,
       "state": "in progress",
-      "note": "Toolchain installed, verify script and CI green, local release script ready"
+      "note": "CI green, release workflow hardened after review"
     },
     {
       "id": "docs",
       "name": "Documentation",
-      "progress": 25,
+      "progress": 30,
       "state": "in progress",
       "note": "README with medical warning"
     }
