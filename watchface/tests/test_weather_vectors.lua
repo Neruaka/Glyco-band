@@ -89,6 +89,12 @@ for _, v in ipairs(data.vectors) do
     local ts_min_ms = math.floor(v.ts_ms / 60000) * 60000
     local now = math.floor(ts_min_ms / 1000) + 120
     local r, why = W.decode(raw, now)
+    if v.no_data then
+      -- special xDrip+ codes are sent as AQI 0: the band must show no data
+      eq(r, nil, "no data vector must not decode"); eq(why, "no reading")
+      eq(raw.aqi, 0)
+      return
+    end
     eq(r ~= nil, true, "decoded (" .. tostring(why) .. ")")
     if r then
       eq(r.sgv, math.max(40, math.min(400, v.sgv)), "sgv")
