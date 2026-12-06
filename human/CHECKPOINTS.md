@@ -6,7 +6,7 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 <!-- checkpoints go below this line -->
 
 ## CP-07 — Two decisions: try our own band app, and the fallback if band apps cannot run
-- **Status:** open
+- **Status:** answered
 - **Opened:** 2026-12-06
 
 ### Why
@@ -21,11 +21,13 @@ The catalogue apps crash your band (black screen, reboot). Research (`docs/resea
    - Or describe another preference.
 
 ### Answer
-_(pending)_
+Answered 2026-12-06.
 
+1. Try our own band app: **yes, after the probe results**. The probe v3 results are now in CP-06, so the team may prepare the install checkpoint (install from the hidden page, open once on the band, remove from the same page if it crashes).
+2. If band apps cannot run: **A. Gadgetbridge + weather channel**. The owner accepts testing Gadgetbridge for a few days first, as proposed.
 
 ## CP-06 — Install probe v3 (where band apps live, system info, weather fields)
-- **Status:** open
+- **Status:** answered
 - **Opened:** 2026-12-06
 
 ### Why
@@ -65,6 +67,61 @@ no file found
 - No line contains `watchdrip`.
 - Two lines mention our band app package (`…om.neruaka.glycoband.release.0.1.0.rpk`), so the `.rpk` does reach the band inside `/data/app`, even though no app appears in the band app list. This corrects the guess in the CP-04 answer that the app was probably not embedded.
 - `/data` contains `glyco_probe.tmp`.
+
+**Probe v3**, 2026-12-06 (this completes the answer).
+
+1. Probe v3 installed: **yes**, through the local path, no error.
+2. The three pages, transcribed from photos (`..` = cut by the probe, `…` = cut at the screen edge). The device name in `uname` ends with part of the band's hardware address; it is masked here.
+   - Page 1:
+     ```
+     p1/3
+     time 16:05:28 t=1796569528
+     SP /data/app/watchface/market/L0000000001/lua/
+     os.execute:true popen:true time:true
+     ls /: 62b exec 0
+      /: data/ dev/ etc/ log/ mnt/ proc/ system/ tmp/ var/
+     ls /data: 168b exec 0
+      /data: glyco_probe.tmp quickapp/ cache/ media_manage_data.bin app/ power_event/
+     ls -R /data/app: 12814b exec 0
+     ..face/market/L0000000001/lua/glyco.lua
+     ..om.neruaka.glycoband.release.0.1.0.rpk
+     ..face/market/L0000000003/lua/glyco.lua
+     ls -R /data/quickapp: 53b exec 0
+     no file at #1,2,3,4,5,6,7,8,9,10 ; /data/app/com.neruaka.glycoband/files/glyco.json: Unknown error 2
+     no file found
+     ```
+   - Page 2:
+     ```
+     p2/3
+     ls /bin: ..nil/65280 no out
+     uname -a: 80b exec 0
+      NuttX Xiaomi Smart Band 9 Pro [masked] 0.0.0 ae7148730e Nov 27 2025 18:29:31 arm ap…
+     ps: 3512b exec 0
+      PID GROUP PRI POLICY TYPE NPX STATE EVENT SIGMASK STACK USED FILLED CPU COMMAND
+      0 0 0 FIFO Kthread N-- Ready 00000000 0
+     help: 2018b exec 0
+      help usage: help [-v] [<cmd>] . dmesg kill poweroff time [ echo losetup printf timedatectl ? env ln ps true basename exe…
+     watchdrip dir: not found
+     ```
+   - Page 3:
+     ```
+     p3/3
+     weather data sources (raw)
+     Temperature=768
+     TemperatureFeel=nil
+     Humidity=20480
+     Weather=0
+     AirQualityIndex=16896
+     AirQualityLevel=nil
+     UVIndex=256
+     Pressure=265728
+     WindSpeed=nil
+     ChanceOfRain=nil
+     weatherTemperatureUnit=0
+     weatherTodayTemperatureMax=1024
+     weatherTodayTemperatureMin=-512
+     ```
+   - Observation, not verified: every non-nil weather value is a multiple of 256. Divided by 256 they give 3, 80, 66, 1, 1038, 4 and -2, which look like plausible current weather (°C, %, AQI, UV, hPa, max, min). The raw values may be the real value shifted left by 8 bits.
 
 ## CP-05 — Reinstall Glyco Bridge with your signature, open the installer page
 - **Status:** closed
