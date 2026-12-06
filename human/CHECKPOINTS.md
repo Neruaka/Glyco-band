@@ -5,6 +5,32 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 
 <!-- checkpoints go below this line -->
 
+## CP-05 — Reinstall Glyco Bridge with your signature, open the installer page
+- **Status:** open
+- **Opened:** 2026-12-06
+
+### Why
+The app on your phone is a test build signed with a generic key. The new build carries your signature, the same as the band app (checked: same certificate fingerprint), which gate 2 needs. Android refuses to replace an app signed with a different key, so the old one must be removed first; the team's tools are not allowed to do that on your phone. This checkpoint also checks that the hidden "install third app" page of Mi Fitness opens from our app. Nothing gets installed on the band. About 10 minutes. You can do it before or after CP-04.
+
+### Steps
+1. On the phone: Settings → Apps → Glyco Bridge → Uninstall.
+2. In a Kali (WSL) terminal, run: `adb install ~/glyco-band/android/app/build/outputs/apk/debug/app-debug.apk` and check that it prints `Success`.
+3. Open Glyco Bridge, tap **Start**, and allow notifications. If Mi Fitness asks whether Glyco Bridge may access your band, allow it and note the exact wording.
+4. Note what the status area of Glyco Bridge shows (band found or not, permission, last send result). Leave the phone unlocked for 3 minutes.
+5. Tap **Open band app installer**. Note whether a Mi Fitness page opens with fields or buttons like "input package name", "install third app", "go third app list". **Do not tap install.** Take a screenshot of that page if you can, then press Back.
+6. Write below the time (HH:MM) at which you did step 3, so the team can read the matching logs.
+
+### Question
+1. `adb install`: Success? yes / no (message).
+2. Any Mi Fitness permission dialog? no / yes (exact wording, what you chose).
+3. Glyco Bridge status after 3 minutes: what does it show?
+4. Installer page: opened? yes / no / error (text). Which buttons does it show?
+5. Time of step 3.
+
+### Answer
+_(pending)_
+
+
 ## CP-04 — Install the sample, then the probe watchface (gates 1 and 3)
 - **Status:** open
 - **Opened:** 2026-12-06 (rewritten after the CP-01 answer)
