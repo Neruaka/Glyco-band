@@ -94,8 +94,10 @@ jobs:
       - name: Checksums
         working-directory: dist
         run: |
-          ls
-          sha256sum * | grep -v SHA256SUMS > SHA256SUMS
+          shopt -s nullglob
+          files=(*)
+          if [ ${#files[@]} -eq 0 ]; then echo "::warning::No artifacts built, release will have notes only"; exit 0; fi
+          sha256sum "${files[@]}" > SHA256SUMS
           cat SHA256SUMS
 
       - name: Draft release
@@ -106,5 +108,6 @@ jobs:
           case "$GITHUB_REF_NAME" in *-*) flags="--prerelease";; esac
           notes="$(awk -v v="${{ steps.v.outputs.version }}" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md)"
           [ -n "$notes" ] || notes="See CHANGELOG.md."
+          shopt -s nullglob
           gh release create "$GITHUB_REF_NAME" dist/* --draft $flags \
             --title "$GITHUB_REF_NAME" --notes "$notes"
