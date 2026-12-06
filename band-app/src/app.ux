@@ -1,0 +1,10 @@
+<script>
+export default {
+  onCreate() {
+    console.log('glycoband created')
+  },
+  onDestroy() {
+    console.log('glycoband destroyed')
+  }
+}
+</script>
