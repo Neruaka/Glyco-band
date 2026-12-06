@@ -80,6 +80,8 @@ Before you start, let Mi Fitness sync fully. Anything not synced then may never 
 - Sleep shows `--` until data is available; its unit after scaling has not been verified over a full night.
 - The language and date format are not yet configurable.
 - Gadgetbridge support for the Band 9 Pro is experimental; steps, heart rate and notification sync over several days are not fully verified.
+- Glyco Bridge accepts the xDrip+ broadcast, so another app installed on the phone could send it a false reading: install only apps you trust, and remember this is a comfort display where xDrip+ remains the reference.
+- The face knows only the day of the month, not the month: a reading left without any update for exactly one month, at the same day and time, would be taken as recent (unlikely, since Glyco Bridge resends a reading every 5 minutes; see [research/weather-channel.md](research/weather-channel.md)).
 
 ## Build it yourself
 
