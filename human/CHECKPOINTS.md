@@ -4,3 +4,77 @@ Actions and decisions that need the project owner (band, phone, Windows tools, p
 Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 
 <!-- checkpoints go below this line -->
+
+## CP-03 — Fix the Android signing settings
+- **Status:** open
+- **Opened:** 2026-12-06
+
+### Why
+The Android build cannot sign the app: Gradle reports "keystore password was incorrect" for the key `glyco` in `android/glyco.jks`. The team never reads signing files, so only you can fix this. The phone app and the band app must carry the same signature, otherwise they cannot talk (gate 2). About 10 minutes.
+
+### Steps
+1. In a WSL terminal, run `keytool -list -v -keystore ~/glyco-band/android/glyco.jks` and type the keystore password you chose. Check that it opens and that an alias named `glyco` is listed.
+2. Open `~/glyco-band/android/keystore.properties` in a text editor (from Windows: `\\wsl$\Ubuntu\home\fred\glyco-band\android\keystore.properties`). It must contain exactly four lines: `storeFile=glyco.jks`, `storePassword=...`, `keyAlias=glyco`, `keyPassword=...`.
+3. Check the two passwords. In this file format, a backslash `\` must be written as `\\`, and `#`, `!`, `:` and `=` inside a value are safest preceded by a backslash. Remove any space at the end of a line. If you never set a separate key password, `keyPassword` is the same as `storePassword`.
+4. Save the file. Do not paste any password anywhere else.
+5. Optional check: in the same terminal, run `cd ~/glyco-band/android && ./gradlew assembleRelease` and note whether it ends with "BUILD SUCCESSFUL".
+6. Confirm that `band-app/sign/release/certificate.pem` was exported from this same `glyco.jks` (as in the guide, section 2.3). If you are not sure, say so.
+
+### Question
+1. Does `./gradlew assembleRelease` end with "BUILD SUCCESSFUL"? yes / no / not tried.
+2. Were the band app `.pem` files made from this same `glyco.jks`? yes / no / not sure.
+
+### Answer
+_(pending)_
+
+
+## CP-02 — Two quick checks and one permission for installing the band app
+- **Status:** open
+- **Opened:** 2026-12-06
+
+### Why
+Installing our own band app is the main unknown of gate 1. Mi Fitness contains an official developer page to install third-party band apps (`Third-party apps → Install third app`), but in most builds no menu leads to it. A small open source tool (MIT) can open that page over adb by starting a tiny helper program on the phone, inside the Mi Fitness mod. It does not change any setting and does not touch your data, but it goes further than "install our APK and read logs", so it needs your permission. About 5 minutes.
+
+### Steps
+1. On the phone, open Mi Fitness mod → Profile → About. Look for a "Debug" (or "Developer") entry. If you see none, tap the app version line 7 times and look again.
+2. If a Debug entry appears, open it and note whether it shows "Third-party apps". Do not install anything yet.
+3. On the band, open the app list and scroll to the very end. Note whether Wallet and Calculator are the last items, or mixed with the built-in apps.
+
+### Question
+1. Debug entry in Mi Fitness mod: yes, with "Third-party apps" / yes, without it / no.
+2. Wallet and Calculator: at the very end of the band app list / mixed with built-in apps.
+3. May the team open the hidden install page over adb with the helper program (it starts inside the Mi Fitness mod process; nothing is installed on the band until you are told in a later checkpoint)? yes / no.
+
+### Answer
+_(pending)_
+
+
+## CP-01 — Phone access, first watchface on the band, custom app install
+- **Status:** open
+- **Opened:** 2026-12-06
+
+### Why
+Three answers unblock the next milestone: whether the team may use wireless adb on your phone, whether the EasyFace toolchain can put a custom watchface on your band (needed for gate 3), and how a custom `.rpk` gets installed on the band (needed for gate 1). About 30 minutes.
+
+### Steps
+1. Open `human/INPUTS.md`, section 6, and set "Team may install the APK and read logs" to `yes` or `no`.
+2. On Windows, install EasyFace from https://github.com/m0tral/EasyFace (the `.msi`, then the Visual C++ 2015 x86 redistributable, then replace the files with the "gen2 compiler" archive of the latest release). Run it as administrator.
+3. In EasyFace, open the sample `MiBand9Pro/ImageBarTest` from https://github.com/m0tral/MiWatchLuaWatchfaces and build it.
+4. Upload the built `.face` to the community watchface database with your editor access, then install it on the band from Mi Fitness mod.
+5. Write down what the band shows.
+6. If the mod community answered your question on installing an `.rpk` from a file, copy their answer below (no personal data).
+
+### Question
+1. adb: yes / no.
+2. EasyFace: does the sample build? yes / no (error text). Does it display on the band? yes / no / something else (describe).
+3. Where did the built `.face` file land on Windows (folder path)?
+4. Custom `.rpk` install: the method you were given, or "no answer yet".
+
+### Answer
+Partial answer, 2026-12-06. Items 2 and 3 are in progress on the owner's side.
+
+1. adb: **yes**. Wireless debugging was set up earlier; the owner has not checked the connection today, so run `adb devices` first and open a checkpoint if the phone is not listed.
+2. EasyFace: in progress (installing EasyFace and building `MiBand9Pro/ImageBarTest`).
+3. Built `.face` location: will be reported with item 2.
+4. Custom `.rpk` install: no answer from the mod community, and the owner does not expect one. Treat the method as unknown: research it, then plan a direct install test on the band with the spike build.
+

@@ -25,7 +25,7 @@ This file is maintained by Frederick only.
 | What the tab offers | "Installed" and "Available" lists; nothing suggests that apps not validated by the mod maintainer can be installed |
 | A third-party app installs and opens on the band | yes |
 | Which app | Wallet and Calculator (from the mod catalogue) |
-| How to install an `.rpk` from a file | unknown — question pending with the mod community |
+| How to install an `.rpk` from a file | unknown — no answer from the mod community, and the owner does not expect one |
 | Gate 1 verdict | uncertain |
 
 ## 3. Watchfaces
@@ -52,7 +52,7 @@ This file is maintained by Frederick only.
 | Item | Value |
 | --- | --- |
 | Wireless adb connected | yes |
-| Team may install the APK and read logs | not answered — do not use adb until confirmed |
+| Team may install the APK and read logs | yes |
 
 ## 7. GitHub
 
