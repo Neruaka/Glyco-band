@@ -32,7 +32,7 @@ _(pending)_
 
 
 ## CP-04 — Install the sample, then the probe watchface (gates 1 and 3)
-- **Status:** open
+- **Status:** answered
 - **Opened:** 2026-12-06 (rewritten after the CP-01 answer)
 
 ### Why
@@ -61,7 +61,33 @@ CP-01 showed that the Mi Fitness mod uploader refuses a zip of the `.face` and `
 5. Band app list: did our app appear? yes / no. If yes, what does its screen show?
 
 ### Answer
-_(pending)_
+Answered 2026-12-06.
+
+1. EasyFace folder: `C:\Users\nerua\Documents\Projets-Dev\Easyface\` (WSL: `/mnt/c/Users/nerua/Documents/Projets-Dev/Easyface/Compiler.exe`). `Compiler.exe` file version **4.51.0.0**. Note: Help → About shows the GUI version only ("EasyFace 0.9.0 Version (EN v1.0.1)"); the compiler version comes from the file properties.
+2. Sample (`ImageBar Test`): **yes**. `make-mwz.sh` printed `PASS`, the uploader accepted the zip with both switches off, it took the **local install path** (no packaging task, no "Executing..."), and the face shows on the band.
+3. Cloud / packaging message: **no**, for both the sample and the probe.
+4. Probe face:
+   - No build log window was found. EasyFace only showed a summary: "Dial name: Glyco spike", "Dial type: Normal", "Dial operating environment requirements: Device Version ≥ 7.1.0".
+   - Output: `Glyco spike.face` = **33,792 bytes**, `Glyco spike.info` = 176 bytes. For comparison, the packed sample zip is 95,777 bytes and the packed probe zip 19,846 bytes, so the band app was **probably not embedded**. `make-mwz.sh`: `PASS`, header `5AA5`, id at 0x28 `167210065`.
+   - Installed through the local path without error. Screen after 30 s (transcribed from a photo; long paths are cut at the screen edge):
+     ```
+     time 15:41:56 t=1796568116
+     SCRIPT_PATH ..L00000000002//lua/
+     os.execute:true popen:true time:true
+     exec nil/65280 no out
+     1 -- /data/app/com.neruak…
+     2 -- /data/quickapp/app/c…
+     3 -- /data/app/com.neruak…
+     4 -- /data/quickapp/data/…
+     5 -- /data/app/com.neruak…
+     6 -- /data/app/com.neruak…
+     7 -- /data/quickapp/app/c…
+     8 -- /data/mass/com.nerua…
+     9 -- /data/app/com.neruak…
+     10 -- /data/quickapp/app/c…
+     no file found
+     ```
+5. Our band app: **no**, nothing named "Glyco" or `com.neruaka.glycoband` in the band app list. The end of the list reads: Compass, Flashlight, Focus, **WatchDripXiaomi**, Calculator (label in Chinese). A third-party app "WatchDripXiaomi" is already installed on the band; its origin is not confirmed yet.
 
 ## CP-03 — Fix the Android signing settings
 - **Status:** closed
