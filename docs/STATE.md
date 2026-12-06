@@ -1,6 +1,6 @@
 # Project state
 
-_Last update: 2026-12-06 13:54 UTC_
+_Last update: 2026-12-06 15:02 UTC_
 
 ## Current milestone
 
@@ -10,9 +10,9 @@ _Last update: 2026-12-06 13:54 UTC_
 
 | Gate | Question | Status |
 | --- | --- | --- |
-| 1 | Does the Band 9 Pro accept a third-party app? | pending — catalogue apps run; global firmware may lack the third-party app service; two install routes to test (ADR-06) |
-| 2 | Does the XMS SDK reach the band app on the 9 Pro? | not tested |
-| 3 | Can the watchface read what the band app writes? | not tested |
+| 1 | Does the Band 9 Pro accept a third-party app? | at risk — catalogue apps install but crash and reboot the band; our own app not yet tried (CP-07) |
+| 2 | Does the XMS SDK reach the band app on the 9 Pro? | phone side works (SDK connects to Mi Fitness, sees the band node); needs our band app installed |
+| 3 | Can the watchface read what the band app writes? | not tested; custom Lua faces run on the band with `io.popen` and `os.time` |
 
 ## Session plan (2026-12-06)
 
@@ -27,21 +27,21 @@ _Last update: 2026-12-06 13:54 UTC_
 
 ## Done
 
-- Phase 0: owner inputs complete.
-- Bootstrap merged (PR #1, reviewed, two blocking safety issues fixed: truncated JSON and future timestamps).
-- Spike: Android app (XMS SDK, fake reading every 30 s, 6 unit tests), band app (validated receive, atomic write, marker files, 10 tests, signed with the owner keys), probe watchface (10 candidate paths + bounded discovery listing) staged with the band app embedded.
-- Wireless adb works and is authorised.
+- Phase 0 and bootstrap (PR #1 merged).
+- Spike software: phone app (owner-signed, same certificate as the band app), band app, probe faces v1-v3, uploader packaging (`make-mwz.sh`), command-line face build (`build-face.sh`), Orbit v1 layer.
+- Proven on the hardware: custom watchfaces install through the Mi Fitness mod local uploader (CP-04); the hidden "Third App Support" page opens from our app; the XMS SDK sees the band (CP-05).
+- Embedding the band app in a watchface (`_rpk/`) does not install it on the band.
 
 ## In progress
 
-- face: Orbit v1 LVGL layer (`watchface/src/orbit.lua`).
-- research: recipe for the hidden Mi Fitness install page (needs owner permission, CP-02).
+- Nothing; the team is stopped until the owner answers.
 
 ## Blocked
 
-- CP-01 (EasyFace sample on the band, output folder), CP-02 (Debug menu, app order, permission for the hidden install page), CP-03 (Android signing password, tap Start in the app).
+- CP-06: probe v3 photos (band folders, system info, weather fields).
+- CP-07: owner decisions (try our own band app; fallback if band apps cannot run).
 
 ## Next
 
-- CP-04: install the probe watchface (band app embedded) and report gates 1 and 3; then the owner-signed APK for gate 2.
-- Pre-release `v0.1.0-alpha.1`.
+- If our band app runs: gate 2 end to end, then gate 3 with the band app writing its file.
+- If not: the owner's fallback choice (Gadgetbridge weather channel, other watch, or stop).
