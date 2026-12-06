@@ -79,7 +79,7 @@ _(pending)_
 
 
 ## CP-01 — Phone access, first watchface on the band, custom app install
-- **Status:** open
+- **Status:** answered
 - **Opened:** 2026-12-06
 
 ### Why
@@ -100,10 +100,13 @@ Three answers unblock the next milestone: whether the team may use wireless adb 
 4. Custom `.rpk` install: the method you were given, or "no answer yet".
 
 ### Answer
-Partial answer, 2026-12-06. Items 2 and 3 are in progress on the owner's side.
+Answered 2026-12-06.
 
-1. adb: **yes**. Wireless debugging was set up earlier; the owner has not checked the connection today, so run `adb devices` first and open a checkpoint if the phone is not listed.
-2. EasyFace: in progress (installing EasyFace and building `MiBand9Pro/ImageBarTest`).
-3. Built `.face` location: will be reported with item 2.
-4. Custom `.rpk` install: no answer from the mod community, and the owner does not expect one. Treat the method as unknown: research it, then plan a direct install test on the band with the spike build.
+1. adb: **yes**. Run `adb devices` first; open a checkpoint if the phone is not listed.
+2. EasyFace: **the sample builds**. `MiBand9Pro/ImageBarTest` opened and was saved/built without error, and the `output` folder contains exactly two files: a `.face` and a `.info`. EasyFace offers no other export format (no `.zip`, no `.mwz`). **It is not on the band yet**, because both install routes failed:
+   - The upload page from the Mi Create docs (`miwatch.conversmod.ru/micolor/facemain?<MAC>`) does not load at all: "This site can't be reached".
+   - Mi Fitness mod v3.52.0 has a **"Local watchface uploader"** that only accepts `.zip` or `.mwz` files. A `.zip` made by hand from the contents of `output` (the `.face` and `.info` at the root) is refused with: *"Failed to decompress the file. Please use the file exported directly from the editor."*
+3. Built `.face` location: the project's `output` folder, next to the `.fprj` (under `C:\glyco\…\MiBand9Pro\ImageBarTest\output\`).
+4. Custom `.rpk` install: no answer from the mod community, and the owner does not expect one.
 
+Next steps for the team: find out what a valid `.mwz` (or accepted `.zip`) is and which editor produces it, or another working upload route; this also blocks CP-04. Note: the Linux distribution is Kali, so Windows paths are `\\wsl$\kali-linux\home\fred\…`, not `\\wsl$\Ubuntu\…` (CP-03 and CP-04).
