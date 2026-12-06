@@ -67,3 +67,9 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context:** the community database upload site is down, and the mod's local uploader refused a zip of EasyFace's `.face` + `.info` (CP-01). Its bytecode shows it needs a plain zip with `preview/`, `resources/manifest.xml`, `uidmap.map` and a `*.bin` (`docs/research/face-upload.md`).
 - **Decision:** `watchface/tools/make-mwz.sh` packs an EasyFace `.face` into that layout, with a checker that replays the uploader's test. The owner uploads with "Verify signature" and "Verify capability set" off, the known-good sample first.
 - **Consequences:** if the app hands the file to a Xiaomi cloud packaging task, or the band answers `VERIFY_FAILED`, we stop and fall back to the community database (access through the Telegram group) or a one-off Gadgetbridge test.
+
+## ADR-10 — Watchface route proven; band app embedding still unproven
+
+- **Context (CP-04):** the EasyFace sample and the probe face both installed through the local uploader (no cloud packaging). Lua on the band has `os.execute`, `io.popen` and `os.time` (UTC). The probe's `.face` was too small to contain the band app, so EasyFace's GUI did not embed it, and our app is not on the band. A third-party app "WatchDripXiaomi" is already installed on the band.
+- **Decision:** compile faces ourselves with the EasyFace command-line compiler (`Compiler.exe` 4.51, owner's install) to read the packing log; switch the discovery probe to `io.popen`; look for the WatchDripXiaomi folder to learn where band apps live. Gate 1 continues through the hidden install page (CP-05).
+- **Consequences:** watchface delivery is no longer a risk. Gate 1 and gate 3 remain open.
