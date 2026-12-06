@@ -1,0 +1,80 @@
+-- Runs orbit.lua against a fake lvgl to check it builds and renders without errors.
+package.path = "./src/?.lua;./tests/?.lua;" .. package.path
+local T = require("lib")
+local eq, test = T.eq, T.test
+
+local function run(opts)
+  local widgets = {}
+  local function newobj(kind, props)
+    local o = { kind = kind, props = {}, flags = {} }
+    for k, v in pairs(props or {}) do o.props[k] = v end
+    widgets[#widgets + 1] = o
+    local mt = {}
+    mt.__index = function(_, name)
+      if name == "set" then return function(self, p) for k, v in pairs(p) do self.props[k] = v end end end
+      if name == "add_flag" then return function(self, f) self.flags[f] = true end end
+      if name == "clear_flag" then return function(self, f) self.flags[f] = nil end end
+      if name == "pause" or name == "resume" then return function() end end
+      if name == "Image" or name == "Object" then
+        return function(self, p) return newobj(name, p) end
+      end
+      return rawget(o, name)
+    end
+    return setmetatable({}, { __index = function(_, k) return mt.__index(o, k) end, __newindex = function() end,
+      __raw = o })
+  end
+  local lvgl = {
+    Object = function(_, p) return newobj("Object", p) end,
+    Label = function(_, p) return newobj("Label", p) end,
+    Timer = function(p) return newobj("Timer", p) end,
+    Font = function(name, size) return { name, size } end,
+    HOR_RES = function() return 336 end, VER_RES = function() return 480 end,
+    OPA = function(x) return x end,
+    FLAG = { SCROLLABLE = 1, EVENT_BUBBLE = 2, HIDDEN = 3 },
+    ALIGN = { TOP_MID = 1, TOP_LEFT = 2 }, RADIUS_CIRCLE = 9999,
+  }
+  if opts.arc then lvgl.Arc = function(_, p) return newobj("Arc", p) end end
+  local subs = {}
+  package.loaded.lvgl = lvgl
+  package.loaded.dataman = { subscribe = function(name, _, cb) subs[name] = cb end }
+  package.loaded.glyco, package.loaded.layout = nil, nil
+  _G.SCRIPT_PATH = "./assets/"
+  _G.GLYCO_TEST_PATHS = { opts.path }
+  _G.pageOnPause, _G.pageOnResume = nil, nil
+  dofile("src/orbit.lua")
+  return widgets, subs
+end
+
+local function texts(widgets)
+  local t = {}
+  for _, w in ipairs(widgets) do if w.kind == "Label" then t[#t + 1] = w.props.text end end
+  return t
+end
+local function has(list, x) for _, v in ipairs(list) do if v == x then return true end end return false end
+
+test("builds and shows --- without a data file", function()
+  local w = run({ path = "/nonexistent/glyco.json", arc = true })
+  eq(has(texts(w), "---"), true)
+  eq(type(pageOnPause), "function"); eq(type(pageOnResume), "function")
+  pageOnPause(); pageOnResume()
+end)
+
+test("shows a fresh reading and data source values", function()
+  local path = os.tmpname()
+  local f = io.open(path, "w")
+  f:write(string.format('{"v":1,"sgv":142,"trend":"Flat","delta":-3,"ts":%d000}', os.time()))
+  f:close()
+  local w, subs = run({ path = path, arc = true })
+  os.remove(path)
+  local t = texts(w)
+  eq(has(t, "142"), true); eq(has(t, "-3"), true); eq(has(t, "il y a 0 min") or has(t, "à l'instant"), true)
+  subs.healthStepCount(nil, 8412); subs.systemStatusBattery(nil, 22272); subs.healthSleepDuration(nil, 432)
+  t = texts(w)
+  eq(has(t, "8 412"), true); eq(has(t, "87 %"), true); eq(has(t, "7 h 12"), true)
+end)
+
+test("builds without lvgl.Arc", function()
+  local w = run({ path = "/nonexistent/glyco.json", arc = false })
+  eq(has(texts(w), "---"), true)
+end)
+T.finish()

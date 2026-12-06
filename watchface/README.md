@@ -43,3 +43,20 @@ Discovery probe: at startup the debug screen runs one read-only `ls -R` through
 128 KiB of its output from a temporary file (deleted right after) and lists the
 paths of `glyco.json` / `glyco_marker.txt` it finds. It also shows whether
 `os.execute`, `io.popen` and `os.time` exist.
+
+## Orbit v1
+
+`src/orbit.lua` is the LVGL layer of the real face (it becomes `app/lua/main.lua`).
+It only consumes `glyco.view()`; geometry and formats are in `src/layout.lua`. Settings
+(thresholds, unit, language, data path, refresh, clock offset, ring backend) are at the
+top of `orbit.lua`. Every LVGL call is guarded, and any error falls back to `---`.
+`tests/test_orbit_smoke.lua` runs it against a fake `lvgl`.
+
+```
+watchface/tools/stage-face.sh --face=orbit [path/to/release.rpk]
+```
+
+Unproven on the band (hypotheses): `lvgl.Arc` and its style keys, the `ImageBar` fallback
+(needs `ring_fill_<token>.png` assets), `Image` from PNG files, the bold font name, the
+label ascent ratio, the scale of the step, sleep and battery data sources, `os.time()`
+being UTC, and the AOD face packaging.
