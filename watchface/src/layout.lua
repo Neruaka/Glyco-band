@@ -10,6 +10,15 @@ L.RING_STROKE = 10
 L.TIME = { baseline = 92, size = 64 }
 L.VALUE = { baseline = 282, size = 78 }
 L.RING_STATIC = { x = 54, y = 148 }
+-- Secondary text and bottom row (design spec clarification 6, text size v2).
+L.DATE = { baseline = 123, size = 19 }
+L.AGE = { baseline = 343, size = 16 }
+L.STAT = { baseline = 449, size = 22, cols = { 56, 168, 280 }, label_w = 112 }
+L.ICON_Y = 404
+L.ICON_STEP_W, L.ICON_BATT_W = 22, 27   -- steps/sleep 22x22, battery 27x22
+
+-- x of an icon centered on column `cx`: col - 11 (22 px) or col - 14 (27 px, 13.5 rounded up).
+function L.icon_x(cx, w) return cx - math.floor((w + 1) / 2) end
 L.MARKER_R, L.MARKER_STROKE = 11, 4
 L.STRIKE_H, L.STRIKE_PAD, L.STRIKE_MIN = 4, 16, 140
 L.ARROW_W, L.ARROW_GAP = 22, 6

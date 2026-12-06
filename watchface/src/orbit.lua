@@ -158,7 +158,7 @@ if not AOD then
 end
 
 W.time = new_label(layout.TIME.baseline, layout.TIME.size, C.ink, true)
-if not AOD then W.date = new_label(120, 16, C.muted, false) end
+if not AOD then W.date = new_label(layout.DATE.baseline, layout.DATE.size, C.muted, false) end
 W.value = new_label(layout.VALUE.baseline, layout.VALUE.size, C.ink, true)
 W.strike = try(function()
   return root:Object {
@@ -169,14 +169,14 @@ end)
 W.arrow = new_image("arrow_flat_muted", 146, 299)
 if not AOD then
   W.delta = new_label(316, 17, C.muted, false, 0, 80)
-  W.age = new_label(342, 14, C.muted, false)
-  local cols = { 56, 168, 280 }
-  W.icon_steps = new_image("icon_steps", cols[1] - 9, 409)
-  W.icon_sleep = new_image("icon_sleep", cols[2] - 9, 409)
-  W.icon_batt = new_image("icon_battery_100", cols[3] - 11, 409)
-  W.steps = new_label(448, 19, C.ink, true, cols[1] - 56, 112)
-  W.sleep = new_label(448, 19, C.ink, true, cols[2] - 56, 112)
-  W.batt = new_label(448, 19, C.ink, true, cols[3] - 56, 112)
+  W.age = new_label(layout.AGE.baseline, layout.AGE.size, C.muted, false)
+  local cols, st = layout.STAT.cols, layout.STAT
+  W.icon_steps = new_image("icon_steps", layout.icon_x(cols[1], layout.ICON_STEP_W), layout.ICON_Y)
+  W.icon_sleep = new_image("icon_sleep", layout.icon_x(cols[2], layout.ICON_STEP_W), layout.ICON_Y)
+  W.icon_batt = new_image("icon_battery_100", layout.icon_x(cols[3], layout.ICON_BATT_W), layout.ICON_Y)
+  W.steps = new_label(st.baseline, st.size, C.ink, true, cols[1] - math.floor(st.label_w / 2), st.label_w)
+  W.sleep = new_label(st.baseline, st.size, C.ink, true, cols[2] - math.floor(st.label_w / 2), st.label_w)
+  W.batt = new_label(st.baseline, st.size, C.ink, true, cols[3] - math.floor(st.label_w / 2), st.label_w)
 end
 
 -- Rendering ------------------------------------------------------------------
