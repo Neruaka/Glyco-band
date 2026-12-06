@@ -7,9 +7,9 @@ import android.os.Looper
 object BridgeStatus {
     data class Snapshot(
         val running: Boolean = false,
-        val nodes: String = "-",
-        val permission: String = "-",
-        val lastSend: String = "-",
+        val lastXdrip: String = "-",
+        val lastPublish: String = "-",
+        val gadgetbridge: String = "-",
     )
 
     private val main = Handler(Looper.getMainLooper())

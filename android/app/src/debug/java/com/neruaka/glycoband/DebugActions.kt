@@ -28,6 +28,11 @@ object DebugActions {
                 }
             }
         }
+        val test = Button(activity).apply {
+            text = "Send test reading"
+            setOnClickListener { BridgeService.sendTest(activity) }
+        }
+        root.addView(test)
         root.addView(button)
         root.addView(error)
     }

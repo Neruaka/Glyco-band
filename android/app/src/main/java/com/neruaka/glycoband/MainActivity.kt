@@ -15,9 +15,9 @@ class MainActivity : Activity() {
 
     private val observer: (BridgeStatus.Snapshot) -> Unit = { s ->
         status.text = "Service: ${if (s.running) "running" else "stopped"}\n" +
-            "Nodes: ${s.nodes}\n" +
-            "Permission: ${s.permission}\n" +
-            "Last send: ${s.lastSend}"
+            "Last xDrip+ reading: ${s.lastXdrip}\n" +
+            "Last publication: ${s.lastPublish}\n" +
+            "Gadgetbridge: ${s.gadgetbridge}"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,11 +51,7 @@ class MainActivity : Activity() {
             text = "Stop"
             setOnClickListener { BridgeService.stop(this@MainActivity) }
         }
-        val now = Button(this).apply {
-            text = "Send now"
-            setOnClickListener { BridgeService.sendNow(this@MainActivity) }
-        }
-        listOf(status, start, stop, now).forEach { root.addView(it) }
+        listOf(status, start, stop).forEach { root.addView(it) }
         DebugActions.install(this, root)
         setContentView(root)
     }
