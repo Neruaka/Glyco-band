@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-06T15:33:58Z",
+  "updated": "2026-12-06T15:53:26Z",
   "milestone": "feat/fallback-a",
-  "summary": "Spike merged as a negative result; the weather channel through Gadgetbridge is built and waits for the owner to switch the band (CP-09).",
+  "summary": "The glucose reading reaches the band end to end through Gadgetbridge (gate 3 go); fixing the steps widget and studying real weather alongside glucose.",
   "phases": [
     {
       "n": 0,
@@ -47,15 +47,15 @@
   "gates": {
     "1": "no-go",
     "2": "no-go",
-    "3": "untested"
+    "3": "go"
   },
   "workstreams": [
     {
       "id": "android",
       "name": "Android app",
-      "progress": 60,
+      "progress": 70,
       "state": "in progress",
-      "note": "xDrip+ reader and weather publisher for Gadgetbridge built and tested"
+      "note": "Publishes real xDrip+ readings to Gadgetbridge, verified on the band"
     },
     {
       "id": "bandapp",
@@ -67,9 +67,9 @@
     {
       "id": "watchface",
       "name": "Watchface",
-      "progress": 65,
+      "progress": 75,
       "state": "in progress",
-      "note": "Orbit with weather source, decoder checked against shared vectors; first band test in CP-09"
+      "note": "Orbit runs on the band with live readings; steps widget bug being fixed"
     },
     {
       "id": "design",

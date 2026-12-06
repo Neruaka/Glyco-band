@@ -12,7 +12,7 @@ _Last update: 2026-12-06 15:33 UTC_
 | --- | --- | --- |
 | 1 | Does the Band 9 Pro accept a third-party app? | **no-go** — apps install, but every one (ours included) crashes and reboots the band on opening (CP-08) |
 | 2 | Does the XMS SDK reach the band app on the 9 Pro? | **no-go** (moot) — the SDK sees the band, but there is no band app that can run |
-| 3 | Can the watchface read the data? (now: weather fields pushed by Gadgetbridge) | untested — weather fields are readable from Lua (CP-06) |
+| 3 | Can the watchface read the data? (now: weather fields pushed by Gadgetbridge) | **go** — live readings decoded on the band (CP-09) |
 
 ## Session plan (2026-12-06)
 

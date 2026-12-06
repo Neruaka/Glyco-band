@@ -103,3 +103,9 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context:** the weather encoding carries the value, trend and time, not a flag for out-of-range values nor the delta. xDrip+ does not broadcast a delta either.
 - **Decision:** the phone clamps values to 40-400 mg/dL; the watchface shows `LOW` at 40 and `HIGH` at 400 (the Dexcom G6 range). The watchface computes the delta itself from the previous decoded reading when both are fresh and at most 10 minutes apart; otherwise it shows no delta. Encoder and decoder share one set of test vectors with made-up values, checked on both sides by `verify.sh`.
 - **Consequences:** after a band restart the first reading has no delta.
+
+## ADR-16 — Gate 3 (weather channel) is go
+
+- **Context (CP-09):** the band key was found in the Mi Fitness logs and Gadgetbridge paired with the band. A made-up reading from the phone app and then real xDrip+ readings reached the band; probe v4 decoded value, trend, time and check correctly, with a plausible age; the Orbit test face matched the mockup. Bug: the steps widget showed the raw weather temperature value.
+- **Decision:** gate 3 is go for the weather channel. Next: fix the steps source, study whether real weather can share the weather fields (owner message of 2026-12-06), write the test plan and the install guide, then a pre-release for the field test.
+- **Consequences:** phase 5 continues on `feat/fallback-a`; the owner's few-day Gadgetbridge trial doubles as the start of the field test once the steps bug is fixed.
