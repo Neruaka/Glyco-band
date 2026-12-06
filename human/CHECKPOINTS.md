@@ -5,6 +5,54 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 
 <!-- checkpoints go below this line -->
 
+## CP-09 — Switch the band to Gadgetbridge and test the weather channel
+- **Status:** open
+- **Opened:** 2026-12-06
+
+### Why
+You chose fallback A (CP-07): the phone app turns each xDrip+ reading into "weather" that Gadgetbridge pushes to the band, and our watchface decodes it. This checkpoint starts the few-day Gadgetbridge trial you accepted and tests the channel with a made-up reading, then with your real readings. The full procedure, sources and risks are in `docs/research/gadgetbridge-setup.md`. About 45 minutes, then normal wear for a few days.
+
+**Never tap "Unpair" / "Remove device" in Mi Fitness and never clear its storage**: that invalidates the band key and forces a factory reset of the band.
+
+### Steps
+**A. Prepare (Mi Fitness still connected)**
+1. Open Mi Fitness mod and let it sync completely (pull down on the main screen, wait until it finishes). Anything not synced now may never reach Mi Fitness.
+2. Get the band key. In a Kali (WSL) terminal, run the command below. It searches Mi Fitness's own log files on the phone and prints at most one line:
+   `adb shell "grep -h -o -E '(encryptKey|token|authKey|huamiAuthKey)[\":= ]+[0-9a-fA-F]{32}' /sdcard/Android/data/com.xiaomi.wearable/files/log/*.log" | tail -n 1`
+   The key is the 32 hexadecimal characters at the end. **It is a secret: do not paste it in this file, a commit, a message or any project file.** Keep it only long enough to type it in step 7.
+3. If the command prints nothing or an error, stop here and answer question 1 with what it printed (without any key). The other way to get the key needs your Xiaomi password in a third-party tool; the team will not suggest it unless you ask.
+
+**B. Switch to Gadgetbridge**
+4. Install Gadgetbridge from F-Droid (https://f-droid.org/packages/nodomain.freeyourgadget.gadgetbridge/).
+5. Settings → Apps → Mi Fitness → Force stop. Then in the same screen: Permissions → Nearby devices → Don't allow; and Settings → Notifications → Device & app notifications (notification access) → Mi Fitness → off.
+6. Open Gadgetbridge, grant what it asks (Bluetooth, notifications, location if asked), then tap **+** (Connect new device), choose the Smart Band 9 Pro.
+7. When asked, enter the key as `0x` followed by the 32 characters.
+8. Check over the next hour: steps count, heart rate, a test notification reaches the band.
+
+**C. Test the channel with a made-up reading**
+9. Reinstall our phone app (same signature, keeps its settings): `adb install -r ~/glyco-band/android/app/build/outputs/apk/debug/app-debug.apk`.
+10. Copy `\\wsl$\kali-linux\home\fred\glyco-band\dist\faces\glyco-probe4.face` to the phone. In Gadgetbridge: the band → App Manager (watchfaces) → **+** → pick the file. Select it on the band.
+11. Open Glyco Bridge, tap **START**, check that it says Gadgetbridge is installed, then tap **Send test reading** (sends a made-up 123).
+12. After 30 seconds, take a photo of the probe screen (raw values, decoded line or rejection reason, age).
+
+**D. Real readings and the real watchface**
+13. In xDrip+: Settings → Inter-app settings → **Broadcast locally** → on. If Glyco Bridge shows no xDrip+ reading after the next sensor value (5 minutes), also turn on "Broadcast without permission" (or similarly named option) in the same menu.
+14. After a real reading arrives, take another photo of the probe.
+15. Install `\\wsl$\kali-linux\home\fred\glyco-band\dist\faces\glyco-orbit-test.face` the same way as step 10 and select it. Take a photo. This is the first test of the real design; parts of it may be wrong.
+16. Wear the band normally for a few days with Gadgetbridge. Note anything odd (missing steps or sleep, disconnections, battery).
+
+### Question
+1. Key search (step 2): found / nothing printed / error (text, **never the key**).
+2. Gadgetbridge pairing: worked / failed (message). Steps, heart rate, notifications: ok?
+3. Probe after the test reading: photo or transcription.
+4. Probe after a real reading: decoded line and age (you may hide the value if you prefer).
+5. Orbit: photo or description (what looks right, what looks wrong).
+6. After a few days: Gadgetbridge acceptable as the band's companion? yes / no / with issues (list).
+
+### Answer
+_(pending)_
+
+
 ## CP-08 — Install and open our band app (gates 1, 2 and 3)
 - **Status:** closed
 - **Opened:** 2026-12-06
