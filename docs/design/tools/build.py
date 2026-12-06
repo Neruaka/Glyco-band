@@ -361,7 +361,7 @@ def screen_svg(s, layers=("ring", "content")):
     return svg_doc(W, H, bg + "\n" + "\n".join(out))
 
 
-THIN = " "  # narrow no-break space: thousands separator and unit spacing
+THIN = " "  # plain space, as in watchface/src/glyco.lua (U+202F may be missing from MiSans)
 STATES = [
     ("01-fresh-in-range", "fresh, in range (112, Flat)",
      dict(value=112, trend="Flat", delta="+3", age_min=2)),
@@ -370,15 +370,15 @@ STATES = [
     ("03-very-high", "very high (287, SingleUp)",
      dict(value=287, trend="SingleUp", delta="+18", age_min=3)),
     ("04-low", "low (61, SingleDown)",
-     dict(value=61, trend="SingleDown", delta="−8", age_min=2)),
+     dict(value=61, trend="SingleDown", delta="-8", age_min=2)),
     ("05-stale", "stale (96, 14 min)",
-     dict(value=96, trend="SingleDown", delta="−8", age_min=14)),
+     dict(value=96, trend="SingleDown", delta="-8", age_min=14)),
     ("06-very-stale", "very stale (47 min)",
      dict(value=104, trend="Flat", delta="+1", age_min=47, age_text="il y a 47 min")),
     ("07-no-data", "no data",
      dict(value=None, age_min=999, age_text="pas de données")),
     ("08-low-battery", "low battery (15 %)",
-     dict(value=128, trend="FortyFiveDown", delta="−5", age_min=4, battery=15)),
+     dict(value=128, trend="FortyFiveDown", delta="-5", age_min=4, battery=15)),
     ("09-sleep-unavailable", "sleep unavailable",
      dict(value=143, trend="Flat", delta="0", age_min=2, sleep="--")),
     ("10-extreme-401", "extremes: 401, 88 888 steps, 10 h 59",
@@ -386,7 +386,7 @@ STATES = [
           date="mer. 30 sept.", steps=f"88{THIN}888", sleep="10 h 59", battery=100,
           age_text="il y a 10 min")),
     ("11-extreme-39", "extremes: 39",
-     dict(value=39, trend="DoubleDown", delta="−28", age_min=5, time="00:00",
+     dict(value=39, trend="DoubleDown", delta="-28", age_min=5, time="00:00",
           steps="0", sleep="0 h 00", battery=1)),
     ("12-stale-401", "stale 3-digit (401, 29 min)",
      dict(value=401, trend="DoubleUp", delta="+28", age_min=29, steps=f"88{THIN}888")),
