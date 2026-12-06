@@ -91,3 +91,9 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context:** `docs/research/weather-channel.md` encodes the reading time as hour and minute in weather fields, in local time. When clocks go back (end of daylight saving time), a reading up to one hour old would look fresh.
 - **Decision:** if fallback A is built, the hour, minute and day are encoded in UTC and compared with `os.time()` (confirmed UTC on the band, CP-04). Any decoding doubt shows "no data".
 - **Consequences:** the stale rules (10 and 30 minutes) hold across time-zone and daylight-saving changes.
+
+## ADR-14 — Gate 1 is no-go: switch to fallback A (weather channel through Gadgetbridge)
+
+- **Context (CP-08):** our band app installs from the hidden "Third App Support" page and appears in the app list, but opening it shows a black screen and reboots the band, exactly like the catalogue apps (including a plain calculator). The quick app runtime of the global Band 9 Pro firmware 2.1.58 cannot run third-party apps.
+- **Decision:** gate 1 no-go, so gate 2 (XMS to a band app) is moot. Per the owner's choice (CP-07), build fallback A: a phone app reads xDrip+ and publishes each reading as weather to Gadgetbridge, which pushes it to the band; the Orbit watchface decodes it (encoding in `docs/research/weather-channel.md`, UTC per ADR-13). The owner first tests Gadgetbridge for a few days. The phase 4 spike is merged to `main` as a documented negative result; no pre-release is cut because nothing works end to end.
+- **Consequences:** the band app and the XMS code stop here and stay in the repository as evidence; Mi Fitness is replaced by Gadgetbridge while the band is paired with it. Gate 3 becomes "can the watchface read the weather fields Gadgetbridge pushes?".

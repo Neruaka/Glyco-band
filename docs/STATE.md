@@ -1,18 +1,18 @@
 # Project state
 
-_Last update: 2026-12-06 15:02 UTC_
+_Last update: 2026-12-06 15:18 UTC_
 
 ## Current milestone
 
-`feat/phase-4-spike` — bootstrap merged into `main` (PR #1). Spike artifacts are built; waiting for the owner to install them.
+`feat/phase-4-spike` wraps up as a negative result (gate 1 no-go); next milestone `feat/fallback-a` (weather channel through Gadgetbridge, ADR-14).
 
 ## Gates
 
 | Gate | Question | Status |
 | --- | --- | --- |
-| 1 | Does the Band 9 Pro accept a third-party app? | at risk — catalogue apps install but crash and reboot the band; our own app not yet tried (CP-07) |
-| 2 | Does the XMS SDK reach the band app on the 9 Pro? | phone side works (SDK connects to Mi Fitness, sees the band node); needs our band app installed |
-| 3 | Can the watchface read what the band app writes? | not tested; custom Lua faces run on the band with `io.popen` and `os.time` |
+| 1 | Does the Band 9 Pro accept a third-party app? | **no-go** — apps install, but every one (ours included) crashes and reboots the band on opening (CP-08) |
+| 2 | Does the XMS SDK reach the band app on the 9 Pro? | **no-go** (moot) — the SDK sees the band, but there is no band app that can run |
+| 3 | Can the watchface read the data? (now: weather fields pushed by Gadgetbridge) | untested — weather fields are readable from Lua (CP-06) |
 
 ## Session plan (2026-12-06)
 
