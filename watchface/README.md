@@ -7,49 +7,59 @@ Lua watchface for the Xiaomi Smart Band 9 Pro (design: `docs/design/watchface.md
   `glyco.SETTINGS`.
 - `tests/`: tests with a minimal assertion helper (`lib.lua`).
 
-Run the tests from this directory:
+Run the tests from this directory (each file is a separate run):
 
 ```
-lua5.4 tests/test_glyco.lua
+for t in tests/test_*.lua; do lua5.4 "$t" || break; done
 ```
 
-The exit code is non-zero on failure. `scripts/verify.sh` runs them too.
+The exit code is non-zero on failure. `scripts/verify.sh` runs them all too.
 All values used in tests are made up.
 
-## Spike face
+## Spike face (probe)
 
-`src/main.lua` is a debug screen, not the final face. It shows the time, then one
-line per candidate path (`<n> ok <first 20 chars>` or `<n> -- <error>`), then the
-reading parsed by `glyco.lua`. Candidate paths are the `CANDIDATE_PATHS` table at the
-top of `main.lua`; the line number is the index in that table. They are all
-hypotheses: the physical folder of the band app files is not documented.
-The screen refreshes every 15 s and the timer pauses in `pageOnPause`.
+`src/main.lua` is a debug face, not the final one. Three pages alternate every 10 s
+(the timer pauses in `pageOnPause`):
 
-Stage the EasyFace project (the rpk is embedded under `_rpk/` with an
-`rpk_info.json`; nothing here is committed):
+1. candidate paths of the band app file (`CANDIDATE_PATHS` at the top of `main.lua`;
+   a line `<n> ok <first 20 chars>` per readable file, a compact list of the failed
+   ones), the reading parsed by `glyco.lua`, the time, `SCRIPT_PATH`, the presence of
+   `os.execute` / `io.popen` / `os.time`, and the discovery listings;
+2. system probe: `ls /bin`, `uname -a`, `ps`, `help`, then the folder of a third-party
+   app whose name contains `watchdrip` (`ls -l` and up to 4 KiB of its `manifest.json`);
+3. raw values of 13 weather data sources (name = value, `nil` when absent).
+
+Everything the probe runs is read-only and goes through `io.popen`, with the output
+bounded to 128 KiB (`DISCOVERY_ENABLED` switches the discovery off). A path taken from a
+listing is put in a shell command only after a strict whitelist check
+(`probe.safe_path`). At startup the probe also removes one file, `/data/glyco_probe.tmp`,
+left by an older probe, and shows whether it was present or gone. Nothing else is written.
+
+Stage the EasyFace project, with the band app embedded (nothing here is committed):
 
 ```
-watchface/tools/stage-face.sh path/to/release.rpk
+watchface/tools/stage-face.sh [--rpk-at=app|root|both] path/to/release.rpk
 ```
 
-This writes `dist/watchface-spike/GlycoSpike/`. Compile it with EasyFace 4.50 or
-newer on Windows (the command line form is in `docs/research/easyface-cli.md`).
+This writes `dist/watchface-spike/GlycoSpike/`. `--rpk-at` chooses where `_rpk/` goes:
+`app/_rpk/` (default; the compiler embeds the rpk there), `_rpk/` next to the project
+file (the compiler ignores it), or both. Compile with `tools/build-face.sh`:
 
-Options: `--rpk-at=app|root|both` chooses where `_rpk/` goes (`app/_rpk/` by default,
-`_rpk/` next to the project file, or both). The layout EasyFace expects is not documented.
+```
+export EASYFACE_COMPILER=/mnt/c/<folder>/EasyFace/Compiler.exe   # WSL path, required
+watchface/tools/build-face.sh dist/watchface-spike/GlycoSpike dist/build/probe.face
+```
 
-Discovery probe: at startup the debug screen runs one read-only `ls -R` through
-`os.execute` (switch `DISCOVERY_ENABLED` at the top of `main.lua`), reads at most
-128 KiB of its output from a temporary file (deleted right after) and lists the
-paths of `glyco.json` / `glyco_marker.txt` it finds. It also shows whether
-`os.execute`, `io.popen` and `os.time` exist.
+It prints the key lines of the compiler log (full log next to the output), deletes any
+previous output first, and fails if the compiler exits with an error, reports errors, or
+produces no `.face`.
 
 ## Orbit v1
 
 `src/orbit.lua` is the LVGL layer of the real face (it becomes `app/lua/main.lua`).
 It only consumes `glyco.view()`; geometry and formats are in `src/layout.lua`. Settings
 (thresholds, unit, language, data path, refresh, clock offset, ring backend) are at the
-top of `orbit.lua`. Every LVGL call is guarded, and any error falls back to `---`.
+top of `orbit.lua`.
 `tests/test_orbit_smoke.lua` runs it against a fake `lvgl`.
 
 ```
@@ -58,8 +68,9 @@ watchface/tools/stage-face.sh --face=orbit [path/to/release.rpk]
 
 Unproven on the band (hypotheses): `lvgl.Arc` and its style keys, the `ImageBar` fallback
 (needs `ring_fill_<token>.png` assets), `Image` from PNG files, the bold font name, the
-label ascent ratio, the scale of the step, sleep and battery data sources, `os.time()`
-being UTC, and the AOD face packaging.
+label ascent ratio, the scale of the step, sleep and battery data sources, and the AOD
+face packaging. `os.time()` is UTC and `os.date()` gives local time (seen on the band).
+An error while rendering or reading shows `---` (a decorative ring error only hides the ring).
 
 ## Upload package
 

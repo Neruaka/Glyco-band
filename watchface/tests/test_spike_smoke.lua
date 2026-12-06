@@ -15,7 +15,12 @@ local canned = {
 }
 local real_popen = io.popen
 local real_open = io.open
+local ran = {}
+local removed = {}
+local real_remove = os.remove
+os.remove = function(p) removed[#removed + 1] = p; return true end
 io.popen = function(cmd)
+  ran[#ran + 1] = cmd
   local out = canned[cmd]
   if out == nil then return nil, "no such command" end
   local pos = 1
@@ -67,5 +72,23 @@ test("spike face builds and shows three pages", function()
   eq(label.props.text:find("p1/3", 1, true) ~= nil, true)
   pageOnPause(); pageOnResume()
 end)
-io.popen, io.open = real_popen, real_open
+test("only the leftover file is removed, and tmp status is shown", function()
+  eq(#removed, 1); eq(removed[1], "/data/glyco_probe.tmp")
+  timers = {}
+  dofile("src/main.lua")
+  eq(label.props.text:find("tmp: was present", 1, true) ~= nil, true)
+end)
+
+test("a hostile directory name never reaches a shell command", function()
+  canned["ls -R /data/app"] = "/data/app:\nwatchdrip;touch_x\n"
+  ran = {}
+  dofile("src/main.lua")
+  for _, c in ipairs(ran) do eq(c:find(";", 1, true), nil, c) end
+  eq(label.props.text ~= nil, true)
+  local ls_l = false
+  for _, c in ipairs(ran) do if c:find("^ls %-l") then ls_l = true end end
+  eq(ls_l, false)
+end)
+
+io.popen, io.open, os.remove = real_popen, real_open, real_remove
 T.finish()

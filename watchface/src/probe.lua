@@ -139,4 +139,13 @@ function P.kv(name, value, prefix)
   return name .. "=" .. tostring(value)
 end
 
+-- Whitelist check for a path that will be put in a shell command: absolute, only
+-- letters, digits and _ . - /, no "..". Returns the path or nil.
+function P.safe_path(path)
+  if type(path) ~= "string" or #path > 120 then return nil end
+  if not path:match("^/[%w_%.%-/]+$") then return nil end
+  if path:find("..", 1, true) then return nil end
+  return path
+end
+
 return P

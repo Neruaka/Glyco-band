@@ -11,7 +11,12 @@ local function run(opts)
     widgets[#widgets + 1] = o
     local mt = {}
     mt.__index = function(_, name)
-      if name == "set" then return function(self, p) for k, v in pairs(p) do self.props[k] = v end end end
+      if name == "set" then
+        return function(self, p)
+          if opts.fail and opts.fail(o, p) then error("set failed") end
+          for k, v in pairs(p) do self.props[k] = v end
+        end
+      end
       if name == "add_flag" then return function(self, f) self.flags[f] = true end end
       if name == "clear_flag" then return function(self, f) self.flags[f] = nil end end
       if name == "pause" or name == "resume" then return function() end end
@@ -39,7 +44,7 @@ local function run(opts)
   package.loaded.dataman = { subscribe = function(name, _, cb) subs[name] = cb end }
   package.loaded.glyco, package.loaded.layout = nil, nil
   _G.SCRIPT_PATH = "./assets/"
-  _G.GLYCO_TEST_PATHS = { opts.path }
+  _G.GLYCO_TEST_PATHS = opts.path and { opts.path } or nil
   _G.pageOnPause, _G.pageOnResume = nil, nil
   dofile("src/orbit.lua")
   return widgets, subs
@@ -76,5 +81,78 @@ end)
 test("builds without lvgl.Arc", function()
   local w = run({ path = "/nonexistent/glyco.json", arc = false })
   eq(has(texts(w), "---"), true)
+end)
+-- Fake clock and a data file with a reading of "age" seconds at clock time `at`.
+local function with_clock(at, fn)
+  local real = os.time
+  local clock = { now = at }
+  os.time = function(t) if t then return real(t) end return clock.now end
+  local ok, err = pcall(fn, clock)
+  os.time = real
+  if not ok then error(err, 0) end
+end
+local function write_reading(ts_s)
+  local path = os.tmpname()
+  local f = io.open(path, "w")
+  f:write(string.format('{"v":1,"sgv":142,"trend":"Flat","delta":-3,"ts":%d000}', ts_s))
+  f:close()
+  return path
+end
+local function find(widgets, pred) for _, w in ipairs(widgets) do if pred(w) then return w end end end
+
+test("a render error never leaves a value on screen for 30+ minutes", function()
+  with_clock(1800000000, function(clock)
+    local path = write_reading(clock.now - 60)
+    local failing = false
+    local w = run({ path = path, arc = true, fail = function() return failing end })
+    local value = find(w, function(x) return x.kind == "Label" and x.props.text == "142" end)
+    eq(value ~= nil, true, "value shown at first")
+    local timer = find(w, function(x) return x.kind == "Timer" end)
+    failing = true                      -- every set() now raises
+    clock.now = clock.now + 31 * 60     -- the reading is 32 minutes old
+    timer.props.cb()
+    eq(value.props.text ~= "142" or value.flags[3] == true, true, "old value must be gone or hidden")
+    failing = false
+    timer.props.cb()                    -- rendering works again: the view says very stale
+    eq(value.props.text, "---")
+    os.remove(path)
+  end)
+end)
+
+test("a read error shows ---", function()
+  with_clock(1800000000, function(clock)
+    local path = write_reading(clock.now - 60)
+    local w = run({ path = path, arc = true })
+    local value = find(w, function(x) return x.kind == "Label" and x.props.text == "142" end)
+    local timer = find(w, function(x) return x.kind == "Timer" end)
+    os.remove(path)                     -- the file disappears
+    clock.now = clock.now + 31 * 60
+    timer.props.cb()
+    eq(value.props.text, "---")
+  end)
+end)
+
+test("a ring error hides the ring but keeps the value", function()
+  with_clock(1800000000, function(clock)
+    local path = write_reading(clock.now - 60)
+    local w = run({ path = path, arc = true,
+      fail = function(_, p) return p.arc_color ~= nil or p.border_color ~= nil end })
+    local value = find(w, function(x) return x.kind == "Label" and x.props.text == "142" end)
+    eq(value ~= nil, true)
+    local marker = find(w, function(x) return x.kind == "Object" and x.props.w == 22 end)
+    eq(marker.flags[3], true)
+    os.remove(path)
+  end)
+end)
+
+test("marker is positioned without an arc backend", function()
+  with_clock(1800000000, function(clock)
+    local path = write_reading(clock.now - 60)
+    local w = run({ path = path, arc = false })
+    local marker = find(w, function(x) return x.kind == "Object" and x.props.w == 22 end)
+    eq(marker.props.x ~= 0 and marker.props.y ~= 0, true)
+    eq(marker.flags[3], nil)
+    os.remove(path)
+  end)
 end)
 T.finish()
