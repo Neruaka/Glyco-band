@@ -1,0 +1,19 @@
+# signing material
+*.jks
+*.p12
+*.keystore
+private.pem
+certificate.pem
+keystore.properties
+# builds
+**/build/
+**/dist/
+**/node_modules/
+.gradle/
+local.properties
+*.apk
+*.rpk
+# third-party files and private inputs
+third_party/
+human/inputs/*
+!human/inputs/.gitkeep
