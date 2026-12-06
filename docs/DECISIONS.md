@@ -55,3 +55,9 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context:** PR #1 review: both blocking issues and all eight should-fix items were resolved and re-verified. Four nits remain: very old data ages shown in raw hours, the `unit` field ignored by the parser, one more attribution phrasing not scanned, the test helper run as a test.
 - **Decision:** merge now; the nits go into the next watchface and tooling tasks.
 - **Consequences:** none on safety: very old data is already shown as `---`.
+
+## ADR-08 — Hidden install page opened from our own app
+
+- **Context:** `docs/research/hidden-installer.md`: Mi Fitness mod 3.52.0i contains `ThirdAppDebugFragment`, shown by the exported `CommonBaseActivity` through a Parcelable extra. Recipe A runs a helper with `app_process` over adb; recipe B starts the exported activity from our own APK with a mirrored Parcelable, using public APIs only.
+- **Decision:** prefer recipe B: a debug-only button in the companion app, tapped by the owner. Recipe A only if B fails. Nothing is run before the owner answers CP-02.
+- **Consequences:** no code runs inside the Mi Fitness process; the owner stays in control of every install on the band.
