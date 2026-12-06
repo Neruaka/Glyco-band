@@ -121,3 +121,9 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context:** the owner first asked to keep the real weather next to glucose; research found it possible with limits (encoding v2, Breezy Weather as source, probe v5 to validate). The owner then chose option A: the current Orbit content is all that is needed.
 - **Decision:** no real weather. The weather fields stay fully used by the glucose encoding (ADR-13). Encoding v2 and the Breezy Weather receiver are not built; probe v5 and the debug "field probe" buttons stay as unused development tools and are not run.
 - **Consequences:** a real weather app must not push to Gadgetbridge at the same time, or it overwrites the reading until the next one (the check value rejects it). `docs/research/weather-coexistence.md` is kept for reference.
+
+## ADR-19 — Orbit text sizes and v1.0.0 go
+
+- **Context:** the owner asked for a larger date, age line and bottom row (CP-11), then a larger and bolder date and age line (CP-12).
+- **Decision:** date 21 px demibold, age line 18 px demibold (moved 13 px lower to keep clear of the ring marker and ends), bottom row values 22 px and icons 22 px. Time, glucose value and ring are frozen by a test. `MiSans-Demibold` is confirmed on the band (CP-12: visibly bolder).
+- **Consequences:** the owner gave the go for v1.0.0 with this face (CP-12).
