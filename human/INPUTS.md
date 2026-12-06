@@ -4,7 +4,7 @@ Ground truth provided by the project owner: device versions, results of manual c
 This file is maintained by Frederick only.
 
 - **Ready to start:** yes
-- **Last update:** 2026-12-06
+- **Last update:** 2026-12-06 (gate 1 corrected)
 
 ## 1. Devices and versions
 
@@ -23,8 +23,8 @@ This file is maintained by Frederick only.
 | --- | --- |
 | "Device → Apps" tab in Mi Fitness mod | exists |
 | What the tab offers | "Installed" and "Available" lists; nothing suggests that apps not validated by the mod maintainer can be installed |
-| A third-party app installs and opens on the band | yes |
-| Which app | Wallet and Calculator (from the mod catalogue) |
+| A third-party app installs and opens on the band | installs: yes; opens: **no** — every app installed from the mod catalogue crashes when opened (black screen, then the band reboots completely) |
+| Which app | Wallet, Calculator and WatchDripXiaomi, all from the mod catalogue ("Available" list); all three behave the same |
 | How to install an `.rpk` from a file | unknown — no answer from the mod community, and the owner does not expect one |
 | Gate 1 verdict | uncertain |
 

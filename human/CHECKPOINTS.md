@@ -108,7 +108,9 @@ Answered 2026-12-06.
      10 -- /data/quickapp/app/c…
      no file found
      ```
-5. Our band app: **no**, nothing named "Glyco" or `com.neruaka.glycoband` in the band app list. The end of the list reads: Compass, Flashlight, Focus, **WatchDripXiaomi**, Calculator (label in Chinese). A third-party app "WatchDripXiaomi" is already installed on the band; its origin is not confirmed yet.
+5. Our band app: **no**, nothing named "Glyco" or `com.neruaka.glycoband` in the band app list. The end of the list reads: Compass, Flashlight, Focus, **WatchDripXiaomi**, Calculator (label in Chinese). A third-party app "WatchDripXiaomi" is already installed on the band: the owner installed it from the mod catalogue ("Available" list).
+
+**Correction to the earlier gate 1 input:** none of the apps the owner installed from the mod catalogue work. Wallet, Calculator and WatchDripXiaomi all install, but opening any of them gives a black screen, then the band reboots completely. The WatchDrip companion app on the phone does not work either. `human/INPUTS.md` section 2 is updated accordingly. The owner will not open these apps again unless asked.
 
 ## CP-03 — Fix the Android signing settings
 - **Status:** closed
