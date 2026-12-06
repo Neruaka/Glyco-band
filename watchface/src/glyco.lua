@@ -18,6 +18,7 @@ M.SETTINGS = {
   -- MiSans may lack it: switch only after checking on the device.
   thousands_sep = " ",
   low_battery_pct = 20,
+  future_tolerance_s = 120, -- clock skew allowed between phone and band; more = invalid
 }
 
 M.STRINGS = {
@@ -45,12 +46,17 @@ M.HIDDEN_TEXT = "---"
 M.MGDL_PER_MMOL = 18.0
 
 local ARROWS = {
-  DoubleUp = true, SingleUp = true, FortyFiveUp = true, Flat = true,
-  FortyFiveDown = true, SingleDown = true, DoubleDown = true,
+  DoubleUp = "double_up", SingleUp = "single_up", FortyFiveUp = "forty_five_up",
+  Flat = "flat", FortyFiveDown = "forty_five_down", SingleDown = "single_down",
+  DoubleDown = "double_down",
 }
 
 local function S() return M.SETTINGS end
 local function T() return M.STRINGS[S().lang] or M.STRINGS.fr end
+
+local function finite(x)
+  return type(x) == "number" and x == x and x ~= math.huge and x ~= -math.huge
+end
 
 local function round(x)
   if x >= 0 then return math.floor(x + 0.5) end
@@ -62,11 +68,12 @@ end
 -- Returns reading table or nil, reason.
 -- reading = { sgv=number, trend=string|nil, delta=number|nil, ts=number(ms), unit=string|nil }
 function M.parse(text)
-  if type(text) ~= "string" or not text:find("^%s*{") then
+  if type(text) ~= "string" or not text:find("^%s*{.*}%s*$") then
     return nil, "not an object"
   end
+  -- A number must be followed by a delimiter, so a truncated value is rejected.
   local function num(key)
-    local s = text:match('"' .. key .. '"%s*:%s*(-?%d+%.?%d*)')
+    local s = text:match('"' .. key .. '"%s*:%s*(-?%d+%.?%d*)[%s,}]')
     return s and tonumber(s) or nil
   end
   local v = num("v")
@@ -88,15 +95,22 @@ end
 -- Age and state -------------------------------------------------------------
 
 -- ts is in milliseconds, now_s in seconds. A timestamp in the future is age 0.
+-- A future timestamp within future_tolerance_s (clock skew) is age 0; beyond
+-- that, or with a bad clock, the data is invalid and age_s returns nil.
 function M.age_s(reading, now_s)
+  if not reading or not finite(reading.ts) or not finite(now_s) then return nil end
   local age = now_s - math.floor(reading.ts / 1000)
-  if age < 0 then return 0 end
+  if age < 0 then
+    if -age <= S().future_tolerance_s then return 0 end
+    return nil
+  end
   return age
 end
 
 function M.state(reading, now_s)
   if not reading then return "very_stale" end
   local age = M.age_s(reading, now_s)
+  if not age then return "very_stale" end
   if age <= S().stale_after_s then return "fresh" end
   if age <= S().hide_after_s then return "stale" end
   return "very_stale"
@@ -144,14 +158,17 @@ function M.ring_angle(fraction)
   return 135 + 270 * fraction
 end
 
-function M.arrow(trend)
-  if trend and ARROWS[trend] then return "arrow_" .. trend end
-  return nil
+-- Asset name: arrow_<snake_case trend>_<token>, token = range token, "stale" or "muted".
+function M.arrow(trend, token)
+  local name = trend and ARROWS[trend]
+  if not name then return nil end
+  return "arrow_" .. name .. "_" .. (token or "muted")
 end
 
 -- Formatting ----------------------------------------------------------------
 
 function M.fmt_value(sgv)
+  if not finite(sgv) then return M.HIDDEN_TEXT end
   if S().unit == "mmol" then
     return string.format("%.1f", sgv / M.MGDL_PER_MMOL)
   end
@@ -159,7 +176,7 @@ function M.fmt_value(sgv)
 end
 
 function M.fmt_delta(delta)
-  if delta == nil then return "" end
+  if not finite(delta) or math.abs(delta) > 2000 then return "" end
   if S().unit == "mmol" then
     local d = round(delta / M.MGDL_PER_MMOL * 10) / 10
     if d > 0 then return string.format("+%.1f", d) end
@@ -174,7 +191,7 @@ end
 
 function M.fmt_age(age_s)
   local t = T()
-  if age_s == nil then return t.no_data end
+  if not finite(age_s) then return t.no_data end
   if age_s < 60 then return t.just_now end
   local minutes = math.floor(age_s / 60)
   if minutes < 60 then return string.format(t.min_ago, minutes) end
@@ -182,7 +199,7 @@ function M.fmt_age(age_s)
 end
 
 function M.fmt_steps(steps)
-  if type(steps) ~= "number" or steps < 0 then return "--" end
+  if not finite(steps) or steps < 0 or steps > 1e9 then return "--" end
   local s = string.format("%d", math.floor(steps))
   local sep = S().thousands_sep
   local out = s:reverse():gsub("(%d%d%d)", "%1" .. sep:reverse()):reverse()
@@ -192,18 +209,18 @@ function M.fmt_steps(steps)
 end
 
 function M.fmt_sleep(minutes)
-  if type(minutes) ~= "number" or minutes <= 0 then return "--" end
+  if not finite(minutes) or minutes <= 0 or minutes > 100000 then return "--" end
   local m = math.floor(minutes)
   return string.format("%d h %02d", math.floor(m / 60), m % 60)
 end
 
 function M.fmt_battery(pct)
-  if type(pct) ~= "number" then return "--" end
+  if not finite(pct) or pct < 0 or pct > 100 then return "--" end
   return string.format("%d %%", round(pct))
 end
 
 function M.battery_low(pct)
-  return type(pct) == "number" and pct < S().low_battery_pct
+  return finite(pct) and pct >= 0 and pct < S().low_battery_pct
 end
 
 -- View model ----------------------------------------------------------------
@@ -232,17 +249,19 @@ function M.view(reading, now_s, sys)
     },
   }
   if reading then v.age = M.fmt_age(M.age_s(reading, now_s)) end
+  -- invalid clock, future ts or bad sgv: treated as no data
+  if reading and (not M.age_s(reading, now_s) or not finite(reading.sgv)) then reading = nil end
   if reading and state ~= "very_stale" then
     v.text = M.fmt_value(reading.sgv)
     v.color_token = M.color_token(reading.sgv, state)
     v.strike = state == "stale"
-    v.arrow = M.arrow(reading.trend)
+    v.arrow = M.arrow(reading.trend, v.color_token)
     v.delta = M.fmt_delta(reading.delta)
     v.age_token = state == "stale" and "ink" or "muted"
     v.ring = M.ring_fraction(reading.sgv)
     v.ring_angle = M.ring_angle(v.ring)
     v.aod.text = v.text
-    v.aod.arrow = v.arrow
+    v.aod.arrow = M.arrow(reading.trend, "muted")
   else
     v.age_token = "muted"
   end

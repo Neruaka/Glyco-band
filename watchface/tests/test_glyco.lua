@@ -50,7 +50,10 @@ end)
 test("age and state boundaries", function()
   reset()
   eq(g.age_s(reading(100, 0), NOW), 0)
-  eq(g.age_s(reading(100, -50), NOW), 0, "future")
+  eq(g.age_s(reading(100, -50), NOW), 0, "small skew")
+  eq(g.age_s(reading(100, -120), NOW), 0, "skew limit")
+  eq(g.age_s(reading(100, -121), NOW), nil, "too far in future")
+  eq(g.state(reading(100, -121), NOW), "very_stale")
   eq(g.state(reading(100, 600), NOW), "fresh")
   eq(g.state(reading(100, 601), NOW), "stale")
   eq(g.state(reading(100, 1800), NOW), "stale")
@@ -93,8 +96,15 @@ test("ring fraction", function()
 end)
 
 test("arrows", function()
-  for _, t in ipairs({ "DoubleUp", "SingleUp", "FortyFiveUp", "Flat", "FortyFiveDown", "SingleDown", "DoubleDown" }) do
-    eq(g.arrow(t), "arrow_" .. t)
+  local names = { DoubleUp = "double_up", SingleUp = "single_up", FortyFiveUp = "forty_five_up", Flat = "flat",
+    FortyFiveDown = "forty_five_down", SingleDown = "single_down", DoubleDown = "double_down" }
+  for trend, snake in pairs(names) do
+    eq(g.arrow(trend, "in_range"), "arrow_" .. snake .. "_in_range")
+    eq(g.arrow(trend, "stale"), "arrow_" .. snake .. "_stale")
+    eq(g.arrow(trend, "muted"), "arrow_" .. snake .. "_muted")
+    -- the asset must exist
+    local f = io.open("assets/" .. g.arrow(trend, "high") .. ".png", "rb")
+    eq(f ~= nil, true, "asset " .. snake); if f then f:close() end
   end
   eq(g.arrow("NOT COMPUTABLE"), nil); eq(g.arrow("RATE OUT OF RANGE"), nil)
   eq(g.arrow(nil), nil); eq(g.arrow("Bogus"), nil)
@@ -143,7 +153,7 @@ test("view fresh", function()
   reset()
   local v = g.view(reading(142, 120, "Flat", -3), NOW, SYS)
   eq(v.state, "fresh"); eq(v.text, "142"); eq(v.color, "#5EE6B4"); eq(v.strike, false)
-  eq(v.arrow, "arrow_Flat"); eq(v.delta, "-3"); eq(v.age, "il y a 2 min"); eq(v.age_token, "muted")
+  eq(v.arrow, "arrow_flat_in_range"); eq(v.aod.arrow, "arrow_flat_muted"); eq(v.delta, "-3"); eq(v.age, "il y a 2 min"); eq(v.age_token, "muted")
   near(v.ring, 0.15 + 0.5 * (142 - 70) / 110); near(v.ring_angle, 135 + 270 * v.ring)
   eq(v.stats.steps, "8 412"); eq(v.stats.sleep, "7 h 12"); eq(v.stats.battery, "87 %")
   eq(v.stats.battery_token, "ink"); eq(v.aod.text, "142"); eq(v.aod.color_token, "muted")
@@ -158,7 +168,7 @@ test("view stale", function()
   reset()
   local v = g.view(reading(250, 601, "SingleUp", 4), NOW, SYS)
   eq(v.state, "stale"); eq(v.text, "250"); eq(v.color, "#6B7680"); eq(v.strike, true)
-  eq(v.age_token, "ink"); eq(v.age, "il y a 10 min"); eq(v.arrow, "arrow_SingleUp")
+  eq(v.age_token, "ink"); eq(v.age, "il y a 10 min"); eq(v.arrow, "arrow_single_up_stale")
   near(v.ring, 0.85)
 end)
 test("view very stale", function()
@@ -202,6 +212,44 @@ test("view mmol and en", function()
   local v = g.view(reading(180, 120, "Flat", 18), NOW)
   eq(v.text, "10.0"); eq(v.delta, "+1.0"); eq(v.age, "2 min ago")
   reset()
+end)
+
+test("future timestamp is invalid in view", function()
+  reset()
+  local v = g.view(reading(142, -3600), NOW, SYS)
+  eq(v.state, "very_stale"); eq(v.text, "---"); eq(v.ring, nil); eq(v.age, "pas de données")
+  eq(g.view(reading(142, -100), NOW, SYS).state, "fresh")
+end)
+
+test("every strict prefix of a valid payload is rejected", function()
+  local payload = '{"v":1,"sgv":250,"trend":"Flat","delta":-3,"ts":1764512345000,"unit":"mgdl"}'
+  eq(g.parse(payload).sgv, 250)
+  for n = 0, #payload - 1 do
+    eq(g.parse(payload:sub(1, n)), nil, "prefix " .. n)
+  end
+  -- and a value cut in the middle of an otherwise closed object
+  eq(g.parse('{"v":1,"sgv":25,"ts":1764512345000'), nil)
+  eq(g.parse('{"v":1,"sgv":250,"ts":1764512345000}trailing'), nil)
+end)
+
+test("bad numbers never raise", function()
+  reset()
+  local nan, inf = 0 / 0, math.huge
+  for _, bad in ipairs({ nan, inf, -inf, 1e300, "x", {} }) do
+    local v = g.view(reading(100, 0), NOW, { steps = bad, sleep_min = bad, battery = bad })
+    eq(v.stats.steps, "--"); eq(v.stats.sleep, "--"); eq(v.stats.battery, "--")
+    eq(v.stats.battery_token, "ink")
+  end
+  eq(g.fmt_battery(101), "--"); eq(g.fmt_battery(-1), "--")
+  eq(g.fmt_delta(nan), ""); eq(g.fmt_delta(inf), "")
+  for _, now in ipairs({ nan, inf, "x" }) do
+    local v = g.view(reading(100, 0), now, SYS)
+    eq(v.state, "very_stale"); eq(v.text, "---")
+  end
+  eq(g.view(reading(100, 0), nil, SYS).text, "---")
+  eq(g.view({ sgv = nan, ts = 1000 }, NOW, SYS).text, "---")
+  eq(g.view({ sgv = 100, ts = nan }, NOW, SYS).text, "---")
+  eq(g.view({ sgv = 100 }, NOW, SYS).text, "---")
 end)
 
 L.finish()
