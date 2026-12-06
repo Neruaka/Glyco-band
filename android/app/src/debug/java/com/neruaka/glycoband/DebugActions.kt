@@ -30,7 +30,7 @@ object DebugActions {
         }
         val test = Button(activity).apply {
             text = "Send test reading"
-            setOnClickListener { BridgeService.sendTest(activity) }
+            setOnClickListener { BridgeService.publish(activity, GlucoseReading(sgv = 123, trend = "Flat", delta = 0, ts = System.currentTimeMillis())) }
         }
         root.addView(test)
         root.addView(button)

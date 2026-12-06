@@ -40,9 +40,16 @@ class BridgeService : Service() {
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
             }
-            ACTION_SEND_TEST -> {
+            ACTION_PUBLISH -> {
                 startInForeground()
-                handle(GlucoseReading(sgv = 123, trend = "Flat", delta = 0, ts = System.currentTimeMillis()))
+                handle(
+                    GlucoseReading(
+                        sgv = intent.getIntExtra(EXTRA_SGV, 0),
+                        trend = intent.getStringExtra(EXTRA_TREND) ?: "",
+                        delta = 0,
+                        ts = intent.getLongExtra(EXTRA_TS, System.currentTimeMillis()),
+                    )
+                )
             }
             else -> {
                 setEnabled(this, true)
@@ -133,15 +140,21 @@ class BridgeService : Service() {
         private const val PREFS = "bridge"
         private const val KEY_ENABLED = "enabled"
         const val ACTION_STOP = "com.neruaka.glycoband.STOP"
-        const val ACTION_SEND_TEST = "com.neruaka.glycoband.SEND_TEST"
+        const val ACTION_PUBLISH = "com.neruaka.glycoband.PUBLISH"
+        private const val EXTRA_SGV = "sgv"
+        private const val EXTRA_TREND = "trend"
+        private const val EXTRA_TS = "ts"
 
         fun start(ctx: Context) = ctx.startForegroundService(Intent(ctx, BridgeService::class.java))
         fun stop(ctx: Context) =
             ctx.startService(Intent(ctx, BridgeService::class.java).setAction(ACTION_STOP))
 
-        /** Debug probe: publishes a fake 123 Flat reading. */
-        fun sendTest(ctx: Context) =
-            ctx.startForegroundService(Intent(ctx, BridgeService::class.java).setAction(ACTION_SEND_TEST))
+        /** Publishes the given reading once (used by the debug probe button). */
+        fun publish(ctx: Context, reading: GlucoseReading) =
+            ctx.startForegroundService(
+                Intent(ctx, BridgeService::class.java).setAction(ACTION_PUBLISH)
+                    .putExtra(EXTRA_SGV, reading.sgv).putExtra(EXTRA_TREND, reading.trend).putExtra(EXTRA_TS, reading.ts)
+            )
 
         fun wasEnabled(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, false)
         private fun setEnabled(ctx: Context, v: Boolean) =

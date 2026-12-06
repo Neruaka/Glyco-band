@@ -150,3 +150,23 @@ class XdripParserTest {
         assertEquals("", XdripParser.parse(100.0, null, 5L, null)!!.trend)
     }
 }
+
+class WeatherVectorsTest {
+    @Test
+    fun encoderMatchesSharedVectors() {
+        val text = javaClass.classLoader!!.getResourceAsStream("weather_vectors.json")!!.readBytes().toString(Charsets.UTF_8)
+        val vectors = org.json.JSONObject(text).getJSONArray("vectors")
+        assertEquals(true, vectors.length() >= 20)
+        for (i in 0 until vectors.length()) {
+            val v = vectors.getJSONObject(i)
+            val payload = WeatherEncoder.encode(GlucoseReading(v.getInt("sgv"), v.getString("trend"), 0, v.getLong("ts_ms")))
+            val sent = org.json.JSONObject(payload.toJson())
+            val f = v.getJSONObject("fields")
+            val name = v.getString("name")
+            assertEquals(name, f.getInt("airQuality.aqi"), sent.getJSONObject("airQuality").getInt("aqi"))
+            for (key in listOf("uvIndex", "currentTemp", "currentHumidity", "todayMaxTemp", "todayMinTemp", "timestamp")) {
+                assertEquals("$name $key", f.getLong(key), sent.getLong(key))
+            }
+        }
+    }
+}
