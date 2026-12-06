@@ -5,8 +5,37 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 
 <!-- checkpoints go below this line -->
 
+## CP-08 — Install and open our band app (gates 1, 2 and 3)
+- **Status:** open
+- **Opened:** 2026-12-06
+
+### Why
+You agreed (CP-07) to try our own band app. This checkpoint installs it from the hidden "Third App Support" page and opens it once. If it opens, the same session also tests gate 2 (the phone app talks to it) and gate 3 (the probe watchface finds the file it writes). If it crashes like the catalogue apps, you remove it and we switch to the Gadgetbridge fallback. About 20 minutes.
+
+### Steps
+1. **First**, open Glyco Bridge on the phone and tap **STOP**, so the phone does not try to launch the band app every 30 seconds while we test it.
+2. Copy `\\wsl$\kali-linux\home\fred\glyco-band\dist\rpk\glycoband-0.1.0.rpk` to the phone (Downloads folder, for example).
+3. In Glyco Bridge, tap **Open band app installer**. On "Third App Support": tap "click to input package name", type `com.neruaka.glycoband`, confirm.
+4. Tap "install third app" and pick `glycoband-0.1.0.rpk`. Write down any message the page shows (success, error code, nothing).
+5. On the band, open the app list and scroll to the end. If our app appears (name "Glyco" or the package name), open it **once**.
+6. **If the band shows a black screen or reboots:** wait until it is back, then on the phone go to the same page, enter `com.neruaka.glycoband`, tap "uninstall third app". Stop here and answer.
+7. **If the app opens:** take a photo of its screen. Then, in Glyco Bridge, tap **START**, leave the app open on the band and wait 2 minutes. Take another photo of the band app screen, and note what Glyco Bridge shows (scroll if the status text is hidden).
+8. Still only if the app opened: install `glyco-probe3.zip` again from the local uploader (as in CP-06), wait 30 seconds and take a photo of page 1.
+9. Tap **STOP** in Glyco Bridge when you are done.
+
+### Question
+1. Install message on the "Third App Support" page (step 4).
+2. Did the app appear in the band app list? yes / no.
+3. Opening it: opens / black screen and reboot / other (describe).
+4. If it opened: what its screen shows before and after START (photos or transcription), and what Glyco Bridge shows.
+5. If it opened: page 1 of the probe (lines with `ok` or `glyco`).
+
+### Answer
+_(pending)_
+
+
 ## CP-07 — Two decisions: try our own band app, and the fallback if band apps cannot run
-- **Status:** answered
+- **Status:** closed
 - **Opened:** 2026-12-06
 
 ### Why
@@ -27,7 +56,7 @@ Answered 2026-12-06.
 2. If band apps cannot run: **A. Gadgetbridge + weather channel**. The owner accepts testing Gadgetbridge for a few days first, as proposed.
 
 ## CP-06 — Install probe v3 (where band apps live, system info, weather fields)
-- **Status:** answered
+- **Status:** closed
 - **Opened:** 2026-12-06
 
 ### Why
