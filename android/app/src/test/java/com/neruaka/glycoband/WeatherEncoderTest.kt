@@ -44,9 +44,19 @@ class WeatherEncoderTest {
         WeatherEncoder.encode(reading(2000)).let {
             assertEquals(400, it.glucose); assertEquals(GlucoseFlag.HIGH, it.flag)
         }
-        WeatherEncoder.encode(reading(1)).let {
+        WeatherEncoder.encode(reading(13)).let {
             assertEquals(40, it.glucose); assertEquals(GlucoseFlag.LOW, it.flag)
         }
+    }
+
+    @Test
+    fun specialCodesAreNoDataNotLow() {
+        for (v in listOf(1, 5, 9, 12)) assertEquals("sgv $v", GlucoseFlag.NO_DATA, WeatherEncoder.encode(reading(v)).flag)
+        // xDrip+ error marker 38 comes with a hidden slope; a real 38 keeps its slope.
+        assertEquals(GlucoseFlag.NO_DATA, WeatherEncoder.encode(reading(38, "9")).flag)
+        assertEquals(GlucoseFlag.NO_DATA, WeatherEncoder.encode(reading(38, "NOT COMPUTABLE")).flag)
+        assertEquals(GlucoseFlag.LOW, WeatherEncoder.encode(reading(38, "SingleDown")).flag)
+        assertEquals(GlucoseFlag.LOW, WeatherEncoder.encode(reading(39, "9")).flag)
     }
 
     @Test
@@ -164,6 +174,7 @@ class WeatherVectorsTest {
             val f = v.getJSONObject("fields")
             val name = v.getString("name")
             assertEquals(name, f.getInt("airQuality.aqi"), sent.getJSONObject("airQuality").getInt("aqi"))
+            assertEquals(name, v.getBoolean("no_data"), payload.flag == GlucoseFlag.NO_DATA)
             for (key in listOf("uvIndex", "currentTemp", "currentHumidity", "todayMaxTemp", "todayMinTemp", "timestamp")) {
                 assertEquals("$name $key", f.getLong(key), sent.getLong(key))
             }

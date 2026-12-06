@@ -42,6 +42,8 @@ object WeatherEncoder {
     const val KELVIN = 273
     const val MIN_MGDL = 40
     const val MAX_MGDL = 400
+    const val MAX_SPECIAL_CODE = 12
+    const val ERROR_MARKER = 38
     private const val MODULUS = 41
 
     /** Trend codes from the research note: 0 none, 1 DoubleDown ... 7 DoubleUp. */
@@ -57,7 +59,7 @@ object WeatherEncoder {
     }
 
     fun encode(reading: GlucoseReading): WeatherPayload {
-        if (reading.sgv <= 0) return noData(reading.ts)
+        if (isSpecialCode(reading)) return noData(reading.ts)
         val flag = when {
             reading.sgv < MIN_MGDL -> GlucoseFlag.LOW
             reading.sgv > MAX_MGDL -> GlucoseFlag.HIGH
@@ -65,6 +67,19 @@ object WeatherEncoder {
         }
         val g = reading.sgv.coerceIn(MIN_MGDL, MAX_MGDL)
         return build(g, trendCode(reading.trend), reading.ts, flag)
+    }
+
+    /**
+     * xDrip+ special values that are not glucose (docs/research/xdrip-special-values.md):
+     * 12 or below (Dexcom special codes, xDrip+ treats `calculated_value > 12` as usable), and the
+     * error marker 38 sent with a hidden slope.
+     */
+    fun isSpecialCode(r: GlucoseReading): Boolean =
+        r.sgv <= MAX_SPECIAL_CODE || (r.sgv == ERROR_MARKER && hiddenSlope(r.trend))
+
+    private fun hiddenSlope(trend: String): Boolean {
+        val t = trend.trim().lowercase().replace(" ", "").replace("_", "")
+        return t == "9" || t == "notcomputable"
     }
 
     /** Explicit "no data": glucose 0, time of the attempt. */
