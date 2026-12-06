@@ -5,6 +5,27 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 
 <!-- checkpoints go below this line -->
 
+## CP-02 — Two quick checks and one permission for installing the band app
+- **Status:** open
+- **Opened:** 2026-12-06
+
+### Why
+Installing our own band app is the main unknown of gate 1. Mi Fitness contains an official developer page to install third-party band apps (`Third-party apps → Install third app`), but in most builds no menu leads to it. A small open source tool (MIT) can open that page over adb by starting a tiny helper program on the phone, inside the Mi Fitness mod. It does not change any setting and does not touch your data, but it goes further than "install our APK and read logs", so it needs your permission. About 5 minutes.
+
+### Steps
+1. On the phone, open Mi Fitness mod → Profile → About. Look for a "Debug" (or "Developer") entry. If you see none, tap the app version line 7 times and look again.
+2. If a Debug entry appears, open it and note whether it shows "Third-party apps". Do not install anything yet.
+3. On the band, open the app list and scroll to the very end. Note whether Wallet and Calculator are the last items, or mixed with the built-in apps.
+
+### Question
+1. Debug entry in Mi Fitness mod: yes, with "Third-party apps" / yes, without it / no.
+2. Wallet and Calculator: at the very end of the band app list / mixed with built-in apps.
+3. May the team open the hidden install page over adb with the helper program (it starts inside the Mi Fitness mod process; nothing is installed on the band until you are told in a later checkpoint)? yes / no.
+
+### Answer
+_(pending)_
+
+
 ## CP-01 — Phone access, first watchface on the band, custom app install
 - **Status:** open
 - **Opened:** 2026-12-06
