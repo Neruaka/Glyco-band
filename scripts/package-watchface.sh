@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Zips watchface/ into dist/glyco-band-watchface-<version>.zip.
+# Output folder: $OUT_DIR (default dist).
 # Usage: scripts/package-watchface.sh [version]   (default: latest tag or "dev")
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -13,8 +14,9 @@ if ! git ls-files --error-unmatch watchface/src/orbit.lua >/dev/null 2>&1; then
   echo "no watchface ready (watchface/src/orbit.lua not tracked): nothing packaged" >&2
   exit 0
 fi
-mkdir -p dist
-out="dist/glyco-band-watchface-${version}.zip"
+outdir="${OUT_DIR:-dist}"
+mkdir -p "$outdir"
+out="$outdir/glyco-band-watchface-${version}.zip"
 rm -f "$out"
 python3 -I -c '
 import subprocess, sys, zipfile

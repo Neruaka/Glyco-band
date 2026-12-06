@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the release artifacts locally into dist/ and writes the complete SHA256SUMS.
+# Builds the release artifacts locally into dist/release/ and writes the complete SHA256SUMS.
 # Usage: scripts/release-local.sh <version> [--face <compiled Orbit .face>]
 #   e.g. scripts/release-local.sh 1.0.0 --face /path/to/GlycoOrbit.face
 #
@@ -34,8 +34,10 @@ if [ -z "${ANDROID_HOME:-}" ] && [ -z "${ANDROID_SDK_ROOT:-}" ] && [ -d "$HOME/A
 fi
 
 ./scripts/verify.sh
-rm -rf dist
-mkdir -p dist
+# Only dist/release is owned by this script; other dist/ subfolders (e.g. dist/faces) are never touched.
+rel=dist/release
+rm -rf "$rel"
+mkdir -p "$rel"
 
 if [ -x android/gradlew ]; then
   ./android/scripts/fetch-xms-sdk.sh
@@ -43,28 +45,28 @@ if [ -x android/gradlew ]; then
     (cd android && ./gradlew --no-daemon assembleRelease)
     apk="$(find android -path '*outputs/apk/release/*.apk' | head -n1)"
     [ -n "$apk" ] || { echo "release apk not found" >&2; exit 2; }
-    cp "$apk" "dist/glyco-bridge-${version}.apk"
+    cp "$apk" "$rel/glyco-bridge-${version}.apk"
   else
     echo "skip apk: android/keystore.properties missing" >&2
   fi
 fi
 
 if [ -f watchface/src/orbit.lua ]; then
-  ./scripts/package-watchface.sh "$version" >/dev/null
+  OUT_DIR="$rel" ./scripts/package-watchface.sh "$version" >/dev/null
 fi
 
-[ -z "$face" ] || cp "$face" "dist/glyco-band-orbit-${version}.face"
+[ -z "$face" ] || cp "$face" "$rel/glyco-band-orbit-${version}.face"
 
 shopt -s nullglob
-cd dist
+cd "$rel"
 files=(*)
 [ ${#files[@]} -gt 0 ] || { echo "no artifacts built" >&2; exit 2; }
 sha256sum "${files[@]}" > SHA256SUMS
 cat SHA256SUMS
-cd ..
+cd - >/dev/null
 
-[ -f "dist/glyco-bridge-${version}.apk" ] || echo "WARNING: no apk in dist/" >&2
-[ -n "$face" ] || echo "WARNING: no .face in dist/ (pass --face)" >&2
+[ -f "$rel/glyco-bridge-${version}.apk" ] || echo "WARNING: no apk in dist/release/" >&2
+[ -n "$face" ] || echo "WARNING: no .face in dist/release/ (pass --face)" >&2
 
 cat <<MSG
 
@@ -72,5 +74,5 @@ Next, once the tag v${version} exists and the release was created by the Release
 (draft) or by hand, attach everything from this machine; --clobber replaces the
 workflow's partial SHA256SUMS with the complete one:
 
-  gh release upload v${version} dist/* --clobber
+  gh release upload v${version} dist/release/* --clobber
 MSG
