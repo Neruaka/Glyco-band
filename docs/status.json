@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-06T14:54:35Z",
+  "updated": "2026-12-06T15:02:01Z",
   "milestone": "feat/phase-4-spike",
-  "summary": "Custom watchfaces run on the band; third-party band apps install but crash the band, so gate 1 is at risk and fallback channels are being researched.",
+  "summary": "Custom watchfaces run on the band and the phone app sees the band; band apps crash, so gate 1 waits on the owner decision to try our own app.",
   "phases": [
     {
       "n": 0,
@@ -53,9 +53,9 @@
     {
       "id": "android",
       "name": "Android app",
-      "progress": 45,
+      "progress": 55,
       "state": "in progress",
-      "note": "Owner-signed build ready, same certificate as the band app; owner reinstalls it (CP-05)"
+      "note": "Sees the band through the XMS SDK; sending waits for the band app"
     },
     {
       "id": "bandapp",
