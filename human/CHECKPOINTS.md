@@ -38,7 +38,7 @@ CP-01 showed that the Mi Fitness mod uploader refuses a zip of the `.face` and `
 _(pending)_
 
 ## CP-03 — Fix the Android signing settings
-- **Status:** open
+- **Status:** answered
 - **Opened:** 2026-12-06
 
 ### Why
@@ -60,11 +60,14 @@ The Android build cannot sign the app: Gradle reports "keystore password was inc
 3. Did you tap Start in Glyco Bridge? yes / no. Did a dialog other than the notification permission appear? If so, what did it say?
 
 ### Answer
-_(pending)_
+Answered 2026-12-06.
 
+1. `./gradlew assembleRelease`: **yes**, "BUILD SUCCESSFUL". The keystore opens with the owner's password (one entry, alias `glyco`, PKCS12); `keystore.properties` was corrected.
+2. Band app `.pem` files made from this same `glyco.jks`: **not sure**.
+3. Glyco Bridge: **yes**, Start tapped and notifications allowed; the phone was left unlocked. No other dialog was reported.
 
 ## CP-02 — Two quick checks and one permission for installing the band app
-- **Status:** open
+- **Status:** answered
 - **Opened:** 2026-12-06
 
 ### Why
@@ -81,8 +84,11 @@ Installing our own band app is the main unknown of gate 1. Mi Fitness contains a
 3. May the team open the hidden install page over adb with the helper program (it starts inside the Mi Fitness mod process; nothing is installed on the band until you are told in a later checkpoint)? yes / no.
 
 ### Answer
-_(pending)_
+Answered 2026-12-06.
 
+1. Debug entry in Mi Fitness mod: **no**. Tapping the version line several times did not enable any debug or developer entry.
+2. Wallet and Calculator: **at the very end** of the band app list.
+3. Helper program over adb to open the hidden install page: **yes**. Nothing may be installed on the band until a later checkpoint says so.
 
 ## CP-01 — Phone access, first watchface on the band, custom app install
 - **Status:** answered
