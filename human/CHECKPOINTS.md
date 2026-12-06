@@ -5,8 +5,37 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 
 <!-- checkpoints go below this line -->
 
+## CP-10 — Install the Orbit face with the steps fix
+- **Status:** answered
+- **Opened:** 2026-12-06
+
+### Why
+In CP-09 the Orbit face showed `3 840` steps. The band stores its own data sources multiplied by 256 (like battery and weather), and Orbit showed the raw step value instead of dividing it. The rebuilt face divides steps and sleep by 256. This checkpoint checks that the steps shown are the band's own steps. About 10 minutes. Keep Gadgetbridge and Glyco Bridge running as in CP-09.
+
+### Steps
+1. Wear the band. On the band, open the steps screen (activity) and note its step count, called **A** below.
+2. Copy `\\wsl$\kali-linux\home\fred\glyco-band\dist\faces\glyco-orbit-test.face` to the phone. It is a new build (79 488 bytes) that replaces the CP-09 one.
+3. In Gadgetbridge: the band → App Manager (watchfaces) → **+** → pick the file. Select it on the band.
+4. Wait for the next glucose reading (up to 5 minutes), then note the steps shown at the bottom of the Orbit face, called **B**.
+5. Walk about 50 steps. Note the band's own count again (**A2**) and the Orbit steps (**B2**). Orbit may need up to a minute to refresh.
+6. Only if B or B2 is far from A or A2: copy `\\wsl$\kali-linux\home\fred\glyco-band\dist\faces\glyco-probe4.face` to the phone, install and select it the same way, and copy the three lines that start with `steps`, `sleep` and `battery`. Then select the Orbit face again.
+
+Step and battery counts are not glucose readings and need not be hidden. Do not write any glucose value: if a photo or a copied line shows one, replace it with `xxx`.
+
+### Question
+1. A, B, A2, B2 (four numbers). Do the Orbit steps match the band's own steps? yes / no (describe)
+2. If you ran step 6: the `steps`, `sleep` and `battery` lines of the probe.
+3. Anything else wrong on Orbit (time, date, value, arrow, age, ring, battery)? none / describe.
+
+### Answer
+Answered 2026-12-06.
+
+1. The new Orbit build was installed through Gadgetbridge. **Yes, the Orbit steps match the band's own steps**, before and after a short walk; Orbit follows the band's count. The exact four numbers were not written down.
+2. Step 6 was not needed.
+3. Anything else wrong on Orbit: **none** (time, date, value, arrow, age, ring and battery look right).
+
 ## CP-09 — Switch the band to Gadgetbridge and test the weather channel
-- **Status:** open
+- **Status:** closed
 - **Opened:** 2026-12-06
 
 ### Why
@@ -50,8 +79,43 @@ You chose fallback A (CP-07): the phone app turns each xDrip+ reading into "weat
 6. After a few days: Gadgetbridge acceptable as the band's companion? yes / no / with issues (list).
 
 ### Answer
-_(pending)_
+Partial answer, 2026-12-06. Item 6 comes after a few days of normal wear.
 
+1. Key search: **found** (one line). The key was typed into Gadgetbridge and is not written anywhere in the project.
+2. Gadgetbridge pairing: **worked**, the band shows as connected. Gadgetbridge could not be installed from the phone browser ("App blocked to protect your device"); it was installed from the F-Droid APK with `adb install`. Steps, heart rate and notifications through Gadgetbridge: not confirmed yet, reported with item 6.
+3. Probe v4 after the test reading (made-up value 123):
+
+utc 2026-12-06 15:42:42
+aqi=31488 (CurrentAirQualityIndex)
+uv=1024 (CurrentUVIndex)
+temp=3840 (CurrentTemperature)
+hum=10752 (CurrentHumidity)
+max=1536 (TodayTemperatureMax)
+min=9984 (TodayTemperatureMin)
+dec g=123 t=4 h=15 m=42 d=6 c=39 ok
+sgv 123 Flat age 42s
+rm tmp: /data/glyco_probe.tmp: Unknown
+dataman: true
+
+4. Probe v4 after a real reading (xDrip+ "Broadcast locally" on; new readings arrive and display). Values that reveal the reading are replaced by `xxx`:
+
+utc 2026-12-06 15:44:55
+aqi=xxx (CurrentAirQualityIndex)
+uv=1280 (CurrentUVIndex)
+temp=3840 (CurrentTemperature)
+hum=11008 (CurrentHumidity)
+max=1536 (TodayTemperatureMax)
+min=xxx (TodayTemperatureMin)
+dec g=xxx t=5 h=15 m=43 d=6 c=xxx ok
+sgv xxx FortyFiveUp age 115s
+rm tmp: /data/glyco_probe.tmp: Unknown
+dataman: true
+
+5. Orbit test face (`glyco-orbit-test.face`), installed through Gadgetbridge, about 4 minutes after that reading:
+   - Right: time on top (`16:47`, local time) and the date in French (`dim. 6 déc.`); the glucose value in large teal digits in the centre, inside the ring; the trend arrow under it (↗, matching FortyFiveUp); the age line `il y a 4 min`; the ring with the in-range zone in teal, a marker on the arc at the value, and the rest of the track in grey; battery `55 %` at the bottom right. The overall look matches the mockup.
+   - Wrong: **steps show `3 840`**, but the band itself has counted almost nothing today (it was not worn this morning). `3840` is exactly the raw `CurrentTemperature` value of the weather channel (hour 15 × 256), so the steps widget probably reads the weather temperature field instead of the band's own step counter. **Owner requirement: the steps shown must be the band's own steps.**
+   - Sleep shows `--` (no data yet; to be checked after a night).
+   - Note on the owner's weather message: this encoding uses all six weather fields (temperature, humidity, today's min and max included), so there is no room left for the real weather as it stands. Please confirm in a checkpoint whether real weather can be kept, as the message asks.
 
 ## CP-08 — Install and open our band app (gates 1, 2 and 3)
 - **Status:** closed
