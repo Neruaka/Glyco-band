@@ -13,7 +13,7 @@ W.SETTINGS = {
   raw_scale = 256,          -- raw = value * 256 (probe v3, hypothesis for other fields)
   future_tolerance_s = 120, -- clock skew allowed between phone and band
   max_age_s = 172800,       -- older than 2 days: no data (view hides > 30 min anyway)
-  int_tolerance = 0.02,     -- raw/scale must be this close to an integer
+  int_tolerance = 0.002,    -- raw must be an exact multiple of raw_scale (raw values are integers)
 }
 
 -- dataman names (8 Pro list; unverified on the 9 Pro except through probe v3).

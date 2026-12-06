@@ -211,4 +211,77 @@ test("each widget reads its own data source", function()
   subs.healthStepCount(nil, 9000 * 256)
   eq(has(texts(w), "9 000"), true); eq(has(texts(w), "---"), true)
 end)
+-- Weather mode helpers (G4, G5): the clock is fake and aligned on a minute.
+local function push_weather(subs, g, trend_code, ts_s, check_delta)
+  local W = require("weather")
+  local u = W.utc_fields(ts_s)
+  local c = (W.check_value(g, trend_code, u.hour, u.min, u.day) + (check_delta or 0)) % 41
+  subs.weatherCurrentAirQualityIndex(nil, g * 256); subs.weatherCurrentUVIndex(nil, trend_code * 256)
+  subs.weatherCurrentTemperature(nil, u.hour * 256); subs.weatherCurrentHumidity(nil, u.min * 256)
+  subs.weatherTodayTemperatureMax(nil, u.day * 256); subs.weatherTodayTemperatureMin(nil, c * 256)
+end
+local function is_hidden(w) return w.flags[3] == true end
+local function arrow_widget(widgets)
+  return find(widgets, function(x) return x.kind == "Image" and tostring(x.props.src):find("arrow_", 1, true) end)
+end
+
+test("G4: a weather reading older than 30 min shows --- with no ring and no arrow", function()
+  with_clock(1800000000, function(clock)
+    local w, subs = run({ arc = true })
+    push_weather(subs, 142, 4, clock.now - 120)
+    local value = find(w, function(x) return x.kind == "Label" and x.props.text == "142" end)
+    eq(value ~= nil, true, "fresh reading shown")
+    local marker = find(w, function(x) return x.kind == "Object" and x.props.w == 22 end)
+    eq(is_hidden(marker), false)
+    -- same fields, 31 minutes later: no new data
+    clock.now = clock.now + 31 * 60
+    find(w, function(x) return x.kind == "Timer" end).props.cb()
+    eq(value.props.text, "---"); eq(is_hidden(marker), true, "marker hidden")
+    eq(is_hidden(find(w, function(x) return x.kind == "Arc" end)), true, "arc hidden")
+    eq(is_hidden(arrow_widget(w)), true, "arrow hidden")
+  end)
+end)
+
+test("G4: an invalid check shows --- with no ring and no arrow", function()
+  with_clock(1800000000, function(clock)
+    local w, subs = run({ arc = true })
+    push_weather(subs, 142, 4, clock.now - 120)
+    local value = find(w, function(x) return x.kind == "Label" and x.props.text == "142" end)
+    push_weather(subs, 142, 4, clock.now - 60, 1)   -- check off by one
+    eq(value.props.text, "---")
+    eq(is_hidden(find(w, function(x) return x.kind == "Object" and x.props.w == 22 end)), true)
+    eq(is_hidden(arrow_widget(w)), true)
+    eq(is_hidden(find(w, function(x) return x.kind == "Arc" end)), true)
+  end)
+end)
+
+test("G5: without new data the value goes stale at 10 min, hidden at 30 min, age follows", function()
+  with_clock(1800000000, function(clock)
+    local w, subs = run({ arc = true })
+    local ts = clock.now - 120                       -- minute aligned reading, age 120 s
+    push_weather(subs, 142, 4, ts)
+    local value = find(w, function(x) return x.kind == "Label" and x.props.text == "142" end)
+    local age = find(w, function(x) return x.kind == "Label" and (x.props.text or ""):find("^il y a") or x.props.text == "à l\'instant" end)
+    local strike = find(w, function(x) return x.kind == "Object" and x.props.h == 4 end)
+    local timer = find(w, function(x) return x.kind == "Timer" end)
+    local seen_stale, seen_hidden = nil, nil
+    for step = 1, 100 do
+      clock.now = clock.now + 20                     -- one refresh tick
+      timer.props.cb()
+      local a = clock.now - ts
+      if a <= 600 then
+        eq(value.props.text, "142", "fresh at " .. a); eq(is_hidden(strike), true, "no strike at " .. a)
+      elseif a <= 1800 then
+        eq(value.props.text, "142", "stale at " .. a); eq(is_hidden(strike), false, "strike at " .. a)
+        seen_stale = seen_stale or a
+      else
+        eq(value.props.text, "---", "hidden at " .. a); eq(is_hidden(strike), true)
+        seen_hidden = seen_hidden or a
+      end
+      if a == 660 then eq(age.props.text, "il y a 11 min") end
+      if a == 1200 then eq(age.props.text, "il y a 20 min") end
+    end
+    eq(seen_stale, 620, "first stale tick"); eq(seen_hidden, 1820, "first hidden tick")
+  end)
+end)
 T.finish()
