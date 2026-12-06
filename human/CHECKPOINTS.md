@@ -45,8 +45,8 @@ You chose fallback A (CP-07): the phone app turns each xDrip+ reading into "weat
 1. Key search (step 2): found / nothing printed / error (text, **never the key**).
 2. Gadgetbridge pairing: worked / failed (message). Steps, heart rate, notifications: ok?
 3. Probe after the test reading: photo or transcription.
-4. Probe after a real reading: decoded line and age (you may hide the value if you prefer).
-5. Orbit: photo or description (what looks right, what looks wrong).
+4. Probe after a real reading: decoded line and age, with the glucose value replaced by `xxx` (this repository is public: never write a real reading here, and do not add photos that show one).
+5. Orbit: description of what looks right and wrong (no photo or text showing a real reading).
 6. After a few days: Gadgetbridge acceptable as the band's companion? yes / no / with issues (list).
 
 ### Answer
