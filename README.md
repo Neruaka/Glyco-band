@@ -5,7 +5,7 @@
 > Never use it to make treatment decisions. The band shows no alarms: keep the alarms of your official CGM app and of xDrip+ turned on, on your phone.
 > Data older than 10 minutes is flagged as stale, and beyond 30 minutes the value is no longer displayed. The display is a convenience only.
 
-Glucose on the Xiaomi Smart Band 9 Pro: a companion Android app reads values from xDrip+, hands them to the band through Gadgetbridge, and a custom Lua watchface shows them next to the time, steps, sleep and battery.
+Glucose on the Xiaomi Smart Band 9 Pro. A companion Android app (Glyco Bridge) reads values from xDrip+, hands them to the band through Gadgetbridge, and a custom Lua watchface (Orbit) shows them next to the time, date, steps, sleep and battery.
 
 ![Watchface concept (placeholder values)](docs/design/watchface-mockup.png)
 
@@ -13,81 +13,74 @@ Glucose on the Xiaomi Smart Band 9 Pro: a companion Android app reads values fro
 
 ## Status
 
-**Work in progress.** Nothing is installable yet and nothing works end to end. Current state and plan: [docs/STATE.md](docs/STATE.md); decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
+**v1.0.0: personal use, comfort display only.** It works end to end on one setup (Band 9 Pro, global firmware 2.1.58). It has been used by a single person and is not validated for anyone else. Current state: [docs/STATE.md](docs/STATE.md); decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
 
-The project started with three go / no-go gates. Results so far, tested on a Band 9 Pro with global firmware 2.1.58:
+## What the watchface shows
 
-| Gate | Question | Result |
-| --- | --- | --- |
-| 1 | Does the Band 9 Pro accept a third-party band app (`.rpk`)? | **No-go.** Apps install, but opening any of them (including a plain calculator and our own) shows a black screen and reboots the band. See [docs/research/gate1-crash.md](docs/research/gate1-crash.md). |
-| 2 | Does the XMS SDK deliver a phone message to a band app? | **No-go** (moot): the SDK sees the band, but no band app can run. |
-| 3 | Can the watchface read the data? | **Not tested yet.** Weather fields are readable from Lua; whether the values pushed by Gadgetbridge can be read is still to be checked. |
+- the last glucose value, with a trend arrow and the change since the previous reading when it can be computed;
+- a ring that places the value relative to the target range;
+- the age of the reading: flagged as stale after 10 minutes, value hidden after 30 minutes;
+- `LOW` at 40 mg/dL and `HIGH` at 400 mg/dL (the sensor range is bounded to 40-400 on the wire);
+- time, date, steps, sleep and battery. Steps follow the band's own count (confirmed on the band). Sleep has not been verified over a full night yet.
 
-Custom Lua watchfaces do install and run on this band. The project therefore switched to a different data path (fallback A, [ADR-14](docs/DECISIONS.md)) that needs no band app.
+It shows no alarms. Design spec: [docs/design/watchface.md](docs/design/watchface.md).
 
 ## How it works
 
-Planned architecture, **in progress**:
-
 ```
-Dexcom sensor -> xDrip+ (phone) -> companion app (Android)
-              -> Gadgetbridge (published as weather data)
-              -> watchface (Lua)
+Dexcom sensor -> xDrip+ (phone) -> Glyco Bridge (Android app)
+              -> Gadgetbridge -> Orbit watchface (Lua, on the band)
 ```
 
-The companion app publishes each reading to Gadgetbridge as weather fields; Gadgetbridge pushes them to the band and the watchface decodes them. The encoding is a paper design in [docs/research/weather-channel.md](docs/research/weather-channel.md) and is not implemented or tested yet.
+Glyco Bridge receives xDrip+'s local broadcast and publishes each reading to Gadgetbridge as weather data. Gadgetbridge pushes it to the band and the watchface decodes it. The encoding, with a check value that rejects foreign data, is described in [docs/research/weather-channel.md](docs/research/weather-channel.md).
 
-**Trade-off:** while the band is paired with Gadgetbridge, it is not paired with Mi Fitness. Gadgetbridge replaces Mi Fitness for that period; you can go back to Mi Fitness, but the two do not run side by side.
+Consequences to know before installing:
 
-| Component | Directory | Role | Status |
-| --- | --- | --- | --- |
-| Companion app | `android/` | Reads xDrip+ broadcasts; next step is publishing readings to Gadgetbridge | spike code only |
-| Watchface | `watchface/` | Lua face showing glucose, trend, data age, time, steps, sleep and battery | in progress |
-| Band app | `band-app/` | Vela quick app and XMS transport from the first plan | **abandoned**, kept as a documented negative result |
+- **Gadgetbridge replaces Mi Fitness** while the band is paired with it; the two do not run side by side.
+- **The band's weather is no longer usable.** All the weather fields carry the glucose reading. No other app may push weather to Gadgetbridge: it would overwrite the reading until the next one arrives.
 
-The design target for the watchface is described in [docs/design/watchface.md](docs/design/watchface.md).
-
-### Message format
-
-The reading is modelled as a small, versioned JSON message (used by the abandoned band-app route; the weather encoding carries the same information in other fields):
-
-```json
-{"v":1,"sgv":142,"trend":"Flat","delta":-3,"ts":1764512345000,"unit":"mgdl"}
-```
-
-| Field | Meaning |
-| --- | --- |
-| `v` | Message format version |
-| `sgv` | Sensor glucose value |
-| `trend` | Trend name (for example `Flat`) |
-| `delta` | Change since the previous reading |
-| `ts` | Reading timestamp, milliseconds since the Unix epoch |
-| `unit` | Unit of `sgv` and `delta` (`mgdl`) |
+| Component | Directory | Role |
+| --- | --- | --- |
+| Glyco Bridge | `android/` | Android app: xDrip+ broadcast in, Gadgetbridge weather broadcast out |
+| Orbit watchface | `watchface/` | Lua face for the Band 9 Pro |
+| Band app | `band-app/` | Vela quick app and XMS transport from the first plan; **abandoned**, kept as a documented negative result |
 
 ## Requirements
 
-All of the following are planned and not tested end to end.
-
 - Xiaomi Smart Band 9 Pro (tested firmware: global 2.1.58)
 - Android phone (iOS is not supported)
-- xDrip+ with its broadcast service enabled, fed by your CGM
+- xDrip+ with "Broadcast locally" enabled, fed by your CGM
 - [Gadgetbridge](https://gadgetbridge.org/), paired with the band instead of Mi Fitness
-- A way to install a custom watchface on the band. The spike used the local uploader of a community-modified Mi Fitness app, which is not an official Xiaomi build: read the risks before installing it.
+- The band's authentication key, which the tested setup read from the logs of a community-modified Mi Fitness app (not an official Xiaomi build: read the risks first)
+
+Versions actually tested are listed in [docs/install.md](docs/install.md).
 
 ## Installation
 
-No release exists yet. A step-by-step guide for the Gadgetbridge route, based on one tested setup, is in [docs/install.md](docs/install.md). Read its warnings first: a wrong move in Mi Fitness can factory-reset the band.
+Download the APK and the watchface from the [Releases page](https://github.com/Neruaka/glyco-band/releases), then follow [docs/install.md](docs/install.md). Read its warnings first: a wrong move in Mi Fitness can factory-reset the band.
+
+## History: why there is no band app
+
+The first plan sent readings to a Vela band app through the XMS SDK. Three go / no-go gates were defined:
+
+| Gate | Question | Result |
+| --- | --- | --- |
+| 1 | Does the Band 9 Pro accept a third-party band app (`.rpk`)? | **No-go** on firmware 2.1.58: apps install, but opening any of them (even a calculator) reboots the band. See [docs/research/gate1-crash.md](docs/research/gate1-crash.md). |
+| 2 | Does the XMS SDK reach a band app? | **No-go** (moot): no band app can run. |
+| 3 | Can the watchface read data pushed by Gadgetbridge? | **Go** (weather channel). |
+
+Details: [ADR-14](docs/DECISIONS.md) and the following decisions.
 
 ## Privacy
 
-glyco-band itself runs no server and sends nothing to the internet; there is no cloud component. The phone-to-band link goes through Gadgetbridge (open source) or, for watchface installation, a community-modified Mi Fitness app, a third-party closed app outside this project's control whose handling of data cannot be verified here. Test data, screenshots and documentation use made-up values only.
+glyco-band itself runs no server and sends nothing to the internet; there is no cloud component. The phone-to-band link goes through Gadgetbridge (open source). The community-modified Mi Fitness app used to read the band key is a third-party closed app outside this project's control, and its handling of data cannot be verified here. Test data, screenshots and documentation use made-up values only.
 
 ## Repository layout
 
 ```
-android/    companion app (spike code)
+android/    Glyco Bridge companion app
 band-app/   Vela quick app (abandoned, kept as evidence)
-watchface/  Lua watchface (in progress)
+watchface/  Orbit Lua watchface
 docs/       design spec, research notes, project state and decisions
 scripts/    verification and tooling scripts
 ```

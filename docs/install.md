@@ -9,7 +9,7 @@ This guide is for another owner of a Xiaomi Smart Band 9 Pro. It describes what 
 
 ## How the route works
 
-xDrip+ broadcasts each reading locally, the glyco-band Android app receives it and publishes it to Gadgetbridge as weather data, Gadgetbridge pushes that to the band, and the watchface decodes it. Why this route and not a band app: [README](../README.md#status). The encoding is documented in [research/weather-channel.md](research/weather-channel.md).
+xDrip+ broadcasts each reading locally, the Glyco Bridge Android app receives it and publishes it to Gadgetbridge as weather data, Gadgetbridge pushes that to the band, and the watchface decodes it. Why this route and not a band app: [README](../README.md#history-why-there-is-no-band-app). The encoding is documented in [research/weather-channel.md](research/weather-channel.md).
 
 ## Tested setup
 
@@ -43,7 +43,7 @@ While the band is paired with Gadgetbridge, Mi Fitness does not manage it. Gadge
 - **Observed:** Gadgetbridge connects, a made-up reading and then real readings reach the watchface.
 - **Not tested yet:** step, heart rate and notification sync through Gadgetbridge over several days, and sleep history.
 - **Lost or changed:** your Xiaomi cloud sync of activity data while Gadgetbridge is in charge, and anything else Mi Fitness provided (hypothesis: verify on your own setup before relying on it).
-- **Weather:** the glucose encoding uses all the weather fields, so real weather is not available on the band.
+- **Weather:** the glucose encoding uses all the weather fields, so the band's weather is no longer usable. No other app may push weather to Gadgetbridge: it would overwrite the reading until the next one arrives.
 - **Experimental support:** Gadgetbridge labels the Band 9 Pro as experimental, and some features may fail.
 
 Before you start, let Mi Fitness sync fully. Anything not synced then may never reach Mi Fitness.
@@ -53,7 +53,7 @@ Before you start, let Mi Fitness sync fully. Anything not synced then may never 
 - The tested setup above, with the band already paired and working in Mi Fitness.
 - A computer with `adb` and a USB cable or wireless debugging (used to read the key and install the APKs).
 - xDrip+ already receiving your CGM data.
-- Downloads from the Releases page once available: the glyco-band APK and the watchface `.face`. No release exists yet; until one does, build them yourself (see [Build it yourself](#build-it-yourself)).
+- The Glyco Bridge APK and the Orbit watchface `.face`, from the [Releases page](https://github.com/Neruaka/glyco-band/releases). You can also build them yourself (see [Build it yourself](#build-it-yourself)).
 
 ## Steps
 
@@ -70,16 +70,16 @@ Before you start, let Mi Fitness sync fully. Anything not synced then may never 
 5. **Pair the band in Gadgetbridge.** Open it and grant what it asks (Nearby devices, notifications, notification access, battery unrestricted). Tap the **+** button (Connect new device) and pick the Smart Band 9 Pro. If it says the device is already bound in Android settings, tap OK first. Only if pairing then fails, forget the band in Android's Bluetooth settings (this is the Android bond, not the Mi Fitness pairing; that this does not reset the band is a hypothesis).
 6. **Enter the key** as `0x` followed by the 32 characters and accept the Bluetooth pairing request if Android shows one. Wait for the device card to show Connected.
 7. **Check the basics.** Use Synchronize on the device card and see whether steps and heart rate appear; send a test notification. Gadgetbridge support for this band is experimental.
-8. **Install the glyco-band app** (APK from the Releases page, or your own build). Install it with `adb install -r <file>.apk` or from the phone. Open it, tap START and check that it reports Gadgetbridge as installed.
-9. **Configure xDrip+.** Settings, Inter-app settings, **Broadcast locally**, on. If the glyco-band app shows no reading after the next sensor value (about 5 minutes), also enable the option to broadcast through intents without permission in the same menu.
+8. **Install Glyco Bridge** (APK from the Releases page, or your own build). Install it with `adb install -r <file>.apk` or from the phone. Open it, tap START and check that it reports Gadgetbridge as installed.
+9. **Configure xDrip+.** Settings, Inter-app settings, **Broadcast locally**, on. If the Glyco Bridge shows no reading after the next sensor value (about 5 minutes), also enable the option to broadcast through intents without permission in the same menu.
 10. **Install the watchface.** Copy the `.face` file to the phone. In Gadgetbridge, open the band's **App Manager**, tap **+**, pick the file, confirm the risk prompt and install. Then select the face on the band.
 11. **Verify.** Wait for a new reading. The watchface should show the value, the trend arrow and the data age. Compare the value with xDrip+. If they differ, trust xDrip+ and see [Troubleshooting](#troubleshooting).
 
-### Known problems of the current watchface
+### Known limitations
 
-- Steps were shown unscaled in the first test face (system data sources report values multiplied by 256); fixed, waiting for confirmation on the band.
-- Sleep shows `--` until data is available; it has not been verified after a full night.
+- Sleep shows `--` until data is available; its unit after scaling has not been verified over a full night.
 - The language and date format are not yet configurable.
+- Gadgetbridge support for the Band 9 Pro is experimental; steps, heart rate and notification sync over several days are not fully verified.
 
 ## Build it yourself
 
@@ -102,11 +102,12 @@ You need your own signing key. Do not reuse anyone else's, and never commit your
 
 | Symptom | Things to check |
 | --- | --- |
-| No value on the watchface | Is Gadgetbridge connected to the band (device card says Connected)? Is the glyco-band app started (START)? Is "Broadcast locally" on in xDrip+? Does `adb logcat -s GlycoBridge` show incoming broadcasts? |
+| No value on the watchface | Is Gadgetbridge connected to the band (device card says Connected)? Is Glyco Bridge started (START)? Is "Broadcast locally" on in xDrip+? Does `adb logcat -s GlycoBridge` show incoming broadcasts? |
 | xDrip+ readings never reach the app | Enable the option to broadcast through intents without permission in xDrip+ (Settings, Inter-app settings). Then wait for the next sensor value. |
-| Value shown as stale or dimmed | The last reading is older than 10 minutes. Check the sensor, xDrip+, the phone's Bluetooth link to the band and battery optimization for the glyco-band app and Gadgetbridge. After 30 minutes the value is hidden by design. |
-| `---` on the watchface | The face could not read or decode the data ("no data"). Check that Gadgetbridge is connected and that the app has sent a reading. |
+| Value shown as stale or dimmed | The last reading is older than 10 minutes. Check the sensor, xDrip+, the phone's Bluetooth link to the band and battery optimization for Glyco Bridge and Gadgetbridge. After 30 minutes the value is hidden by design. |
+| `---` on the watchface | The face could not read or decode the data ("no data"). Check that Gadgetbridge is connected and that Glyco Bridge has sent a reading. |
 | `LOW` or `HIGH` | Values are bounded to 40 to 400 mg/dL on the wire: 40 is shown as LOW and 400 as HIGH. Check the exact value in xDrip+. |
+| Value wrong or missing after a while | Another app may be pushing weather to Gadgetbridge and overwriting the reading. Stop it; the next reading restores the display. |
 | Gadgetbridge shows an error about weather data | The app sent malformed data; update both apps to the same release. |
 | Pairing fails in Gadgetbridge | Re-check that the key is `0x` plus 32 characters; see step 5 for the "already bound" case. |
 
