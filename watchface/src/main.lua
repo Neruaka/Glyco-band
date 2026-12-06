@@ -25,14 +25,15 @@ local CANDIDATE_PATHS = {
   -- CANDIDATES-END
 }
 
--- Discovery probe (runs once at startup). Needs os.execute; set to false to disable.
--- It only runs a read-only listing and writes its output to DISCOVERY_TMP,
--- which is deleted right after reading. Nothing else is executed or written.
+-- Discovery probe v2 (runs once at startup). Needs io.popen or os.execute; set to false to disable.
+-- Only the read-only listings below are run, in this order. Output is read through io.popen
+-- (bounded to DISCOVERY_MAX_BYTES); os.execute with a temporary file is the fallback
+-- (the file is deleted right after reading). Nothing else is executed or written.
 local DISCOVERY_ENABLED = true
-local DISCOVERY_CMD = "ls -R /data/app /data/quickapp"
+local DISCOVERY_CMDS = { "ls /", "ls /data", "ls -R /data/app", "ls -R /data/quickapp" }
 local DISCOVERY_TMP = "/data/glyco_probe.tmp"
 local DISCOVERY_MAX_BYTES = 131072
-local DISCOVERY_NAMES = { ["glyco.json"] = true, ["glyco_marker.txt"] = true }
+local DISCOVERY_PATTERNS = { "glyco", "watchdrip" }
 
 -- UI ------------------------------------------------------------------------
 local root = lvgl.Object(nil, {
@@ -71,31 +72,49 @@ local caps_line = string.format("os.execute:%s popen:%s time:%s",
   tostring(type(os.time) == "function"))
 
 local discovery_lines = {}
+
+-- Runs one command. Returns text (or nil) and a short status string.
+local function run_cmd(cmd)
+  if type(io.popen) == "function" then
+    local ok, h = pcall(io.popen, cmd, "r")
+    if ok and h then
+      local rok, text = pcall(h.read, h, DISCOVERY_MAX_BYTES)
+      local cok, a, b, c = pcall(h.close, h)
+      if rok then
+        return text or "", "popen ok" .. (cok and (" " .. tostring(c)) or "")
+      end
+      return nil, "popen read err"
+    end
+    if type(os.execute) ~= "function" then return nil, "popen err " .. tostring(h) end
+  end
+  if type(os.execute) ~= "function" then return nil, "no popen/execute" end
+  local ok, a, b, c = pcall(os.execute, cmd .. " > " .. DISCOVERY_TMP)
+  if not ok then return nil, "exec err " .. tostring(a) end
+  local rok, text = try_open_limited(DISCOVERY_TMP, DISCOVERY_MAX_BYTES)
+  pcall(os.remove, DISCOVERY_TMP)
+  if not rok then return nil, "exec " .. tostring(a) .. "/" .. tostring(c) .. " no out" end
+  return text, "exec " .. tostring(c)
+end
+
 local function run_discovery()
   if not DISCOVERY_ENABLED then
     discovery_lines[1] = "discovery: off"
     return
   end
-  if type(os.execute) ~= "function" then
-    discovery_lines[1] = "discovery: no os.execute"
-    return
-  end
-  local ok, a, b, c = pcall(os.execute, DISCOVERY_CMD .. " > " .. DISCOVERY_TMP)
-  if not ok then
-    discovery_lines[1] = "exec err: " .. probe.short_path(tostring(a), 20)
-    return
-  end
-  local rok, text = try_open_limited(DISCOVERY_TMP, DISCOVERY_MAX_BYTES)
-  pcall(os.remove, DISCOVERY_TMP)
-  if not rok then
-    discovery_lines[1] = "exec " .. tostring(a) .. "/" .. tostring(c) .. " no out"
-    return
-  end
-  local found = probe.find_paths(text, DISCOVERY_NAMES, 4)
-  discovery_lines[1] = "found " .. #found .. " (" .. #text .. "b)"
-  for _, p in ipairs(found) do
-    discovery_lines[#discovery_lines + 1] = probe.short_path(p, 38)
-    if p:find("%.json$") then probe.merge_unique(CANDIDATE_PATHS, { p }) end
+  for _, cmd in ipairs(DISCOVERY_CMDS) do
+    local text, status = run_cmd(cmd)
+    discovery_lines[#discovery_lines + 1] =
+      probe.short_path(cmd, 20) .. ": " .. (text and (#text .. "b ") or "") .. probe.short_path(status, 20)
+    if text and not cmd:find("-R", 1, true) then
+      for _, l in ipairs(probe.wrap(probe.join_names(text), 40, 2)) do
+        discovery_lines[#discovery_lines + 1] = "  " .. l
+      end
+    elseif text then
+      for _, p in ipairs(probe.find_matches(text, DISCOVERY_PATTERNS, 3)) do
+        discovery_lines[#discovery_lines + 1] = probe.short_path(p, 40)
+        if p:find("%.json$") then probe.merge_unique(CANDIDATE_PATHS, { p }) end
+      end
+    end
   end
 end
 
@@ -109,7 +128,7 @@ local function refresh()
     now = nil
     lines[#lines + 1] = "time: os.time unavailable"
   end
-  lines[#lines + 1] = "SCRIPT_PATH " .. probe.short_path(tostring(SCRIPT_PATH), 20)
+  for i, l in ipairs(probe.wrap("SP " .. tostring(SCRIPT_PATH), 40, 2)) do lines[#lines + 1] = l end
   lines[#lines + 1] = caps_line
   for _, l in ipairs(discovery_lines) do lines[#lines + 1] = l end
 
@@ -117,7 +136,13 @@ local function refresh()
   for i, path in ipairs(CANDIDATE_PATHS) do
     local ok, text = try_open(path)
     results[i] = { ok = ok, text = text }
-    lines[#lines + 1] = probe.line(i, ok, text)
+    if ok then lines[#lines + 1] = probe.line(i, ok, text) end
+  end
+  -- Compact status of the failed candidates (their index is the position in CANDIDATE_PATHS).
+  local failed = {}
+  for i, r in ipairs(results) do if not r.ok then failed[#failed + 1] = i end end
+  if #failed > 0 then
+    lines[#lines + 1] = "no file at #" .. table.concat(failed, ",") .. " ; " .. tostring(results[failed[1]].text)
   end
 
   local hit = probe.first_hit(results)

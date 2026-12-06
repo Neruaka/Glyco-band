@@ -45,7 +45,7 @@ fi
 NAME="Glyco$(tr a-z A-Z <<<"${FACE:0:1}")${FACE:1}"
 OUT="dist/watchface-$FACE/$NAME"
 rm -rf "dist/watchface-$FACE"
-mkdir -p "$OUT/app/lua" "$OUT/images"
+mkdir -p "$OUT/app/lua" "$OUT/images" "$OUT/output" # the compiler writes <name>.info into output/
 
 # Project file: same structure as the MiBand9Pro samples (DeviceType 367, Lua widget Shape 34).
 cat > "$OUT/$NAME.fprj" <<FPRJ

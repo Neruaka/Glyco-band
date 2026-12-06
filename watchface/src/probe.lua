@@ -66,4 +66,52 @@ function P.merge_unique(list, extra)
   return #list
 end
 
+-- Paths from `ls -R` output (possibly truncated) whose entry name, or directory header,
+-- contains one of `patterns` (plain, case-insensitive). At most `max` results.
+function P.find_matches(listing, patterns, max)
+  max = max or 6
+  local out, dir = {}, ""
+  local function hit(s)
+    local low = s:lower()
+    for _, pat in ipairs(patterns) do
+      if low:find(pat:lower(), 1, true) then return true end
+    end
+    return false
+  end
+  for line in (listing or ""):gmatch("[^\r\n]+") do
+    local header = line:match("^(/.-):%s*$")
+    if header then
+      dir = header
+      if hit(header) and #out < max then out[#out + 1] = header .. "/" end
+    else
+      local name = line:match("^%s*(.-)%s*$")
+      if name ~= "" and hit(name) and #out < max then
+        out[#out + 1] = (dir == "/" and "" or dir) .. "/" .. name
+      end
+    end
+  end
+  return out
+end
+
+-- Splits `text` into at most `max_lines` lines of `width` characters.
+function P.wrap(text, width, max_lines)
+  local lines = {}
+  text = tostring(text)
+  local i = 1
+  while i <= #text and #lines < max_lines do
+    lines[#lines + 1] = text:sub(i, i + width - 1)
+    i = i + width
+  end
+  return lines
+end
+
+-- Names of a plain `ls` output on one line, separated by spaces.
+function P.join_names(listing)
+  local names = {}
+  for line in (listing or ""):gmatch("[^\r\n]+") do
+    names[#names + 1] = line:match("^%s*(.-)%s*$")
+  end
+  return table.concat(names, " ")
+end
+
 return P
