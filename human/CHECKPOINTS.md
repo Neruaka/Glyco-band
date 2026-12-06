@@ -50,8 +50,43 @@ You chose fallback A (CP-07): the phone app turns each xDrip+ reading into "weat
 6. After a few days: Gadgetbridge acceptable as the band's companion? yes / no / with issues (list).
 
 ### Answer
-_(pending)_
+Partial answer, 2026-12-06. Item 6 comes after a few days of normal wear.
 
+1. Key search: **found** (one line). The key was typed into Gadgetbridge and is not written anywhere in the project.
+2. Gadgetbridge pairing: **worked**, the band shows as connected. Gadgetbridge could not be installed from the phone browser ("App blocked to protect your device"); it was installed from the F-Droid APK with `adb install`. Steps, heart rate and notifications through Gadgetbridge: not confirmed yet, reported with item 6.
+3. Probe v4 after the test reading (made-up value 123):
+
+utc 2026-12-06 15:42:42
+aqi=31488 (CurrentAirQualityIndex)
+uv=1024 (CurrentUVIndex)
+temp=3840 (CurrentTemperature)
+hum=10752 (CurrentHumidity)
+max=1536 (TodayTemperatureMax)
+min=9984 (TodayTemperatureMin)
+dec g=123 t=4 h=15 m=42 d=6 c=39 ok
+sgv 123 Flat age 42s
+rm tmp: /data/glyco_probe.tmp: Unknown
+dataman: true
+
+4. Probe v4 after a real reading (xDrip+ "Broadcast locally" on; new readings arrive and display). Values that reveal the reading are replaced by `xxx`:
+
+utc 2026-12-06 15:44:55
+aqi=xxx (CurrentAirQualityIndex)
+uv=1280 (CurrentUVIndex)
+temp=3840 (CurrentTemperature)
+hum=11008 (CurrentHumidity)
+max=1536 (TodayTemperatureMax)
+min=xxx (TodayTemperatureMin)
+dec g=xxx t=5 h=15 m=43 d=6 c=xxx ok
+sgv xxx FortyFiveUp age 115s
+rm tmp: /data/glyco_probe.tmp: Unknown
+dataman: true
+
+5. Orbit test face (`glyco-orbit-test.face`), installed through Gadgetbridge, about 4 minutes after that reading:
+   - Right: time on top (`16:47`, local time) and the date in French (`dim. 6 déc.`); the glucose value in large teal digits in the centre, inside the ring; the trend arrow under it (↗, matching FortyFiveUp); the age line `il y a 4 min`; the ring with the in-range zone in teal, a marker on the arc at the value, and the rest of the track in grey; battery `55 %` at the bottom right. The overall look matches the mockup.
+   - Wrong: **steps show `3 840`**, but the band itself has counted almost nothing today (it was not worn this morning). `3840` is exactly the raw `CurrentTemperature` value of the weather channel (hour 15 × 256), so the steps widget probably reads the weather temperature field instead of the band's own step counter. **Owner requirement: the steps shown must be the band's own steps.**
+   - Sleep shows `--` (no data yet; to be checked after a night).
+   - Note on the owner's weather message: this encoding uses all six weather fields (temperature, humidity, today's min and max included), so there is no room left for the real weather as it stands. Please confirm in a checkpoint whether real weather can be kept, as the message asks.
 
 ## CP-08 — Install and open our band app (gates 1, 2 and 3)
 - **Status:** closed
