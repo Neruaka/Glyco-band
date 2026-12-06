@@ -1,16 +1,16 @@
 # Project state
 
-_Last update: 2026-12-06 14:40 UTC_
+_Last update: 2026-12-06 13:50 UTC_
 
 ## Current milestone
 
-`feat/bootstrap` — tooling, research, design assets, README, CI.
+`feat/phase-4-spike` — fake reading from the phone to the band app and the watchface. Bootstrap is in review (PR #1).
 
 ## Gates
 
 | Gate | Question | Status |
 | --- | --- | --- |
-| 1 | Does the Band 9 Pro accept a third-party app? | pending — catalogue apps (Wallet, Calculator) run; sideloading our own `.rpk` is still unknown |
+| 1 | Does the Band 9 Pro accept a third-party app? | pending — catalogue apps run; global firmware may lack the third-party app service; two install routes to test (ADR-06) |
 | 2 | Does the XMS SDK reach the band app on the 9 Pro? | not tested |
 | 3 | Can the watchface read what the band app writes? | not tested |
 
@@ -28,15 +28,22 @@ _Last update: 2026-12-06 14:40 UTC_
 ## Done
 
 - Phase 0: owner inputs complete (devices, versions, signing, thresholds).
+- Bootstrap (PR #1, in review): toolchain (Android SDK, aiot-toolkit 2.0.5, Lua 5.4), `verify.sh`, CI and release workflows, README, watchface logic (185 assertions), design assets and 15 state renders, five research notes.
+- Wireless adb to the phone works and is authorised (CP-01).
 
 ## In progress
 
-- Bootstrap milestone (see plan).
+- android: spike companion app (official XMS AAR fetched at build time, fake reading every 30 s), install and logcat on the phone.
+- vela: spike band app (receive, validate, atomic write, marker file, status page).
+- face: spike probe watchface (reads candidate paths) with the band app embedded (`_rpk/`).
+- research: candidate file paths, `rpk_info.json` format, minimal `.fprj`.
+- review: PR #1.
 
 ## Blocked
 
-- adb use on the phone: waiting for owner permission (CP-01).
+- CP-01 items 2-3 (EasyFace sample on the band, `.face` output folder): owner in progress.
 
 ## Next
 
-- Phase 4 spike once tooling and research are in.
+- CP-02: owner installs the spike face (and the plain `.rpk` if the Debug menu exists), reports gates 1-3.
+- Pre-release `v0.1.0-alpha.1`.
