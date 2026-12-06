@@ -158,7 +158,7 @@ if not AOD then
 end
 
 W.time = new_label(layout.TIME.baseline, layout.TIME.size, C.ink, true)
-if not AOD then W.date = new_label(layout.DATE.baseline, layout.DATE.size, C.muted, false) end
+if not AOD then W.date = new_label(layout.DATE.baseline, layout.DATE.size, C.muted, layout.DATE.bold) end
 W.value = new_label(layout.VALUE.baseline, layout.VALUE.size, C.ink, true)
 W.strike = try(function()
   return root:Object {
@@ -169,7 +169,7 @@ end)
 W.arrow = new_image("arrow_flat_muted", 146, 299)
 if not AOD then
   W.delta = new_label(316, 17, C.muted, false, 0, 80)
-  W.age = new_label(layout.AGE.baseline, layout.AGE.size, C.muted, false)
+  W.age = new_label(layout.AGE.baseline, layout.AGE.size, C.muted, layout.AGE.bold)
   local cols, st = layout.STAT.cols, layout.STAT
   W.icon_steps = new_image("icon_steps", layout.icon_x(cols[1], layout.ICON_STEP_W), layout.ICON_Y)
   W.icon_sleep = new_image("icon_sleep", layout.icon_x(cols[2], layout.ICON_STEP_W), layout.ICON_Y)

@@ -11,8 +11,8 @@ L.TIME = { baseline = 92, size = 64 }
 L.VALUE = { baseline = 282, size = 78 }
 L.RING_STATIC = { x = 54, y = 148 }
 -- Secondary text and bottom row (design spec clarification 6, text size v2).
-L.DATE = { baseline = 123, size = 19 }
-L.AGE = { baseline = 343, size = 16 }
+L.DATE = { baseline = 125, size = 21, bold = true }
+L.AGE = { baseline = 356, size = 18, bold = true }
 L.STAT = { baseline = 449, size = 22, cols = { 56, 168, 280 }, label_w = 112 }
 L.ICON_Y = 404
 L.ICON_STEP_W, L.ICON_BATT_W = 22, 27   -- steps/sleep 22x22, battery 27x22
