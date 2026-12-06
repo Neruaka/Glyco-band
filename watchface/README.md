@@ -60,3 +60,10 @@ Unproven on the band (hypotheses): `lvgl.Arc` and its style keys, the `ImageBar`
 (needs `ring_fill_<token>.png` assets), `Image` from PNG files, the bold font name, the
 label ascent ratio, the scale of the step, sleep and battery data sources, `os.time()`
 being UTC, and the AOD face packaging.
+
+## Upload package
+
+`tools/make-mwz.sh [--preview preview.png] <file.face> [out.zip]` wraps a compiled
+`.face` into the zip layout expected by the phone-side local watchface uploader
+(`preview/`, `resources/manifest.xml`, `uidmap.map`, `face.bin`) and checks it with
+`tools/check-mwz.py`. Default output: `~/glyco-band/dist/upload/<name>.zip`.
