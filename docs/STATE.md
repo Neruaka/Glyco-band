@@ -4,7 +4,7 @@ _Last update: 2026-12-06 15:33 UTC_
 
 ## Current milestone
 
-`feat/fallback-a` — glucose as weather through Gadgetbridge (ADR-14). Phase 4 spike merged to `main` (PR #2) as a documented negative result.
+**v1.0.0 released** (2026-12-06): https://github.com/Neruaka/glyco-band/releases/tag/v1.0.0. Next: the owner's field test.
 
 ## Gates
 
@@ -33,13 +33,13 @@ _Last update: 2026-12-06 15:33 UTC_
 
 ## In progress
 
-- PR #3 (`feat/fallback-a` → `main`, v1.0.0): reviewed, all review follow-ups fixed, CI green.
+- Field test by the owner (CP-09 item 6, `docs/testing/field-test.md`): Gadgetbridge over several days, sleep after a night, steps, heart rate, notifications, disconnections, band battery.
 
 ## Blocked
 
-- CP-12: owner checks the Orbit face with bold date and age line and gives the go for v1.0.0.
-- CP-09 item 6: owner's opinion on Gadgetbridge after a few days.
+- Nothing. The team is stopped; the next work depends on the field test feedback.
 
 ## Next
 
-- After the go: merge PR #3, tag v1.0.0, build the release locally (signed APK, Orbit `.face`, watchface zip, checksums) and publish it.
+- Field test findings → `fix/<topic>` branches and patch releases (v1.0.x).
+- Open questions: sleep unit after scaling (needs a night of data); possible Dexcom special codes of 13 or more (needs a sensor warm-up log); APK signing secrets in CI (owner decision, not needed for local releases).

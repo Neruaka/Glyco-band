@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-06T17:30:19Z",
+  "updated": "2026-12-06T17:42:57Z",
   "milestone": "v1.0.0",
-  "summary": "v1.0.0 is reviewed and ready; waiting for the owner to approve the final watchface text size (CP-12) before merging and releasing.",
+  "summary": "v1.0.0 is released with the signed app and the Orbit watchface; the owner field test is in progress.",
   "phases": [
     {
       "n": 0,
@@ -31,12 +31,12 @@
     {
       "n": 5,
       "name": "Real version",
-      "status": "active"
+      "status": "done"
     },
     {
       "n": 6,
       "name": "Field test",
-      "status": "todo"
+      "status": "active"
     },
     {
       "n": 7,
@@ -53,9 +53,9 @@
     {
       "id": "android",
       "name": "Android app",
-      "progress": 95,
-      "state": "in progress",
-      "note": "Version 1.0.0; xDrip+ error codes shown as no data"
+      "progress": 100,
+      "state": "done",
+      "note": "Glyco Bridge 1.0.0 released"
     },
     {
       "id": "bandapp",
@@ -67,30 +67,30 @@
     {
       "id": "watchface",
       "name": "Watchface",
-      "progress": 95,
-      "state": "in progress",
-      "note": "Orbit with larger bold date and age line; final check on the band in CP-12"
+      "progress": 100,
+      "state": "done",
+      "note": "Orbit v1.0.0 released"
     },
     {
       "id": "design",
       "name": "Design",
-      "progress": 60,
-      "state": "in progress",
-      "note": "Assets and 15 state renders done; review on the real band pending"
+      "progress": 100,
+      "state": "done",
+      "note": "Orbit design final; text sizes approved on the band"
     },
     {
       "id": "ci",
       "name": "CI and releases",
-      "progress": 90,
-      "state": "in progress",
-      "note": "Release flow ready; signed locally"
+      "progress": 100,
+      "state": "done",
+      "note": "Release v1.0.0 published, checksums verified"
     },
     {
       "id": "docs",
       "name": "Documentation",
-      "progress": 90,
-      "state": "in progress",
-      "note": "README and install guide ready for v1.0.0"
+      "progress": 100,
+      "state": "done",
+      "note": "README and install guide for v1.0.0"
     }
   ]
 }
