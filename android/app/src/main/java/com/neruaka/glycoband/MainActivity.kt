@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.WindowInsets
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -24,7 +25,19 @@ class MainActivity : Activity() {
         val pad = (16 * resources.displayMetrics.density).toInt()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad * 2, pad, pad)
+            setPadding(pad, pad, pad, pad)
+            // Edge-to-edge (targetSdk 35): keep content clear of the system bars and cutout.
+            setOnApplyWindowInsetsListener { v, insets ->
+                val (top, bottom) = if (Build.VERSION.SDK_INT >= 30) {
+                    val i = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                    i.top to i.bottom
+                } else {
+                    @Suppress("DEPRECATION")
+                    insets.systemWindowInsetTop to insets.systemWindowInsetBottom
+                }
+                v.setPadding(pad, pad + top, pad, pad + bottom)
+                insets
+            }
         }
         status = TextView(this).apply { textSize = 16f }
         val start = Button(this).apply {
