@@ -5,8 +5,42 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 
 <!-- checkpoints go below this line -->
 
+## CP-12 — Install the Orbit face with bold date and age line
+- **Status:** open
+- **Opened:** 2026-12-06
+
+### Why
+Your CP-11 answer: date 21 px and age line 18 px, both bolder. The bottom row, the glucose value, the time and the ring are unchanged. About 5 minutes. Your go here starts the v1.0.0 release.
+
+| Item | v1 | CP-11 build | Now |
+| --- | --- | --- | --- |
+| Date | 16 px | 19 px | **21 px, demibold** |
+| Age line ("il y a x min") | 14 px | 16 px | **18 px, demibold**, 13 px lower |
+
+The age line moved 13 px down: at 18 px bold, "il y a 29 min" touched the ring marker for a high value, and "pas de données" touched the ring ends.
+
+Before/after render (made-up values): `\\wsl$\kali-linux\home\fred\glyco-band\docs\design\renders\text-size-before-after.png`.
+
+The bold font (`MiSans-Demibold`) has only been seen in sample code: if the band does not have it, the face falls back to the regular weight. Tell us if the date looks the same weight as before.
+
+### Steps
+1. Open the before/after render above.
+2. Copy `\\wsl$\kali-linux\home\fred\glyco-band\dist\faces\glyco-orbit-test.face` to the phone (new build, 82 652 bytes).
+3. In Gadgetbridge: the band → App Manager (watchfaces) → **+** → pick the file. Select it on the band.
+4. Wait for the next glucose reading (up to 5 minutes) and look at the band.
+
+Do not write any glucose value: if a photo shows one, hide it or replace it with `xxx`.
+
+### Question
+1. Date and age line: right size and bold on the band? yes / not bold / other (describe)
+2. Anything cut off or touching the ring? no / yes (describe)
+3. Go for the v1.0.0 release with this face? go / change first (describe)
+
+### Answer
+_(pending)_
+
 ## CP-11 — Install the Orbit face with larger text
-- **Status:** answered
+- **Status:** closed
 - **Opened:** 2026-12-06
 
 ### Why
