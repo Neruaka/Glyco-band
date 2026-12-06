@@ -6,7 +6,7 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 <!-- checkpoints go below this line -->
 
 ## CP-10 — Install the Orbit face with the steps fix
-- **Status:** open
+- **Status:** answered
 - **Opened:** 2026-12-06
 
 ### Why
@@ -28,7 +28,11 @@ Step and battery counts are not glucose readings and need not be hidden. Do not 
 3. Anything else wrong on Orbit (time, date, value, arrow, age, ring, battery)? none / describe.
 
 ### Answer
-_(pending)_
+Answered 2026-12-06.
+
+1. The new Orbit build was installed through Gadgetbridge. **Yes, the Orbit steps match the band's own steps**, before and after a short walk; Orbit follows the band's count. The exact four numbers were not written down.
+2. Step 6 was not needed.
+3. Anything else wrong on Orbit: **none** (time, date, value, arrow, age, ring and battery look right).
 
 ## CP-09 — Switch the band to Gadgetbridge and test the weather channel
 - **Status:** open
