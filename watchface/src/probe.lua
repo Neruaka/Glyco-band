@@ -148,4 +148,18 @@ function P.safe_path(path)
   return path
 end
 
+-- Probe v5 line: "<short> <raw> <raw/scale> exp=<expected>" (raw nil -> "nil").
+function P.field_line(short, raw, expected, scale)
+  scale = scale or 256
+  local r, v = "nil", ""
+  if type(raw) == "number" and raw == raw and raw ~= math.huge and raw ~= -math.huge then
+    r = string.format("%d", math.floor(raw))
+    local x = string.format("%.2f", raw / scale):gsub("0+$", ""):gsub("%.$", "")
+    v = " " .. x
+  end
+  local line = short .. " " .. r .. v
+  if expected ~= nil then line = line .. " exp=" .. tostring(expected) end
+  return line
+end
+
 return P

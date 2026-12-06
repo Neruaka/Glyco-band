@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Assembles the EasyFace project of the spike watchface into dist/watchface-spike/.
-# Usage: watchface/tools/stage-face.sh [--face=spike|orbit|probe4] [--rpk-at=app|root|both] <path/to/release.rpk> [package] [versionName] [versionCode]
+# Usage: watchface/tools/stage-face.sh [--face=spike|orbit|probe4|probe5] [--rpk-at=app|root|both] <path/to/release.rpk> [package] [versionName] [versionCode]
 # --face=orbit stages the v1 face (dist/watchface-orbit/GlycoOrbit/); the rpk is then
 #   optional (without it, no _rpk/ folder). Default is the spike face (rpk required).
 # --rpk-at: where the _rpk/ folder goes in the project. The EasyFace layout is
@@ -18,8 +18,8 @@ ARGS=()
 for a in "$@"; do
   case "$a" in
     --rpk-at=app|--rpk-at=root|--rpk-at=both) RPK_AT="${a#--rpk-at=}";;
-    --face=spike|--face=orbit|--face=probe4) FACE="${a#--face=}";;
-    --face=*) echo "bad --face value (spike|orbit|probe4)" >&2; exit 1;;
+    --face=spike|--face=orbit|--face=probe4|--face=probe5) FACE="${a#--face=}";;
+    --face=*) echo "bad --face value (spike|orbit|probe4|probe5)" >&2; exit 1;;
     --rpk-at=*) echo "bad --rpk-at value (app|root|both)" >&2; exit 1;;
     *) ARGS+=("$a");;
   esac
@@ -57,7 +57,10 @@ cat > "$OUT/$NAME.fprj" <<FPRJ
 </FaceProject>
 FPRJ
 
-if [ "$FACE" = "probe4" ]; then
+if [ "$FACE" = "probe5" ]; then
+  cp watchface/src/probe5.lua "$OUT/app/lua/main.lua"
+  cp watchface/src/probe.lua "$OUT/app/lua/"
+elif [ "$FACE" = "probe4" ]; then
   cp watchface/src/probe4.lua "$OUT/app/lua/main.lua"
   cp watchface/src/weather.lua "$OUT/app/lua/"
 elif [ "$FACE" = "orbit" ]; then
