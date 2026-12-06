@@ -85,3 +85,9 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context:** probe v3 shows NuttX with a working shell (`ls`, `ps`, `help`), our `.rpk` copied into the watchface folder but not installed, an almost empty `/data/quickapp`, and readable weather data sources whose raw values look like the real value × 256.
 - **Decision (owner):** try our own band app through the hidden install page (CP-08), with the phone app stopped during the first opening to avoid a launch loop. If band apps cannot run, take fallback A: Gadgetbridge pushes glucose as weather fields read by the Lua watchface, after a few days of testing Gadgetbridge.
 - **Consequences:** the Orbit watchface gets a data-source abstraction (file or weather fields); the weather encoding and its precision are designed before any phone work on fallback A.
+
+## ADR-13 — Weather-channel encoding uses UTC for the reading time
+
+- **Context:** `docs/research/weather-channel.md` encodes the reading time as hour and minute in weather fields, in local time. When clocks go back (end of daylight saving time), a reading up to one hour old would look fresh.
+- **Decision:** if fallback A is built, the hour, minute and day are encoded in UTC and compared with `os.time()` (confirmed UTC on the band, CP-04). Any decoding doubt shows "no data".
+- **Consequences:** the stale rules (10 and 30 minutes) hold across time-zone and daylight-saving changes.
