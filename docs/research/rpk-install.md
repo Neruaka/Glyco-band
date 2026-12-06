@@ -80,9 +80,35 @@ The mod keeps the international package name `com.xiaomi.wearable` and exports t
 
 - EasyFace v4.50 (2026-11-23): "added support of rpk packing into watchfaces, automatic installation fires
   on it, Mi Band 10 Pro supported" (<https://github.com/m0tral/EasyFace/releases/tag/v4.50>).
-- `Compiler.exe` v4.51 strings: `App found, packing..`, `_rpk/`, `_rpk/rpk_info.json`,
-  `Rpk packing failed, missing manifest: `, keys `fileName`, `package`, `versionName`, numeric `versionCode`.
-  The exact JSON layout is not documented. See `easyface-cli.md`.
+- No public documentation of the layout: the wiki, the releases and a web search for `rpk_info.json` give
+  nothing. `Compiler.exe` v4.51 (`strings -el`) contains, in this order: `App found, packing..`, `*`,
+  `rpk/`, `_rpk/`, `Rpk packing failed, '..' is not allowed in _rpk file names`, `_rpk/rpk_info.json`,
+  `Rpk packing failed, missing manifest: `, `fileName`, `package`, `versionName`, the regex
+  `"\s*:\s*"([^"]+)"` (each key is put in front of it, in quotes), `Rpk packing failed, manifest rpk_info.json missing "`,
+  the regex `"versionCode"\s*:\s*\d+`, `... missing numeric "versionCode"`, the regex `"fileName"\s*:\s*"([^"]+)"`,
+  `Rpk packing failed, manifest fileName must be a plain file name: `,
+  `Rpk packing failed, manifest fileName not packed: _rpk/`.
+- What this implies:
+  - **likely**: `rpk_info.json` is read with regexes, not a JSON parser. `fileName`, `package` and
+    `versionName` must be non-empty JSON strings without escaped quotes; `versionCode` must be a bare
+    (unquoted) integer. Keep a single flat object.
+  - **likely**: the `.rpk` sits in the same `_rpk/` folder as `rpk_info.json`, and `fileName` is its bare
+    name (no folder, no `..`).
+  - **hypothesis**: in the project, the folder is `app/_rpk/` (or `app/rpk/`; both prefixes appear),
+    by analogy with Lua code in `app/lua/` or `app/_lua/`. Whether a widget must reference it: unknown.
+- Proposed test layout:
+
+  ```text
+  app/_rpk/com.neruaka.glycoband.rpk
+  app/_rpk/rpk_info.json
+  ```
+
+  ```json
+  {"fileName": "com.neruaka.glycoband.rpk", "package": "com.neruaka.glycoband", "versionName": "0.1.0", "versionCode": 1}
+  ```
+
+  Check: compile, then read the console. `App found, packing..` without `Rpk packing failed` means the rpk
+  was detected; otherwise try `app/rpk/`. See `easyface-cli.md` for the compiler command.
 
 ### Method 3: Notify for Xiaomi
 
@@ -149,4 +175,5 @@ Inputs: our spike rpk (signed with our key, unique `versionCode`), and the offic
   MIT source, plus the matching official FAQ and demo docs); present in the mod 3.52.0i: **hypothesis**.
 - The mod uses `com.xiaomi.wearable` and exports the XMS service: **confirmed** (adb output above).
 - The global 9 Pro (2.1.58) answers rpk installs (command type 20): **hypothesis**, with evidence both ways.
+- `rpk_info.json` keys and value types (strings, integer `versionCode`): **likely** (compiler regexes).
 - An EasyFace face can carry an rpk that the band installs: **hypothesis**.

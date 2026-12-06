@@ -45,6 +45,12 @@ The repository has no license file: read only, do not copy code.
   ```
 
   Files: `ImageBarTest.fprj`, `app/lua/main.lua`, `app/lua/img.png`, `images/preview_rgba.png`.
+  The widget name is `app_` plus the URL-encoded path under `app/` (`lua%2Fmain.lua` = `app/lua/main.lua`);
+  the Band 9 stock sample uses `app__lua%2Fsmash%2Fsmash.lua` for `app/_lua/smash/smash.lua`.
+  The `.fprj` files of the samples are UTF-16.
+- Preview size: all five 9 Pro sample previews are **230 x 328** (PNG header read with Python), the same
+  size Gadgetbridge lists for the 9 Pro (`MiBand9ProCoordinator.getWatchfacePreviewSizes()`). The compiler
+  rejects other sizes (`Preview has wrong size: {0}x{1}, expected one of: {2}`). Confidence: **confirmed**.
   `Compass/` adds more Lua modules in `app/lua/` (`compass.lua`, `gps.lua`, `uorb.lua`) and an `output/` folder.
 - EasyFace device table (`DeviceInfo.db` in `EasyFace_Gen2_CompilerV451.zip`, line 1334):
   `Type="367" Name="Mi Band 9 Pro" Width="336" Height="480" PixelFormat="0" ScreenShape="RoundedRectangle" Radius="28"`;
@@ -100,8 +106,43 @@ The repository has no license file: read only, do not copy code.
 - Read: `io.open` on `/dev/uorb/...` and on `SCRIPT_PATH` files (9 Pro samples above).
 - Write: `RedmiWatch4/TouchEvents/app/lua/main.lua:7`: `local tmpLogFile = '/data/tmp.log'`
   (Redmi Watch 4, not 9 Pro).
+- Shell commands: on the Band 9 (non-Pro), a face runs NuttX shell commands and reads their output:
+  `MiBand9/TempControl/app/lua/watchVersion.lua:6,20,23` sets `tmpLogFile = '/data/tmp_B981D51C.log'`,
+  runs `os.execute("getprop ro.build.version > " .. tmpLogFile)`, then reads it with `io.lines(tmpLogFile)`.
+  `memory.lua:2,20` does the same with `mw`. On the 9 Pro this is a hypothesis, but if it works, a face
+  can list folders itself (`os.execute("ls -R /data/app > /data/glyco_probe.txt")`).
 - Which folders a 9 Pro face may read outside its own: **not found**. The shared-folder question
-  (gate 3) stays open; see `vela-quickapp.md`.
+  (gate 3) stays open; candidate paths are below.
+
+### Candidate paths for files written by the band app (gate 3)
+
+Facts:
+
+- Installed quick apps are folders named after the package: `/data/app/<package>/` on Vela 5 emulator
+  images and `/data/quickapp/app/<package>/` on the older Vela 4 "miwear" image. Source: `aiot-toolkit`
+  2.0.5, `@aiot-toolkit/emulator/lib/instance/vela5.js` and `miwear5.js` (`appDir = '/data/app'`),
+  `miwear.js:24` and `common.js:20` (`appDir = '/data/quickapp/app'`); `getApplist()` lists the folders in
+  `appDir` (`common.js:169-177`). A Band 10 emulator guide reports the same `/data/app/<package>/`
+  and a registry `/data/quickapp/apps.json` (<https://github.com/dargon682/xiaomi-band10-vela-emulator>).
+  Confidence: **confirmed** for emulators.
+- In the open Vela quick-app runtime (<https://github.com/open-vela/frameworks_runtimes_quickapp>,
+  Apache-2.0, commit `58af216`), the "data root directory for the specified application" is the package's
+  `installedPath` (`shell/xms/qwrapper.cpp:56-68`), or `${CONFIG_HAP_APP_PATH}/app/<package>` in the
+  `vapp` variant (`shell/vapp/qwrapper.cpp:37-45`), with `HAP_APP_PATH` defaulting to `/data`
+  (`Kconfig:186-190`). The code that maps `internal://files|cache|mass` onto that root is not in the open
+  source: **not found**.
+- The only `/data/mass` path seen is `/data/mass/tmp/<hash>`, in a Bluetooth transfer log
+  (`interconnect测试.pdf`, page 5).
+
+Ranked candidates for `internal://files/glyco.json` written by `com.neruaka.glycoband` (all **hypothesis**):
+
+1. `/data/app/com.neruaka.glycoband/files/glyco.json`
+2. `/data/quickapp/app/com.neruaka.glycoband/files/glyco.json`
+3. `/data/app/com.neruaka.glycoband/glyco.json`
+4. `/data/quickapp/data/com.neruaka.glycoband/files/glyco.json`
+
+For `internal://cache/`, use the same roots with `cache/`. For `internal://mass/`, `/data/mass/com.neruaka.glycoband/`
+is a weak guess.
 
 ## How to verify (one test face, on the band)
 
@@ -112,12 +153,16 @@ Build a face with a single `lvgl.Label` that shows, refreshed every 10 s by an `
    `healthSleepDuration` and `healthSleepDurationMinute` (shows which names fire, and the sleep unit:
    compare with Mi Fitness after a night);
 3. `pcall(function() return lvgl.Arc end)` and `type(lvgl.Arc)` (tells whether `lvgl.Arc` exists);
-4. the result of `io.open(p, "r")` for each candidate path from the `internal://files/` marker test
-   (`ok` / `nil` plus the error string returned as second value).
+4. the result of `io.open(p, "r")` for each candidate path above
+   (`ok` / `nil` plus the error string returned as second value);
+5. the lines containing `glyco` from `os.execute("ls -R /data/app > /data/glyco_probe.txt")` and the same
+   for `/data/quickapp` (finds the real path if `os.execute` is allowed on the 9 Pro).
 
 ## Confidence
 
-- `.fprj` layout, `DeviceType="367"`, `Shape="34"` Lua widget: **confirmed** (sample + EasyFace table).
+- `.fprj` layout, `DeviceType="367"`, `Shape="34"` Lua widget, 230 x 328 preview: **confirmed** (samples + EasyFace table).
+- Physical path of the band app's files: **hypothesis** (ranked list above); install folders: **confirmed** on emulators.
+- `os.execute` from a 9 Pro face: **hypothesis** (works on Band 9).
 - `lvgl.Object/Label/Timer/Font("MiSans-Regular")`, `io.open`, PNG by path on 9 Pro: **confirmed** by
   samples published for this model (not run by us).
 - Sleep duration available on 9 Pro to native widgets: **likely**; through `dataman` by name: **hypothesis**.
