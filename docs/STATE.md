@@ -1,10 +1,10 @@
 # Project state
 
-_Last update: 2026-12-06 15:18 UTC_
+_Last update: 2026-12-06 15:33 UTC_
 
 ## Current milestone
 
-`feat/phase-4-spike` wraps up as a negative result (gate 1 no-go); next milestone `feat/fallback-a` (weather channel through Gadgetbridge, ADR-14).
+`feat/fallback-a` — glucose as weather through Gadgetbridge (ADR-14). Phase 4 spike merged to `main` (PR #2) as a documented negative result.
 
 ## Gates
 
@@ -27,21 +27,19 @@ _Last update: 2026-12-06 15:18 UTC_
 
 ## Done
 
-- Phase 0 and bootstrap (PR #1 merged).
-- Spike software: phone app (owner-signed, same certificate as the band app), band app, probe faces v1-v3, uploader packaging (`make-mwz.sh`), command-line face build (`build-face.sh`), Orbit v1 layer.
-- Proven on the hardware: custom watchfaces install through the Mi Fitness mod local uploader (CP-04); the hidden "Third App Support" page opens from our app; the XMS SDK sees the band (CP-05).
-- Embedding the band app in a watchface (`_rpk/`) does not install it on the band.
+- Bootstrap (PR #1) and phase 4 spike (PR #2) merged; gate 1 no-go on the global Band 9 Pro.
+- Proven on the band: custom Lua watchfaces install and run; `io.popen` and `os.time` (UTC) work; weather data sources are readable (raw value × 256).
+- Fallback A software: phone app reads xDrip+ and publishes encoded weather to Gadgetbridge (UTC time, check value, ADR-13, ADR-15); watchface decoder with 23 shared test vectors (no divergence between Kotlin and Lua); Orbit face with the weather source, LOW/HIGH, on-band delta and fail-safe `---`; probe v4.
 
 ## In progress
 
-- Nothing; the team is stopped until the owner answers.
+- Nothing; the team is stopped until the owner answers CP-09.
 
 ## Blocked
 
-- CP-06: probe v3 photos (band folders, system info, weather fields).
-- CP-07: owner decisions (try our own band app; fallback if band apps cannot run).
+- CP-09: switch the band to Gadgetbridge (band key from Mi Fitness logs), test the channel with a made-up reading, then real readings and the Orbit face, then a few days of wear.
 
 ## Next
 
-- If our band app runs: gate 2 end to end, then gate 3 with the band app writing its file.
-- If not: the owner's fallback choice (Gadgetbridge weather channel, other watch, or stop).
+- If the channel works: fix what the band shows on Orbit, field test plan (qa), install docs (docs), release `v0.2.0-alpha.1`.
+- If the band key cannot be found: owner decision on the cloud token extractor (needs the Xiaomi password).
