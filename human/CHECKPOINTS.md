@@ -27,5 +27,10 @@ Three answers unblock the next milestone: whether the team may use wireless adb 
 4. Custom `.rpk` install: the method you were given, or "no answer yet".
 
 ### Answer
-_(pending)_
+Partial answer, 2026-12-06. Items 2 and 3 are in progress on the owner's side.
+
+1. adb: **yes**. Wireless debugging was set up earlier; the owner has not checked the connection today, so run `adb devices` first and open a checkpoint if the phone is not listed.
+2. EasyFace: in progress (installing EasyFace and building `MiBand9Pro/ImageBarTest`).
+3. Built `.face` location: will be reported with item 2.
+4. Custom `.rpk` install: no answer from the mod community, and the owner does not expect one. Treat the method as unknown: research it, then plan a direct install test on the band with the spike build.
 
