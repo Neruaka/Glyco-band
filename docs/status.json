@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-06T14:23:33Z",
+  "updated": "2026-12-06T14:54:35Z",
   "milestone": "feat/phase-4-spike",
-  "summary": "Spike built; phone app and band app share the owner signature; waiting for the owner to install the probe watchface and the signed phone app.",
+  "summary": "Custom watchfaces run on the band; third-party band apps install but crash the band, so gate 1 is at risk and fallback channels are being researched.",
   "phases": [
     {
       "n": 0,
@@ -61,15 +61,15 @@
       "id": "bandapp",
       "name": "Band app",
       "progress": 35,
-      "state": "in progress",
-      "note": "Spike band app built and signed; install route to test"
+      "state": "blocked",
+      "note": "Catalogue band apps crash the band on open; own app not yet tried"
     },
     {
       "id": "watchface",
       "name": "Watchface",
-      "progress": 45,
+      "progress": 55,
       "state": "in progress",
-      "note": "Probe face and uploader packaging ready (CP-04); Orbit v1 layer written"
+      "note": "Custom Lua faces install and run on the band; probe v2 pending (CP-06)"
     },
     {
       "id": "design",
