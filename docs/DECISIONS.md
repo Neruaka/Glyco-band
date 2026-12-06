@@ -61,3 +61,9 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context:** `docs/research/hidden-installer.md`: Mi Fitness mod 3.52.0i contains `ThirdAppDebugFragment`, shown by the exported `CommonBaseActivity` through a Parcelable extra. Recipe A runs a helper with `app_process` over adb; recipe B starts the exported activity from our own APK with a mirrored Parcelable, using public APIs only.
 - **Decision:** prefer recipe B: a debug-only button in the companion app, tapped by the owner. Recipe A only if B fails. Nothing is run before the owner answers CP-02.
 - **Consequences:** no code runs inside the Mi Fitness process; the owner stays in control of every install on the band.
+
+## ADR-09 — Watchfaces installed through the Mi Fitness mod local uploader
+
+- **Context:** the community database upload site is down, and the mod's local uploader refused a zip of EasyFace's `.face` + `.info` (CP-01). Its bytecode shows it needs a plain zip with `preview/`, `resources/manifest.xml`, `uidmap.map` and a `*.bin` (`docs/research/face-upload.md`).
+- **Decision:** `watchface/tools/make-mwz.sh` packs an EasyFace `.face` into that layout, with a checker that replays the uploader's test. The owner uploads with "Verify signature" and "Verify capability set" off, the known-good sample first.
+- **Consequences:** if the app hands the file to a Xiaomi cloud packaging task, or the band answers `VERIFY_FAILED`, we stop and fall back to the community database (access through the Telegram group) or a one-off Gadgetbridge test.
