@@ -6,7 +6,7 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 <!-- checkpoints go below this line -->
 
 ## CP-08 — Install and open our band app (gates 1, 2 and 3)
-- **Status:** open
+- **Status:** answered
 - **Opened:** 2026-12-06
 
 ### Why
@@ -31,8 +31,13 @@ You agreed (CP-07) to try our own band app. This checkpoint installs it from the
 5. If it opened: page 1 of the probe (lines with `ok` or `glyco`).
 
 ### Answer
-_(pending)_
+Answered 2026-12-06.
 
+1. Install message: the install from "Third App Support" **succeeded** (no error shown).
+2. App in the band app list: **yes**.
+3. Opening it: **black screen, then the band reboots**, the same behaviour as the catalogue apps. The app was then removed with "uninstall third app" on the same page.
+4. Not applicable (the app did not open).
+5. Not applicable.
 
 ## CP-07 — Two decisions: try our own band app, and the fallback if band apps cannot run
 - **Status:** closed
