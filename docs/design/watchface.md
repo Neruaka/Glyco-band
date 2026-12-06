@@ -39,7 +39,7 @@ All text must fit at the extreme values below without overlapping the ring.
 
 - The 70 and 180 anchors are the low and high settings, not fixed values: the target range always covers fractions 0.15 → 0.65, so the pre-rendered static layer stays valid for any thresholds (ADR-04).
 
-- Layers, back to front: full track (`track`), target band between the low and high thresholds (`zone`), two 1.5 px tick marks at the thresholds (`muted`), the value arc from 0 to the current value (state color, 90 % opacity), and a marker ring at the current value (radius 11, 4 px stroke in state color, black fill).
+- Layers, back to front: full track (`track`), target band between the low and high thresholds (`zone`), two 1.5 px tick marks at the thresholds (`muted`), the value arc from 0 to the current value (state color, 90 % opacity; `stale` color at 35 % opacity when stale), and a marker ring at the current value (radius 11, 4 px stroke in state color, black fill).
 - The thresholds come from the settings at the top of `main.lua` (defaults 70 and 180), never hard-coded in drawing code.
 
 ## Colors
@@ -118,3 +118,4 @@ Recorded after the first asset pass (see `docs/DECISIONS.md`, ADR-04, and `asset
 2. Stale strike-through width = value text width + 16 px, minimum 140 px. Reason: a fixed 140 px line does not cover a 3-digit value such as `401`.
 3. AOD shows the time, the value and the arrow only. Reason: the spec listed them as the only AOD elements; the date and delta are left out to keep the AOD minimal.
 4. Battery icon fill in 20 % steps (`icon_battery_20` … `icon_battery_100`, `icon_battery_low` under 20 %). Reason: a few pre-rendered images instead of a drawn fill; the exact value is in the text.
+5. Stale value arc at 35 % opacity (90 % when fresh). Reason: as in the validated mockup, the arc steps back so the eye goes to the struck-through value and the `ink` age text; the dimming is a second, non-color signal of staleness.
