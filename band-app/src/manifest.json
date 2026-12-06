@@ -1,0 +1,24 @@
+{
+  "package": "com.neruaka.glycoband",
+  "name": "GlycoBand",
+  "versionName": "0.1.0",
+  "versionCode": 1,
+  "minPlatformVersion": 1200,
+  "icon": "/common/logo.png",
+  "deviceTypeList": ["watch"],
+  "features": [
+    { "name": "system.interconnect" },
+    { "name": "system.file" }
+  ],
+  "config": {
+    "logLevel": "log",
+    "designWidth": 168
+  },
+  "router": {
+    "entry": "pages/index",
+    "pages": {
+      "pages/index": { "component": "index" }
+    }
+  },
+  "minAPILevel": 1
+}

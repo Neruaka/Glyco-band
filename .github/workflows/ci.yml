@@ -33,6 +33,13 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
+      - name: Cache XMS SDK
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: android/app/libs
+          key: xms-sdk-${{ hashFiles('android/scripts/fetch-xms-sdk.sh') }}
+      - name: Fetch XMS SDK
+        run: ./android/scripts/fetch-xms-sdk.sh
       - name: Unit tests
         working-directory: android
         run: ./gradlew --no-daemon testDebugUnitTest
@@ -84,4 +91,13 @@ jobs:
         if: hashFiles('band-app/package.json') != ''
         working-directory: band-app
         run: npm ci
+      - name: Cache XMS SDK
+        if: hashFiles('android/gradlew') != ''
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: android/app/libs
+          key: xms-sdk-${{ hashFiles('android/scripts/fetch-xms-sdk.sh') }}
+      - name: Fetch XMS SDK
+        if: hashFiles('android/gradlew') != ''
+        run: ./android/scripts/fetch-xms-sdk.sh
       - run: ./scripts/verify.sh

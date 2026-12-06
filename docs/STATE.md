@@ -1,18 +1,18 @@
 # Project state
 
-_Last update: 2026-12-06 14:40 UTC_
+_Last update: 2026-12-06 15:18 UTC_
 
 ## Current milestone
 
-`feat/bootstrap` — tooling, research, design assets, README, CI.
+`feat/phase-4-spike` wraps up as a negative result (gate 1 no-go); next milestone `feat/fallback-a` (weather channel through Gadgetbridge, ADR-14).
 
 ## Gates
 
 | Gate | Question | Status |
 | --- | --- | --- |
-| 1 | Does the Band 9 Pro accept a third-party app? | pending — catalogue apps (Wallet, Calculator) run; sideloading our own `.rpk` is still unknown |
-| 2 | Does the XMS SDK reach the band app on the 9 Pro? | not tested |
-| 3 | Can the watchface read what the band app writes? | not tested |
+| 1 | Does the Band 9 Pro accept a third-party app? | **no-go** — apps install, but every one (ours included) crashes and reboots the band on opening (CP-08) |
+| 2 | Does the XMS SDK reach the band app on the 9 Pro? | **no-go** (moot) — the SDK sees the band, but there is no band app that can run |
+| 3 | Can the watchface read the data? (now: weather fields pushed by Gadgetbridge) | untested — weather fields are readable from Lua (CP-06) |
 
 ## Session plan (2026-12-06)
 
@@ -27,16 +27,21 @@ _Last update: 2026-12-06 14:40 UTC_
 
 ## Done
 
-- Phase 0: owner inputs complete (devices, versions, signing, thresholds).
+- Phase 0 and bootstrap (PR #1 merged).
+- Spike software: phone app (owner-signed, same certificate as the band app), band app, probe faces v1-v3, uploader packaging (`make-mwz.sh`), command-line face build (`build-face.sh`), Orbit v1 layer.
+- Proven on the hardware: custom watchfaces install through the Mi Fitness mod local uploader (CP-04); the hidden "Third App Support" page opens from our app; the XMS SDK sees the band (CP-05).
+- Embedding the band app in a watchface (`_rpk/`) does not install it on the band.
 
 ## In progress
 
-- Bootstrap milestone (see plan).
+- Nothing; the team is stopped until the owner answers.
 
 ## Blocked
 
-- adb use on the phone: waiting for owner permission (CP-01).
+- CP-06: probe v3 photos (band folders, system info, weather fields).
+- CP-07: owner decisions (try our own band app; fallback if band apps cannot run).
 
 ## Next
 
-- Phase 4 spike once tooling and research are in.
+- If our band app runs: gate 2 end to end, then gate 3 with the band app writing its file.
+- If not: the owner's fallback choice (Gadgetbridge weather channel, other watch, or stop).

@@ -19,6 +19,9 @@ and how does Watchdrip-Xiaomi use it?
   license. Confidence that it works with Mi Fitness: likely (used by a third project), not tested by us.
 - **Transport:** the SDK binds to the service action `com.xiaomi.wearable.XMS_WEARABLE_SERVICE` in
   `com.mi.health` (CN Xiaomi Health / newer Mi Fitness) or `com.xiaomi.wearable` (Mi Fitness).
+  On our phone the Mi Fitness mod 3.52.0i is `com.xiaomi.wearable` and exports
+  `com.xiaomi.xms.wearable.WearableXmsService` for that action, so the SDK finds it on its fallback
+  branch (confirmed, adb output below).
 - **Flow we need:** `NodeApi.getConnectedNodes` → `AuthApi.checkPermissions/requestPermission(DEVICE_MANAGER)`
   → `NodeApi.launchWearApp(nodeId, uri)` → `MessageApi.sendMessage(nodeId, bytes)`.
 
@@ -108,19 +111,33 @@ Repository <https://github.com/miguelavh/Watchdrip-Xiaomi>, commit `0690935` (20
   official AAR as a local, uncommitted build input fetched from the official zip and checked by sha256.
   Copying Watchdrip-Xiaomi's `SDK/` is not an option.
 
-## How to verify the open points
+## Checked on the phone (read-only adb, 2026-12-06)
 
-1. Mi Fitness mod package name (the SDK only finds `com.mi.health` or `com.xiaomi.wearable`):
-   `adb shell pm list packages | grep -E "com.mi.health|com.xiaomi.wearable"`. Expected: one match.
-2. Service exported by the mod:
-   `adb shell dumpsys package com.xiaomi.wearable | grep -A3 XMS_WEARABLE_SERVICE` (or `com.mi.health`).
-3. End-to-end without our code: install the official demo `app-debug.apk` and demo rpk, then run
-   "GET CONNECTED DEVICE", "PERMISSIONS DEMO", "SEND MESSAGE" as in `interconnect测试.pdf`.
-   The demo is signed with Xiaomi's demo key, so both sides match.
+```text
+$ adb shell pm list packages | grep -i -E 'mi.health|wearable|xiaomi'
+package:com.xiaomi.wearable
+$ adb shell dumpsys package com.xiaomi.wearable | grep -i -E "versionName|versionCode"
+    versionCode=352000 minSdk=26 targetSdk=35
+    versionName=3.52.0i
+$ adb shell dumpsys package com.xiaomi.wearable | grep -A1 "XMS_WEARABLE_SERVICE:"
+      com.xiaomi.wearable.XMS_WEARABLE_SERVICE:
+        fb30d53 com.xiaomi.wearable/com.xiaomi.xms.wearable.WearableXmsService filter e7e2690
+```
+
+Consequence: the official SDK and the clean-room SDK first try `com.mi.health` (absent), then bind
+`com.xiaomi.wearable`. With the clean-room SDK, force the `XIAOMI` backend.
+
+## How to verify the open point (end to end)
+
+Without our code: install the official demo `app-debug.apk` and the demo rpk (install path: see
+`rpk-install.md`), then run "GET CONNECTED DEVICE", "PERMISSIONS DEMO" and "SEND MESSAGE" as in
+`interconnect测试.pdf`. The demo is signed with Xiaomi's demo key, so both sides match. Then repeat
+with our APK and our rpk. Go if the band logs or displays the message; status `-6` means a signature mismatch.
 
 ## Confidence
 
 - Official source (demo zip) and API: **confirmed**.
 - No redistribution license for the AAR: **confirmed**.
-- Clean-room SDK works against the global Mi Fitness mod: **hypothesis** (test 3 with our own APK).
+- The mod exposes the XMS service under `com.xiaomi.wearable`: **confirmed** (adb).
+- Clean-room SDK works against the Mi Fitness mod: **hypothesis** (end-to-end test above).
 - `launchWearApp` accepts the band package name as `uri`: **likely** (two independent codebases do it).

@@ -1,0 +1,175 @@
+<template>
+  <div class="page">
+    <text class="title">GlycoBand</text>
+    <text class="line">Link: {{ conn }}</text>
+    <text class="big">{{ sgv }}</text>
+    <text class="line">Rx: {{ rxTime }}  #{{ count }}</text>
+    <text class="line">Write: {{ writeStatus }}</text>
+    <text class="small">{{ uriLine }}</text>
+    <text class="small">{{ infoLine }}</text>
+    <text class="small">{{ markerLine }}</text>
+  </div>
+</template>
+
+<script>
+import interconnect from '@system.interconnect'
+import file from '@system.file'
+
+const glyco = require('../../common/glyco.js')
+
+export default {
+  private: {
+    conn: 'init',
+    sgv: '---',
+    rxTime: '--:--:--',
+    count: 0,
+    writeStatus: '-',
+    uriLine: '',
+    infoLine: '',
+    markerLine: 'marker: pending'
+  },
+
+  onInit() {
+    this.writeMarkers()
+    this.connect()
+  },
+
+  connect() {
+    const c = interconnect.instance()
+    this.link = c
+    c.onopen = (res) => {
+      this.conn = 'open' + (res && res.isReconnected ? ' (re)' : '')
+    }
+    c.onclose = (res) => {
+      this.conn = 'closed ' + (res && res.code !== undefined ? res.code : '')
+    }
+    c.onerror = (res) => {
+      this.conn = 'error ' + (res && res.code !== undefined ? res.code : '')
+    }
+    c.onmessage = (res) => {
+      // Documented: the payload string is in res.data. Accept a bare string too.
+      const raw = res && res.data !== undefined ? res.data : res
+      this.handleMessage(raw)
+    }
+    try {
+      const st = c.getApkStatus ? c.getApkStatus() : '?'
+      this.conn = 'init ' + st
+    } catch (e) {
+      this.conn = 'init'
+    }
+  },
+
+  handleMessage(raw) {
+    this.count += 1
+    this.rxTime = glyco.formatClock(Date.now())
+    const r = glyco.parseMessage(raw)
+    if (!r.ok) {
+      this.writeStatus = 'rejected: ' + r.reason
+      return
+    }
+    this.sgv = String(r.msg.sgv)
+    this.persist(r.text)
+  },
+
+  // Atomic write (tmp then move) in every scheme. files is the real target.
+  persist(text) {
+    const results = []
+    const schemes = glyco.SCHEMES
+    let pending = schemes.length
+    const done = () => {
+      pending -= 1
+      if (pending > 0) return
+      const primary = results.filter((x) => x.id === 'files')[0]
+      this.writeStatus = primary && primary.ok ? 'ok' : 'ERR ' + (primary ? primary.code : '?')
+      this.uriLine = glyco.summarize(results)
+    }
+    schemes.forEach((s) => {
+      const tmp = glyco.pathOf(s, glyco.TMP_NAME)
+      const dst = glyco.pathOf(s, glyco.DATA_NAME)
+      file.writeText({
+        uri: tmp,
+        text: text,
+        success: () => {
+          file.move({
+            srcUri: tmp,
+            dstUri: dst,
+            success: (uri) => {
+              results.push({ id: s.id, ok: true, uri: uri })
+              this.inspect(dst)
+              done()
+            },
+            fail: (data, code) => {
+              results.push({ id: s.id, ok: false, code: code })
+              done()
+            }
+          })
+        },
+        fail: (data, code) => {
+          results.push({ id: s.id, ok: false, code: code })
+          done()
+        }
+      })
+    })
+  },
+
+  // file.get returns uri, length, lastModifiedTime: show what the API reports.
+  inspect(uri) {
+    file.get({
+      uri: uri,
+      success: (d) => {
+        console.log('file.get ' + uri + ' -> ' + JSON.stringify(d))
+        if (uri.indexOf('internal://files/') === 0) {
+          this.infoLine = 'get: ' + d.uri + ' ' + d.length + 'B'
+        }
+      },
+      fail: (data, code) => {
+        console.log('file.get fail ' + uri + ' ' + code)
+      }
+    })
+  },
+
+  writeMarkers() {
+    const out = []
+    let pending = glyco.SCHEMES.length
+    glyco.SCHEMES.forEach((s) => {
+      file.writeText({
+        uri: glyco.pathOf(s, glyco.MARKER_NAME),
+        text: glyco.MARKER_TEXT,
+        success: () => {
+          out.push(s.id + ':ok')
+          if (--pending === 0) this.markerLine = 'marker ' + out.join(' ')
+        },
+        fail: (data, code) => {
+          out.push(s.id + ':E' + code)
+          if (--pending === 0) this.markerLine = 'marker ' + out.join(' ')
+        }
+      })
+    })
+  }
+}
+</script>
+
+<style>
+.page {
+  flex-direction: column;
+  padding: 8px;
+  width: 168px;
+}
+.title {
+  font-size: 14px;
+  color: #888888;
+}
+.line {
+  font-size: 13px;
+  color: #ffffff;
+}
+.big {
+  font-size: 40px;
+  font-weight: bold;
+  color: #ffffff;
+}
+.small {
+  font-size: 10px;
+  color: #aaaaaa;
+}
+</style>

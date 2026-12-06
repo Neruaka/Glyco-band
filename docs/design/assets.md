@@ -77,6 +77,12 @@ The crop leaves room for a tick anywhere on the ring.
 Drawn at runtime by the watchface code, not pre-rendered: the value arc (state color at 90 % opacity; `stale` color at 35 % when stale, see the spec's clarification 5; round caps) and the marker (radius 11, 4 px stroke, black fill).
 Angles use the LVGL convention (0° = 3 o'clock, clockwise), so an LVGL arc with `bg_start_angle = 135` and `bg_end_angle = 45` matches the track exactly.
 
+### Value arc fills (ImageBar)
+
+`ring_fill_<token>.png` for `in_range`, `high`, `very_high`, `low` and `stale`: 336 × 480, one opaque color (the spec's hex), about 1 KB each.
+They serve an ImageBar-based value arc, where the widget masks a full-screen image into the arc (a fallback in case `lvgl.Arc` is not available on the Band 9 Pro: hypothesis, see the watchface code).
+The PNGs are opaque: the spec's 90 % (fresh) and 35 % (stale) arc opacity must be applied at runtime. If the widget cannot do that, the arc is drawn at 100 %, which is an accepted deviation until it is checked on the device.
+
 ### Thresholds
 
 The file is rendered for the default thresholds, 70 and 180 mg/dL.

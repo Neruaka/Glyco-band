@@ -41,6 +41,7 @@ else echo "skipped (absent)"; fi
 
 if [ -x android/gradlew ]; then
   say "android: unit tests"
+  [ -x android/scripts/fetch-xms-sdk.sh ] && { ./android/scripts/fetch-xms-sdk.sh || { echo "FAIL: XMS SDK fetch" >&2; fail=1; }; }
   (cd android && ./gradlew --quiet testDebugUnitTest) || { echo "FAIL: android" >&2; fail=1; }
 fi
 

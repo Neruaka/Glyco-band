@@ -48,6 +48,7 @@ TRENDS = {  # xDrip+ name -> file stem
     "DoubleDown": "double_down",
 }
 BATTERY_LEVELS = [20, 40, 60, 80, 100]
+FILL_TOKENS = ["in_range", "high", "very_high", "low", "stale"]
 
 
 # ---------------------------------------------------------------- ring maths
@@ -272,6 +273,10 @@ def build_assets(low=70, high=180, mapping="thresholds"):
         write_asset(f"icon_battery_{lv}", battery_svg(C["muted"], lv), 22, 18)
     write_asset("icon_battery_low", battery_svg(C["high"], 15), 22, 18)
     write_asset("ring_static", ring_static_svg(low, high, mapping), RING_W, RING_H)
+    # Full-screen solid fills for an ImageBar-based value arc (the widget masks
+    # the image into the arc). Opaque state colors; opacity is applied at runtime.
+    for tok in FILL_TOKENS:
+        write_asset(f"ring_fill_{tok}", svg_doc(W, H, f'<rect width="{W}" height="{H}" fill="{C[tok]}"/>'), W, H)
     print(f"assets written to {os.path.relpath(ASSETS, ROOT)} (thresholds {low}/{high}, mapping {mapping})")
 
 
@@ -484,6 +489,8 @@ def run_checks():
         expect[f"icon_battery_{lv}"] = (22, 18)
     expect["icon_battery_low"] = (22, 18)
     expect["ring_static"] = (RING_W, RING_H)
+    for tok in FILL_TOKENS:
+        expect[f"ring_fill_{tok}"] = (W, H)
     for name, size in expect.items():
         p = os.path.join(ASSETS, name + ".png")
         if not os.path.exists(p):

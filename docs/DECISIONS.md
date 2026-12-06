@@ -49,3 +49,51 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context:** community reports say global firmware of Band 9/10 lacks the third-party app Bluetooth service that Gadgetbridge, AstroBox and the official Debug menu use. EasyFace ≥ 4.50 can embed an `.rpk` in a watchface (`_rpk/` folder), which goes through the watchface channel instead.
 - **Decision:** the spike ships the band app both as a plain `.rpk` (for the Debug menu, if the mod has it) and embedded in the spike watchface. Gadgetbridge and AstroBox are tried only if both fail, because they take over the Bluetooth link from Mi Fitness.
 - **Consequences:** the spike watchface must be built with EasyFace ≥ 4.50; gate 1 and gate 3 are tested in the same owner session.
+
+## ADR-07 — Bootstrap merged with four minor review nits deferred
+
+- **Context:** PR #1 review: both blocking issues and all eight should-fix items were resolved and re-verified. Four nits remain: very old data ages shown in raw hours, the `unit` field ignored by the parser, one more attribution phrasing not scanned, the test helper run as a test.
+- **Decision:** merge now; the nits go into the next watchface and tooling tasks.
+- **Consequences:** none on safety: very old data is already shown as `---`.
+
+## ADR-08 — Hidden install page opened from our own app
+
+- **Context:** `docs/research/hidden-installer.md`: Mi Fitness mod 3.52.0i contains `ThirdAppDebugFragment`, shown by the exported `CommonBaseActivity` through a Parcelable extra. Recipe A runs a helper with `app_process` over adb; recipe B starts the exported activity from our own APK with a mirrored Parcelable, using public APIs only.
+- **Decision:** prefer recipe B: a debug-only button in the companion app, tapped by the owner. Recipe A only if B fails. Nothing is run before the owner answers CP-02.
+- **Consequences:** no code runs inside the Mi Fitness process; the owner stays in control of every install on the band.
+
+## ADR-09 — Watchfaces installed through the Mi Fitness mod local uploader
+
+- **Context:** the community database upload site is down, and the mod's local uploader refused a zip of EasyFace's `.face` + `.info` (CP-01). Its bytecode shows it needs a plain zip with `preview/`, `resources/manifest.xml`, `uidmap.map` and a `*.bin` (`docs/research/face-upload.md`).
+- **Decision:** `watchface/tools/make-mwz.sh` packs an EasyFace `.face` into that layout, with a checker that replays the uploader's test. The owner uploads with "Verify signature" and "Verify capability set" off, the known-good sample first.
+- **Consequences:** if the app hands the file to a Xiaomi cloud packaging task, or the band answers `VERIFY_FAILED`, we stop and fall back to the community database (access through the Telegram group) or a one-off Gadgetbridge test.
+
+## ADR-10 — Watchface route proven; band app embedding still unproven
+
+- **Context (CP-04):** the EasyFace sample and the probe face both installed through the local uploader (no cloud packaging). Lua on the band has `os.execute`, `io.popen` and `os.time` (UTC). The probe's `.face` was too small to contain the band app, so EasyFace's GUI did not embed it, and our app is not on the band. A third-party app "WatchDripXiaomi" is already installed on the band.
+- **Decision:** compile faces ourselves with the EasyFace command-line compiler (`Compiler.exe` 4.51, owner's install) to read the packing log; switch the discovery probe to `io.popen`; look for the WatchDripXiaomi folder to learn where band apps live. Gate 1 continues through the hidden install page (CP-05).
+- **Consequences:** watchface delivery is no longer a risk. Gate 1 and gate 3 remain open.
+
+## ADR-11 — Gate 1 at risk: catalogue band apps crash the band
+
+- **Context:** the owner corrected the gate 1 input: Wallet, Calculator and WatchDripXiaomi install from the mod catalogue, but opening any of them shows a black screen and reboots the band. Our band app embedded in a watchface was not installed.
+- **Decision:** gate 1 stays `pending` until our own minimal band app has been tried through the hidden install page (a later checkpoint, with the owner's consent, since it may reboot the band). In parallel, research the crash cause and the fallback channels that feed a Lua watchface without a band app while keeping Mi Fitness (weather, notifications, media), ahead of the guide's fallback B (Gadgetbridge).
+- **Consequences:** the watchface work stays useful in every branch; the band app work is paused.
+
+## ADR-12 — Owner decisions after the probes (CP-06, CP-07)
+
+- **Context:** probe v3 shows NuttX with a working shell (`ls`, `ps`, `help`), our `.rpk` copied into the watchface folder but not installed, an almost empty `/data/quickapp`, and readable weather data sources whose raw values look like the real value × 256.
+- **Decision (owner):** try our own band app through the hidden install page (CP-08), with the phone app stopped during the first opening to avoid a launch loop. If band apps cannot run, take fallback A: Gadgetbridge pushes glucose as weather fields read by the Lua watchface, after a few days of testing Gadgetbridge.
+- **Consequences:** the Orbit watchface gets a data-source abstraction (file or weather fields); the weather encoding and its precision are designed before any phone work on fallback A.
+
+## ADR-13 — Weather-channel encoding uses UTC for the reading time
+
+- **Context:** `docs/research/weather-channel.md` encodes the reading time as hour and minute in weather fields, in local time. When clocks go back (end of daylight saving time), a reading up to one hour old would look fresh.
+- **Decision:** if fallback A is built, the hour, minute and day are encoded in UTC and compared with `os.time()` (confirmed UTC on the band, CP-04). Any decoding doubt shows "no data".
+- **Consequences:** the stale rules (10 and 30 minutes) hold across time-zone and daylight-saving changes.
+
+## ADR-14 — Gate 1 is no-go: switch to fallback A (weather channel through Gadgetbridge)
+
+- **Context (CP-08):** our band app installs from the hidden "Third App Support" page and appears in the app list, but opening it shows a black screen and reboots the band, exactly like the catalogue apps (including a plain calculator). The quick app runtime of the global Band 9 Pro firmware 2.1.58 cannot run third-party apps.
+- **Decision:** gate 1 no-go, so gate 2 (XMS to a band app) is moot. Per the owner's choice (CP-07), build fallback A: a phone app reads xDrip+ and publishes each reading as weather to Gadgetbridge, which pushes it to the band; the Orbit watchface decodes it (encoding in `docs/research/weather-channel.md`, UTC per ADR-13). The owner first tests Gadgetbridge for a few days. The phase 4 spike is merged to `main` as a documented negative result; no pre-release is cut because nothing works end to end.
+- **Consequences:** the band app and the XMS code stop here and stay in the repository as evidence; Mi Fitness is replaced by Gadgetbridge while the band is paired with it. Gate 3 becomes "can the watchface read the weather fields Gadgetbridge pushes?".
