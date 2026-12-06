@@ -63,7 +63,7 @@ Placement (from the renders): arrow top at y = 299 (its center is on the middle 
 | `icon_battery_20.png` … `icon_battery_100.png` | 27 × 22 | `muted` | battery ≥ 20 %, centered on x = 280 |
 | `icon_battery_low.png` | 27 × 22 | `high` (`#FFB547`) | battery < 20 % |
 
-All icons: top at y = 404 (center y ≈ 415), value baseline y = 449 (layout v2, spec clarification 6).
+All icons: top at y = 404 (center y ≈ 415), value baseline y = 449 (spec clarifications 6 and 7).
 Icons are drawn on an 18 px grid and exported at 22 px; the battery keeps the mockup's proportions (27 × 22, body + terminal).
 
 Battery level → file: `< 20` → `icon_battery_low`; otherwise `icon_battery_<min(100, floor(pct / 20) * 20)>` (20, 40, 60, 80, 100). The icon only shows a coarse level; the text shows the exact value.
@@ -114,7 +114,7 @@ Values are fake. The renders use the actual PNG assets above; text is drawn with
 | `10-extreme-401.png` | 401, DoubleUp, `23:59`, `mer. 30 sept.`, `99 999` steps, `10 h 59`, `100 %` |
 | `11-extreme-39.png` | 39, DoubleDown, battery 1 % |
 | `12-stale-401.png` | 401 stale, 29 min, with the longest date and bottom-row values |
-| `text-size-before-after.png` | fresh in range, layout v1 next to v2 (v1 icons are the v2 icons scaled down) |
+| `text-size-before-after.png` | fresh in range, original layout v1 next to the current v3 (v1 icons are the current icons scaled down) |
 | `13-aod.png` … `15-aod-very-stale.png` | AOD fresh, stale, very stale |
 
 `build.py check` verifies, for every render, that no text or icon pixel touches the ring layers (1 px margin) and that nothing leaves the panel (rounded corners, radius 36: hypothesis from the mockup); it also sweeps every value from 39 to 401 and measures the distance between the value text and the marker (closest: 9.9 px, at 207).

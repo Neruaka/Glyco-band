@@ -14,11 +14,11 @@ Minimal, but not empty: one ring gives the glucose value a context (where it sit
 | Zone | Content | Position | Style |
 | --- | --- | --- | --- |
 | Top | Time `HH:MM` (24 h) | centered, baseline y = 92 | 64 px, semibold, ink |
-| Top | Date (`lun. 30 nov.`) | centered, baseline y = 123 | 19 px, regular, muted |
+| Top | Date (`lun. 30 nov.`) | centered, baseline y = 125 | 21 px, semibold, muted |
 | Center | Range ring | center (168, 262), radius 104, stroke 10, 270° sweep with the gap at the bottom | see "Ring" |
 | Center | Glucose value | centered, baseline y = 282 | 78 px, bold, state color |
 | Center | Trend arrow + delta | centered, baseline y = 316 | arrow 22 px semibold state color, delta 17 px muted |
-| Center | Data age (`il y a 2 min`) | centered, baseline y = 343 | 16 px, muted (ink when stale) |
+| Center | Data age (`il y a 2 min`) | centered, baseline y = 356 | 18 px, semibold, muted (ink when stale) |
 | Bottom | Steps · Sleep · Battery | 3 columns centered at x = 56 / 168 / 280; icon top y = 404 (center ≈ 415), value baseline y = 449 | icon 22 px high muted (battery 27 × 22), value 22 px semibold ink |
 
 Fonts: the band's system font (`MiSans`), weights as close as available to the table above.
@@ -120,3 +120,4 @@ Recorded after the first asset pass (see `docs/DECISIONS.md`, ADR-04, and `asset
 4. Battery icon fill in 20 % steps (`icon_battery_20` … `icon_battery_100`, `icon_battery_low` under 20 %). Reason: a few pre-rendered images instead of a drawn fill; the exact value is in the text.
 5. Stale value arc at 35 % opacity (90 % when fresh). Reason: as in the validated mockup, the arc steps back so the eye goes to the struck-through value and the `ink` age text; the dimming is a second, non-color signal of staleness.
 6. Larger secondary text (owner request, 2026-12-06: the date was hard to read on the band): date 16 → 19 px (baseline 120 → 123), age 14 → 16 px (baseline 342 → 343), bottom values 19 → 22 px (baseline 448 → 449), icons 18 → 22 px (battery 22 × 18 → 27 × 22, top 409 → 404). Glucose value, time and ring are unchanged. Checked with the worst cases (`mer. 30 sept.`, `il y a 29 min` next to the marker at 401, `99 999`, `10 h 59`, `100 %`): nothing touches the ring or leaves the panel. Comparison: `renders/text-size-before-after.png`.
+7. Date and age larger again and semibold (owner answer to CP-11, "change first"): date 21 px semibold (baseline 125), age 18 px semibold (baseline 356). On the band, "semibold" is `MiSans-Demibold` (hypothesis: only seen in commented samples; the face falls back to `MiSans-Regular`). The age line moves down from 343 to 356: at 18 px semibold, `il y a 29 min` next to the marker at 401 and `pas de données` between the ring ends touched the ring up to baseline 350; 356 leaves a few pixels of margin even with the wider fallback font of the renders. Bottom row unchanged from clarification 6.

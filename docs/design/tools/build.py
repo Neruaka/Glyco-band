@@ -50,14 +50,17 @@ TRENDS = {  # xDrip+ name -> file stem
 BATTERY_LEVELS = [20, 40, 60, 80, 100]
 
 # Secondary text and bottom row. "v1" is the first validated layout, kept for the
-# before/after comparison; "v2" is the current one (larger date, age and bottom row).
+# before/after comparison; "v2" enlarged the date, age and bottom row; "v3" (current)
+# makes the date and age larger again and demibold (600, MiSans-Demibold on the band).
 LAYOUTS = {
     "v1": dict(date_size=16, date_y=120, age_size=14, age_y=342,
                icon=18, batt_w=22, icon_top=409, stat_size=19, stat_y=448),
     "v2": dict(date_size=19, date_y=123, age_size=16, age_y=343,
                icon=22, batt_w=27, icon_top=404, stat_size=22, stat_y=449),
+    "v3": dict(date_size=21, date_y=125, date_weight=600, age_size=18, age_y=356, age_weight=600,
+               icon=22, batt_w=27, icon_top=404, stat_size=22, stat_y=449),
 }
-LAYOUT = LAYOUTS["v2"]
+LAYOUT = LAYOUTS["v3"]
 FILL_TOKENS = ["in_range", "high", "very_high", "low", "stale"]
 
 
@@ -343,7 +346,7 @@ def screen_svg(s, layers=("ring", "content"), lay=None):
         time_col = C["muted"] if aod else C["ink"]
         txt(168, 92, 64, 600, time_col, s.get("time", "14:32"), -1)
         if not aod:
-            txt(168, L["date_y"], L["date_size"], 400, C["muted"], s.get("date", "dim. 6 déc."))
+            txt(168, L["date_y"], L["date_size"], L.get("date_weight", 400), C["muted"], s.get("date", "dim. 6 déc."))
         vtext = "---" if very_stale else str(value)
         vcol = C["muted"] if aod else col
         txt(168, 282, 78, 700, vcol, vtext, -2)
@@ -367,7 +370,7 @@ def screen_svg(s, layers=("ring", "content"), lay=None):
                 img(name, 157, 299, 22, 22)
         if not aod:
             age_text = s.get("age_text") or f"il y a {age} min"
-            txt(168, L["age_y"], L["age_size"], 400, C["ink"] if (stale or very_stale) else C["muted"], age_text)
+            txt(168, L["age_y"], L["age_size"], L.get("age_weight", 400), C["ink"] if (stale or very_stale) else C["muted"], age_text)
             for x, icon, val in ((56, "icon_steps", s.get("steps", "8 412")),
                                  (168, "icon_sleep", s.get("sleep", "7 h 12")),
                                  (280, battery_icon(s.get("battery", 87)), f'{s.get("battery", 87)} %')):
@@ -444,13 +447,13 @@ def build_renders():
 
 
 def build_before_after():
-    """Fresh in-range state, first layout (v1) next to the current one (v2).
+    """Fresh in-range state, first layout (v1) next to the current one (v3).
     v1 icons are the current icons drawn at their old size (same drawing, scaled)."""
     s = STATES[0][2]
     cw, ch, pad = 336, 480, 40
     parts = [f'<rect width="{pad * 3 + cw * 2}" height="{pad + ch + 60}" fill="#fff"/>',
              f'<clipPath id="c"><rect width="{cw}" height="{ch}" rx="{SCREEN_RADIUS}"/></clipPath>']
-    for i, (key, caption) in enumerate((("v1", "before (v1)"), ("v2", "after (v2): larger date, age, bottom row"))):
+    for i, (key, caption) in enumerate((("v1", "before (v1)"), ("v3", "after (v3)"))):
         png = os.path.join(tempfile.mkdtemp(), "s.png")
         rsvg(screen_svg(s, lay=LAYOUTS[key]), png)
         x = pad + i * (cw + pad)
