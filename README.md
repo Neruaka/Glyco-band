@@ -76,7 +76,7 @@ All of the following are planned and not tested end to end.
 
 ## Installation
 
-Coming with the first release. Installation steps will be written once they have been verified on a real device.
+No release exists yet. A step-by-step guide for the Gadgetbridge route, based on one tested setup, is in [docs/install.md](docs/install.md). Read its warnings first: a wrong move in Mi Fitness can factory-reset the band.
 
 ## Privacy
 
