@@ -37,3 +37,15 @@ Debug and release builds are both signed with the owner key, read from
 ```sh
 adb logcat -s GlycoBridge
 ```
+
+### Signing troubleshooting
+
+If the build reports `keystore password was incorrect` while the keystore file
+is found, the usual cause is the properties syntax. `java.util.Properties`
+treats `\`, `#`, `!`, `:` and `=` specially (escapes, comments, separators) and
+keeps trailing spaces as part of the value. Escape them (`\\`, `\#`, ...) and
+remove trailing spaces.
+
+Fallback for local testing only: `./gradlew assembleDebug -PuseDefaultDebugKey=true`
+signs the debug build with the standard Android debug key. The band
+interconnect will reject it (signature mismatch); use the owner key for real tests.

@@ -10,6 +10,7 @@ val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
     if (f.isFile) f.inputStream().use { load(it) }
 }
+val useDefaultDebugKey = project.hasProperty("useDefaultDebugKey")
 val hasSigning = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
     .all { !keystoreProps.getProperty(it).isNullOrBlank() }
 
@@ -41,7 +42,8 @@ android {
 
     buildTypes {
         debug {
-            if (hasSigning) signingConfig = signingConfigs.getByName("owner")
+            // -PuseDefaultDebugKey=true: standard Android debug key (fallback when the owner key is unusable).
+            if (hasSigning && !useDefaultDebugKey) signingConfig = signingConfigs.getByName("owner")
         }
         release {
             isMinifyEnabled = false
