@@ -1,11 +1,11 @@
 {
-  "updated": "2026-12-05T00:00:00Z",
-  "milestone": "",
-  "summary": "Project not started yet: preparation in progress.",
+  "updated": "2026-12-06T14:40:00Z",
+  "milestone": "feat/bootstrap",
+  "summary": "Bootstrap started: tooling, research, design assets, watchface logic and README in progress.",
   "phases": [
-    {"n": 0, "name": "Preparation", "status": "active"},
-    {"n": 1, "name": "Reconnaissance", "status": "todo"},
-    {"n": 2, "name": "Environment", "status": "todo"},
+    {"n": 0, "name": "Preparation", "status": "done"},
+    {"n": 1, "name": "Reconnaissance", "status": "active"},
+    {"n": 2, "name": "Environment", "status": "active"},
     {"n": 3, "name": "Data path", "status": "todo"},
     {"n": 4, "name": "Spike", "status": "todo"},
     {"n": 5, "name": "Real version", "status": "todo"},
@@ -14,11 +14,11 @@
   ],
   "gates": {"1": "pending", "2": "untested", "3": "untested"},
   "workstreams": [
-    {"id": "android", "name": "Android app", "progress": 0, "state": "todo", "note": ""},
-    {"id": "bandapp", "name": "Band app", "progress": 0, "state": "todo", "note": ""},
-    {"id": "watchface", "name": "Watchface", "progress": 0, "state": "todo", "note": ""},
-    {"id": "design", "name": "Design", "progress": 15, "state": "in progress", "note": "Orbit spec and mockup ready"},
-    {"id": "ci", "name": "CI and releases", "progress": 0, "state": "todo", "note": ""},
-    {"id": "docs", "name": "Documentation", "progress": 0, "state": "todo", "note": ""}
+    {"id": "android", "name": "Android app", "progress": 0, "state": "todo", "note": "Waits for XMS SDK research"},
+    {"id": "bandapp", "name": "Band app", "progress": 0, "state": "todo", "note": "Waits for aiot-toolkit setup"},
+    {"id": "watchface", "name": "Watchface", "progress": 5, "state": "in progress", "note": "Pure Lua logic and tests"},
+    {"id": "design", "name": "Design", "progress": 20, "state": "in progress", "note": "Assets and state renders"},
+    {"id": "ci", "name": "CI and releases", "progress": 5, "state": "in progress", "note": "Tooling and verify script"},
+    {"id": "docs", "name": "Documentation", "progress": 5, "state": "in progress", "note": "README"}
   ]
 }
