@@ -5,6 +5,29 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 
 <!-- checkpoints go below this line -->
 
+## CP-03 — Fix the Android signing settings
+- **Status:** open
+- **Opened:** 2026-12-06
+
+### Why
+The Android build cannot sign the app: Gradle reports "keystore password was incorrect" for the key `glyco` in `android/glyco.jks`. The team never reads signing files, so only you can fix this. The phone app and the band app must carry the same signature, otherwise they cannot talk (gate 2). About 10 minutes.
+
+### Steps
+1. In a WSL terminal, run `keytool -list -v -keystore ~/glyco-band/android/glyco.jks` and type the keystore password you chose. Check that it opens and that an alias named `glyco` is listed.
+2. Open `~/glyco-band/android/keystore.properties` in a text editor (from Windows: `\\wsl$\Ubuntu\home\fred\glyco-band\android\keystore.properties`). It must contain exactly four lines: `storeFile=glyco.jks`, `storePassword=...`, `keyAlias=glyco`, `keyPassword=...`.
+3. Check the two passwords. In this file format, a backslash `\` must be written as `\\`, and `#`, `!`, `:` and `=` inside a value are safest preceded by a backslash. Remove any space at the end of a line. If you never set a separate key password, `keyPassword` is the same as `storePassword`.
+4. Save the file. Do not paste any password anywhere else.
+5. Optional check: in the same terminal, run `cd ~/glyco-band/android && ./gradlew assembleRelease` and note whether it ends with "BUILD SUCCESSFUL".
+6. Confirm that `band-app/sign/release/certificate.pem` was exported from this same `glyco.jks` (as in the guide, section 2.3). If you are not sure, say so.
+
+### Question
+1. Does `./gradlew assembleRelease` end with "BUILD SUCCESSFUL"? yes / no / not tried.
+2. Were the band app `.pem` files made from this same `glyco.jks`? yes / no / not sure.
+
+### Answer
+_(pending)_
+
+
 ## CP-02 — Two quick checks and one permission for installing the band app
 - **Status:** open
 - **Opened:** 2026-12-06
