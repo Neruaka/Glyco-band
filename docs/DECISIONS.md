@@ -49,3 +49,9 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context:** community reports say global firmware of Band 9/10 lacks the third-party app Bluetooth service that Gadgetbridge, AstroBox and the official Debug menu use. EasyFace ≥ 4.50 can embed an `.rpk` in a watchface (`_rpk/` folder), which goes through the watchface channel instead.
 - **Decision:** the spike ships the band app both as a plain `.rpk` (for the Debug menu, if the mod has it) and embedded in the spike watchface. Gadgetbridge and AstroBox are tried only if both fail, because they take over the Bluetooth link from Mi Fitness.
 - **Consequences:** the spike watchface must be built with EasyFace ≥ 4.50; gate 1 and gate 3 are tested in the same owner session.
+
+## ADR-07 — Bootstrap merged with four minor review nits deferred
+
+- **Context:** PR #1 review: both blocking issues and all eight should-fix items were resolved and re-verified. Four nits remain: very old data ages shown in raw hours, the `unit` field ignored by the parser, one more attribution phrasing not scanned, the test helper run as a test.
+- **Decision:** merge now; the nits go into the next watchface and tooling tasks.
+- **Consequences:** none on safety: very old data is already shown as `---`.
