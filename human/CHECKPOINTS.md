@@ -46,7 +46,7 @@ _(pending)_
 
 
 ## CP-05 — Reinstall Glyco Bridge with your signature, open the installer page
-- **Status:** open
+- **Status:** answered
 - **Opened:** 2026-12-06
 
 ### Why
@@ -68,8 +68,19 @@ The app on your phone is a test build signed with a generic key. The new build c
 5. Time of step 3.
 
 ### Answer
-_(pending)_
+Answered 2026-12-06.
 
+1. `adb install`: done; the new Glyco Bridge build is installed and runs (the old build was uninstalled first).
+2. Mi Fitness permission dialog: none reported.
+3. Glyco Bridge status, read from the screen with `uiautomator dump` because **the status text is hidden under the top app bar** (Android 17, Pixel 9 Pro XL; edge-to-edge insets are probably not applied):
+Service: running
+Nodes: 1 (Xiaomi Smart Band 9 Pro, masked node id)
+Permission: -
+Last send: 15:56:33 FAIL checkPermission: AppNotInstalledException: app not installed
+
+Buttons visible: START, STOP, SEND NOW, OPEN BAND APP INSTALLER.
+4. Installer page: **opened**. Mi Fitness page titled "Third App Support", with four buttons: "click to input package name", "install third app", "uninstall third app", "go third app list". Nothing was tapped; Back was pressed.
+5. Time of step 3: about **15:56** (local time, Europe/Paris); the first send attempt is logged at 15:56:33.
 
 ## CP-04 — Install the sample, then the probe watchface (gates 1 and 3)
 - **Status:** closed
