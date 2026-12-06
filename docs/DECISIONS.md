@@ -97,3 +97,9 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context (CP-08):** our band app installs from the hidden "Third App Support" page and appears in the app list, but opening it shows a black screen and reboots the band, exactly like the catalogue apps (including a plain calculator). The quick app runtime of the global Band 9 Pro firmware 2.1.58 cannot run third-party apps.
 - **Decision:** gate 1 no-go, so gate 2 (XMS to a band app) is moot. Per the owner's choice (CP-07), build fallback A: a phone app reads xDrip+ and publishes each reading as weather to Gadgetbridge, which pushes it to the band; the Orbit watchface decodes it (encoding in `docs/research/weather-channel.md`, UTC per ADR-13). The owner first tests Gadgetbridge for a few days. The phase 4 spike is merged to `main` as a documented negative result; no pre-release is cut because nothing works end to end.
 - **Consequences:** the band app and the XMS code stop here and stay in the repository as evidence; Mi Fitness is replaced by Gadgetbridge while the band is paired with it. Gate 3 becomes "can the watchface read the weather fields Gadgetbridge pushes?".
+
+## ADR-15 — Weather channel: LOW/HIGH and delta
+
+- **Context:** the weather encoding carries the value, trend and time, not a flag for out-of-range values nor the delta. xDrip+ does not broadcast a delta either.
+- **Decision:** the phone clamps values to 40-400 mg/dL; the watchface shows `LOW` at 40 and `HIGH` at 400 (the Dexcom G6 range). The watchface computes the delta itself from the previous decoded reading when both are fresh and at most 10 minutes apart; otherwise it shows no delta. Encoder and decoder share one set of test vectors with made-up values, checked on both sides by `verify.sh`.
+- **Consequences:** after a band restart the first reading has no delta.
