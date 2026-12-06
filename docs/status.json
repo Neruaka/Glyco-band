@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-06T13:40:00Z",
-  "milestone": "feat/bootstrap",
-  "summary": "Bootstrap nearly done: tooling, CI, README, watchface logic and assets are in; research on the band APIs is still running.",
+  "updated": "2026-12-06T13:47:15Z",
+  "milestone": "feat/phase-4-spike",
+  "summary": "Bootstrap is in review; the phase 4 spike (fake reading from phone to band app to watchface) is being built.",
   "phases": [
     {
       "n": 0,
@@ -21,12 +21,12 @@
     {
       "n": 3,
       "name": "Data path",
-      "status": "todo"
+      "status": "active"
     },
     {
       "n": 4,
       "name": "Spike",
-      "status": "todo"
+      "status": "active"
     },
     {
       "n": 5,
@@ -53,16 +53,16 @@
     {
       "id": "android",
       "name": "Android app",
-      "progress": 0,
-      "state": "todo",
-      "note": "Waits for XMS SDK research"
+      "progress": 10,
+      "state": "in progress",
+      "note": "Spike app with official XMS SDK"
     },
     {
       "id": "bandapp",
       "name": "Band app",
-      "progress": 0,
-      "state": "todo",
-      "note": "Waits for aiot-toolkit setup"
+      "progress": 10,
+      "state": "in progress",
+      "note": "Spike band app: receive and write the reading"
     },
     {
       "id": "watchface",
