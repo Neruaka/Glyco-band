@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-06T15:58:23Z",
-  "milestone": "feat/fallback-a",
-  "summary": "Steps fix built and waiting for the owner to install it (CP-10); probe v5 for real weather alongside glucose is ready for the next checkpoint.",
+  "updated": "2026-12-06T17:30:19Z",
+  "milestone": "v1.0.0",
+  "summary": "v1.0.0 is reviewed and ready; waiting for the owner to approve the final watchface text size (CP-12) before merging and releasing.",
   "phases": [
     {
       "n": 0,
@@ -53,9 +53,9 @@
     {
       "id": "android",
       "name": "Android app",
-      "progress": 70,
+      "progress": 95,
       "state": "in progress",
-      "note": "Publishes real xDrip+ readings to Gadgetbridge, verified on the band"
+      "note": "Version 1.0.0; xDrip+ error codes shown as no data"
     },
     {
       "id": "bandapp",
@@ -67,9 +67,9 @@
     {
       "id": "watchface",
       "name": "Watchface",
-      "progress": 80,
+      "progress": 95,
       "state": "in progress",
-      "note": "Steps scaling fix built, check on the band in CP-10; probe v5 ready"
+      "note": "Orbit with larger bold date and age line; final check on the band in CP-12"
     },
     {
       "id": "design",
@@ -81,16 +81,16 @@
     {
       "id": "ci",
       "name": "CI and releases",
-      "progress": 75,
+      "progress": 90,
       "state": "in progress",
-      "note": "CI green on main; release workflow not yet run on a tag"
+      "note": "Release flow ready; signed locally"
     },
     {
       "id": "docs",
       "name": "Documentation",
-      "progress": 40,
+      "progress": 90,
       "state": "in progress",
-      "note": "README updated with gate results and the Gadgetbridge path"
+      "note": "README and install guide ready for v1.0.0"
     }
   ]
 }
