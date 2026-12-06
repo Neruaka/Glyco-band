@@ -5,9 +5,10 @@
 local lvgl = require("lvgl")
 local glyco = require("glyco")
 local probe = require("probe")
+local dataman_ok, dataman = pcall(require, "dataman")
 
 -- Settings ------------------------------------------------------------------
-local REFRESH_MS = 15000
+-- (page flip period: PAGE_MS below)
 -- Candidate paths, tried in order (ranked by research; all hypotheses: the physical
 -- folder of the band app files is not documented). Discovered paths are appended.
 local CANDIDATE_PATHS = {
@@ -118,7 +119,7 @@ local function run_discovery()
   end
 end
 
-local function refresh()
+local function page_main()
   local lines = {}
   local has_time, now = pcall(os.time)
   if has_time and type(now) == "number" then
@@ -158,15 +159,97 @@ local function refresh()
   else
     lines[#lines + 1] = "no file found"
   end
-  label:set { text = table.concat(lines, "\n") }
+  return lines
+end
+
+-- Page 2: system probe v3 (read-only, bounded). Run once at startup.
+local SYS_CMDS = { "ls /bin", "uname -a", "ps", "help" }
+local MANIFEST_MAX_BYTES = 4096
+local sys_lines = {}
+
+local function run_system_probe()
+  for _, cmd in ipairs(SYS_CMDS) do
+    local text, status = run_cmd(cmd)
+    sys_lines[#sys_lines + 1] = cmd .. ": " .. (text and (#text .. "b ") or "") .. probe.short_path(status, 18)
+    if text then
+      local flat = probe.squeeze(text)
+      local rows = (cmd == "uname -a") and 2 or 3
+      for _, l in ipairs(probe.wrap(flat, 40, rows)) do sys_lines[#sys_lines + 1] = " " .. l end
+    end
+  end
+  -- Folder of the third-party app found by the discovery listing: ls -l + bounded manifest.json.
+  local dir
+  for _, cmd in ipairs({ "ls -R /data/app", "ls -R /data/quickapp" }) do
+    local text = run_cmd(cmd)
+    if text then
+      dir = probe.matching_dir(probe.find_matches(text, { "watchdrip" }, 3), "watchdrip")
+      if dir then break end
+    end
+  end
+  if not dir then
+    sys_lines[#sys_lines + 1] = "watchdrip dir: not found"
+    return
+  end
+  sys_lines[#sys_lines + 1] = probe.short_path(dir, 40)
+  local ls, st = run_cmd("ls -l " .. dir)
+  for _, l in ipairs(probe.wrap(probe.squeeze(ls or st), 40, 4)) do sys_lines[#sys_lines + 1] = " " .. l end
+  local okm, mtext = try_open_limited(dir .. "/manifest.json", MANIFEST_MAX_BYTES)
+  if okm then
+    sys_lines[#sys_lines + 1] = "manifest.json " .. #mtext .. "b"
+    for _, l in ipairs(probe.wrap(probe.squeeze(mtext), 40, 8)) do sys_lines[#sys_lines + 1] = " " .. l end
+  else
+    sys_lines[#sys_lines + 1] = "manifest.json: not readable"
+  end
+end
+
+-- Page 3: weather data sources of the 8 Pro list (names to validate on the 9 Pro).
+local WEATHER_PREFIX = "weatherCurrent"
+local WEATHER_SOURCES = {
+  "weatherCurrentTemperature", "weatherCurrentTemperatureFeel", "weatherCurrentHumidity",
+  "weatherCurrentWeather", "weatherCurrentAirQualityIndex", "weatherCurrentAirQualityLevel",
+  "weatherCurrentUVIndex", "weatherCurrentPressure", "weatherCurrentWindSpeed",
+  "weatherCurrentChanceOfRain", "weatherTemperatureUnit", "weatherTodayTemperatureMax",
+  "weatherTodayTemperatureMin",
+}
+local weather_values = {}
+local function subscribe_weather()
+  if not dataman_ok or type(dataman) ~= "table" then return end
+  for _, name in ipairs(WEATHER_SOURCES) do
+    pcall(dataman.subscribe, name, root, function(_, value) weather_values[name] = value end)
+  end
+end
+local function page_weather()
+  local lines = { "weather data sources (raw)" }
+  for _, name in ipairs(WEATHER_SOURCES) do
+    lines[#lines + 1] = probe.kv(name, weather_values[name], WEATHER_PREFIX)
+  end
+  if not dataman_ok then lines[#lines + 1] = "dataman: unavailable" end
+  return lines
+end
+
+-- Pages alternate every PAGE_MS.
+local PAGE_MS = 10000
+local page = 1
+local function render()
+  local ok, lines
+  if page == 1 then ok, lines = pcall(page_main)
+  elseif page == 2 then ok, lines = true, sys_lines
+  else ok, lines = pcall(page_weather) end
+  if not ok then lines = { "page error: " .. tostring(lines) } end
+  label:set { text = "p" .. page .. "/3\n" .. table.concat(lines, "\n") }
 end
 
 pcall(run_discovery)
-refresh()
-local timer = lvgl.Timer { period = REFRESH_MS, cb = function() refresh() end }
+pcall(run_system_probe)
+pcall(subscribe_weather)
+render()
+local timer = lvgl.Timer { period = PAGE_MS, cb = function()
+  page = page % 3 + 1
+  render()
+end }
 
 pageOnPause = function() timer:pause() end
 pageOnResume = function()
-  refresh()
+  render()
   timer:resume()
 end

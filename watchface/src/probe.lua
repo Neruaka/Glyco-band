@@ -114,4 +114,29 @@ function P.join_names(listing)
   return table.concat(names, " ")
 end
 
+-- Directory (up to the path component that matches) of the first path matching a pattern.
+-- "/data/app/WatchDripXiaomi/files/x" with "watchdrip" -> "/data/app/WatchDripXiaomi".
+function P.matching_dir(paths, pattern)
+  local pat = pattern:lower()
+  for _, p in ipairs(paths) do
+    local pos = 0
+    for comp in p:gmatch("[^/]+") do
+      pos = p:find(comp, pos + 1, true) + #comp - 1
+      if comp:lower():find(pat, 1, true) then return p:sub(1, pos) end
+    end
+  end
+  return nil
+end
+
+-- Squeezes whitespace runs (JSON dumps, ps tables) so more fits on the screen.
+function P.squeeze(text)
+  return (tostring(text or ""):gsub("%s+", " "))
+end
+
+-- "name=value" line; nil values print as "nil". Prefix is stripped from the name.
+function P.kv(name, value, prefix)
+  if prefix and name:sub(1, #prefix) == prefix then name = name:sub(#prefix + 1) end
+  return name .. "=" .. tostring(value)
+end
+
 return P
