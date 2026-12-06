@@ -33,15 +33,13 @@ _Last update: 2026-12-06 15:33 UTC_
 
 ## In progress
 
-- Nothing; the team is stopped until the owner answers CP-10.
+- PR #3 (`feat/fallback-a` → `main`, v1.0.0): reviewed, all review follow-ups fixed, CI green.
 
 ## Blocked
 
-- CP-10: install the Orbit face with the steps fix (steps were shown unscaled, raw = value x 256) and compare with the band's own count.
-- CP-09 item 6: a few days of normal wear with Gadgetbridge.
+- CP-12: owner checks the Orbit face with bold date and age line and gives the go for v1.0.0.
+- CP-09 item 6: owner's opinion on Gadgetbridge after a few days.
 
 ## Next
 
-- After CP-10: open a checkpoint for probe v5 (`dist/faces/glyco-probe5.face`, debug buttons "Send field probe" and "Send field probe (negatives)") and the Breezy Weather decision, then code weather encoding v2.
-- If the channel works: fix what the band shows on Orbit, field test plan (qa), install docs (docs), release `v0.2.0-alpha.1`.
-- If the band key cannot be found: owner decision on the cloud token extractor (needs the Xiaomi password).
+- After the go: merge PR #3, tag v1.0.0, build the release locally (signed APK, Orbit `.face`, watchface zip, checksums) and publish it.
