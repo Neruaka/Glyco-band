@@ -6,7 +6,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 version="${1:?usage: release-local.sh <version>}"
 version="${version#v}"
-export ANDROID_HOME="${ANDROID_HOME:-$HOME/Android/Sdk}"
+if [ -z "${ANDROID_HOME:-}" ] && [ -z "${ANDROID_SDK_ROOT:-}" ] && [ -d "$HOME/Android/Sdk" ]; then
+  export ANDROID_HOME="$HOME/Android/Sdk"
+fi
 export PATH="$PATH:$HOME/.local/bin"
 
 ./scripts/verify.sh
