@@ -6,7 +6,7 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 <!-- checkpoints go below this line -->
 
 ## CP-12 — Install the Orbit face with bold date and age line
-- **Status:** open
+- **Status:** answered
 - **Opened:** 2026-12-06
 
 ### Why
@@ -37,7 +37,11 @@ Do not write any glucose value: if a photo shows one, hide it or replace it with
 3. Go for the v1.0.0 release with this face? go / change first (describe)
 
 ### Answer
-_(pending)_
+Answered 2026-12-06.
+
+1. Date and age line: **yes**, right size and visibly bolder on the band.
+2. Cut off or touching the ring: **no**.
+3. **Go** for the v1.0.0 release with this face.
 
 ## CP-11 — Install the Orbit face with larger text
 - **Status:** closed
