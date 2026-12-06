@@ -20,3 +20,9 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context:** gates 2 and 3 need Frederick's hands; the Lua logic (parsing, age, states, ring mapping) does not depend on them.
 - **Decision:** start `watchface/src` pure logic with `lua5.4` unit tests during bootstrap.
 - **Consequences:** if gate 3 closes (fallback C), the logic ports to the band app in JavaScript; the tests document the expected behaviour.
+
+## ADR-03 — Releases are signed on the local machine first
+
+- **Context:** the release workflow can sign the APK and RPK from repository secrets, but that means uploading the signing keys to GitHub, a decision only the owner can take.
+- **Decision:** until the owner decides, release artifacts are built and signed locally with `scripts/` and uploaded with `gh release`; the CI release workflow stays in place and skips signing when the secrets are absent.
+- **Consequences:** no key leaves the machine; releases need this machine. Revisit at v1.0.0.
