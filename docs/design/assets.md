@@ -87,7 +87,7 @@ If the watchface code instead keeps the anchors fixed at 70/180, the band moves;
 python3 docs/design/tools/build.py assets --low 80 --high 160 --mapping fixed
 ```
 
-Either way the mapping in `build.py` (`ring_fraction`) must match the one in `watchface/src/logic.lua`.
+Either way the mapping in `build.py` (`ring_fraction`) must match the one in `watchface/src/glyco.lua`.
 
 ## Control renders
 

@@ -52,7 +52,7 @@ BATTERY_LEVELS = [20, 40, 60, 80, 100]
 
 # ---------------------------------------------------------------- ring maths
 def ring_fraction(v, low=70, high=180):
-    """Piecewise mapping from the spec. Must match watchface/src/logic.lua."""
+    """Piecewise mapping from the spec. Must match watchface/src/glyco.lua."""
     pts = [(40, 0.0), (low, 0.15), (high, 0.65), (250, 0.85), (400, 1.0)]
     if v <= pts[0][0]:
         return 0.0
