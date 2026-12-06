@@ -26,13 +26,13 @@ local CANDIDATE_PATHS = {
   -- CANDIDATES-END
 }
 
--- Discovery probe v2 (runs once at startup). Needs io.popen or os.execute; set to false to disable.
--- Only the read-only listings below are run, in this order. Output is read through io.popen
--- (bounded to DISCOVERY_MAX_BYTES); os.execute with a temporary file is the fallback
--- (the file is deleted right after reading). Nothing else is executed or written.
+-- Discovery probe v2 (runs once at startup). Needs io.popen; set to false to disable.
+-- Only the read-only commands listed here run, in this order, through io.popen with the
+-- output bounded to DISCOVERY_MAX_BYTES. Nothing is written. The only file touched is the
+-- leftover LEFTOVER_TMP of probe v1, removed once.
 local DISCOVERY_ENABLED = true
 local DISCOVERY_CMDS = { "ls /", "ls /data", "ls -R /data/app", "ls -R /data/quickapp" }
-local DISCOVERY_TMP = "/data/glyco_probe.tmp"
+local LEFTOVER_TMP = "/data/glyco_probe.tmp"
 local DISCOVERY_MAX_BYTES = 131072
 local DISCOVERY_PATTERNS = { "glyco", "watchdrip" }
 
@@ -74,27 +74,24 @@ local caps_line = string.format("os.execute:%s popen:%s time:%s",
 
 local discovery_lines = {}
 
--- Runs one command. Returns text (or nil) and a short status string.
+-- Runs one read-only command through io.popen. Returns text (or nil) and a short status.
 local function run_cmd(cmd)
-  if type(io.popen) == "function" then
-    local ok, h = pcall(io.popen, cmd, "r")
-    if ok and h then
-      local rok, text = pcall(h.read, h, DISCOVERY_MAX_BYTES)
-      local cok, a, b, c = pcall(h.close, h)
-      if rok then
-        return text or "", "popen ok" .. (cok and (" " .. tostring(c)) or "")
-      end
-      return nil, "popen read err"
-    end
-    if type(os.execute) ~= "function" then return nil, "popen err " .. tostring(h) end
-  end
-  if type(os.execute) ~= "function" then return nil, "no popen/execute" end
-  local ok, a, b, c = pcall(os.execute, cmd .. " > " .. DISCOVERY_TMP)
-  if not ok then return nil, "exec err " .. tostring(a) end
-  local rok, text = try_open_limited(DISCOVERY_TMP, DISCOVERY_MAX_BYTES)
-  pcall(os.remove, DISCOVERY_TMP)
-  if not rok then return nil, "exec " .. tostring(a) .. "/" .. tostring(c) .. " no out" end
-  return text, "exec " .. tostring(c)
+  if type(io.popen) ~= "function" then return nil, "no io.popen" end
+  local ok, h = pcall(io.popen, cmd, "r")
+  if not ok or not h then return nil, "popen err " .. tostring(h) end
+  local rok, text = pcall(h.read, h, DISCOVERY_MAX_BYTES)
+  local cok, a, b, c = pcall(h.close, h)
+  if not rok then return nil, "popen read err" end
+  return text or "", "popen ok" .. (cok and (" " .. tostring(c)) or "")
+end
+
+-- One-time removal of the file left by probe v1: present (removed) or gone.
+local tmp_line
+do
+  local ok, res = pcall(os.remove, LEFTOVER_TMP)
+  if not ok then tmp_line = "tmp: remove error"
+  elseif res then tmp_line = "tmp: was present, removed"
+  else tmp_line = "tmp: gone" end
 end
 
 local function run_discovery()
@@ -131,6 +128,7 @@ local function page_main()
   end
   for i, l in ipairs(probe.wrap("SP " .. tostring(SCRIPT_PATH), 40, 2)) do lines[#lines + 1] = l end
   lines[#lines + 1] = caps_line
+  lines[#lines + 1] = tmp_line
   for _, l in ipairs(discovery_lines) do lines[#lines + 1] = l end
 
   local results = {}
@@ -191,6 +189,11 @@ local function run_system_probe()
     return
   end
   sys_lines[#sys_lines + 1] = probe.short_path(dir, 40)
+  -- A name from a listing goes into a shell command only after a strict whitelist check.
+  if not probe.safe_path(dir) then
+    sys_lines[#sys_lines + 1] = "dir name rejected"
+    return
+  end
   local ls, st = run_cmd("ls -l " .. dir)
   for _, l in ipairs(probe.wrap(probe.squeeze(ls or st), 40, 4)) do sys_lines[#sys_lines + 1] = " " .. l end
   local okm, mtext = try_open_limited(dir .. "/manifest.json", MANIFEST_MAX_BYTES)

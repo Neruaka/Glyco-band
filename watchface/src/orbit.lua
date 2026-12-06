@@ -82,10 +82,22 @@ local function new_image(name, x, y)
   return try(function() return root:Image { src = img(name), x = x, y = y } end)
 end
 
-local function set(w, props) if w then try(w.set, w, props) end end
+-- Strict helpers: they raise on error, so refresh() lands in fallback_view() and the face
+-- shows "---" instead of keeping an old glucose value on screen. A nil widget (creation
+-- failed) is skipped.
+local function set(w, props) if w then w:set(props) end end
 local function hide(w, yes)
   if not w then return end
-  if yes then try(w.add_flag, w, lvgl.FLAG.HIDDEN) else try(w.clear_flag, w, lvgl.FLAG.HIDDEN) end
+  if yes then w:add_flag(lvgl.FLAG.HIDDEN) else w:clear_flag(lvgl.FLAG.HIDDEN) end
+end
+-- Soft helpers for the last-resort path: never raise, report success.
+local function soft_set(w, props)
+  if not w then return true end
+  return (pcall(w.set, w, props))
+end
+local function soft_hide(w)
+  if not w then return end
+  pcall(w.add_flag, w, lvgl.FLAG.HIDDEN)
 end
 
 -- Widgets (z-order = creation order) ---------------------------------------
@@ -170,26 +182,35 @@ end
 -- Rendering ------------------------------------------------------------------
 local last_arc_token
 
-local function draw_ring(v)
-  if AOD or not W.arc then return end
+local function draw_ring_strict(v)
+  if AOD then return end
   if not v.ring then
     hide(W.arc, true); hide(W.marker, true)
     return
   end
   hide(W.arc, false); hide(W.marker, false)
   local opa = v.state == "stale" and 90 or 230 -- 35 % when stale, 90 % otherwise (ADR-04)
-  if arc_backend == "arc" then
+  if W.arc and arc_backend == "arc" then
     local s, e = layout.arc_angles(v.ring)
     set(W.arc, { start_angle = s, end_angle = e, arc_color = v.color, arc_opa = opa })
-  elseif arc_backend == "imagebar" then
+  elseif W.arc and arc_backend == "imagebar" then
     local src = img("ring_fill_" .. v.color_token)
     if last_arc_token ~= v.color_token then
       set(W.arc, { src = src }); last_arc_token = v.color_token
     end
     set(W.arc, { end_angle = v.ring_angle, opa = opa })
   end
+  -- The marker is placed even without an arc backend: it alone shows the position.
   local mx, my = layout.marker_xy(v.ring_angle)
   set(W.marker, { x = mx - layout.MARKER_R, y = my - layout.MARKER_R, border_color = v.color })
+end
+
+-- The ring is decorative but shows a position: on any error it is hidden, never left stale,
+-- and the rest of the face keeps rendering.
+local function draw_ring(v)
+  if not pcall(draw_ring_strict, v) then
+    soft_hide(W.arc); soft_hide(W.marker)
+  end
 end
 
 local function draw_view(v)
@@ -222,12 +243,12 @@ local function draw_view(v)
 end
 
 local function fallback_view()
-  -- Last resort: never keep an old value on screen after an error.
-  set(W.value, { text = glyco.HIDDEN_TEXT, text_color = C.stale })
-  hide(W.strike, true); hide(W.arrow, true); hide(W.marker, true)
-  if W.arc then hide(W.arc, true) end
-  set(W.delta, { text = "" })
-  set(W.age, { text = glyco.fmt_age(nil), text_color = C.muted })
+  -- Last resort: never keep an old value on screen after an error. If even the text cannot
+  -- be changed, the value widget is hidden.
+  if not soft_set(W.value, { text = glyco.HIDDEN_TEXT, text_color = C.stale }) then soft_hide(W.value) end
+  soft_hide(W.strike); soft_hide(W.arrow); soft_hide(W.marker); soft_hide(W.arc)
+  if not soft_set(W.delta, { text = "" }) then soft_hide(W.delta) end
+  if not soft_set(W.age, { text = glyco.fmt_age(nil), text_color = C.muted }) then soft_hide(W.age) end
 end
 
 -- Data -----------------------------------------------------------------------
@@ -296,18 +317,18 @@ if SOURCE == "weather" then
     sub(name, function(v) wraw[key] = v; refresh() end)
   end
 end
-sub("timeHour", function(v) clock.hour = v; update_clock() end)
-sub("timeMinute", function(v) clock.minute = v; update_clock() end)
+sub("timeHour", function(v) clock.hour = v; pcall(update_clock) end)
+sub("timeMinute", function(v) clock.minute = v; pcall(update_clock) end)
 sub("healthStepCount", function(v) sys.steps = v; refresh() end)
 sub("healthSleepDuration", function(v) sys.sleep = v; refresh() end)
 sub("systemStatusBattery", function(v) sys.battery = v; refresh() end)
 
-update_clock()
+pcall(update_clock)
 refresh()
-local timer = lvgl.Timer { period = REFRESH_MS, cb = function() update_clock(); refresh() end }
+local timer = lvgl.Timer { period = REFRESH_MS, cb = function() pcall(update_clock); refresh() end }
 
 pageOnPause = function() try(timer.pause, timer) end
 pageOnResume = function()
-  update_clock(); refresh()
+  pcall(update_clock); refresh()
   try(timer.resume, timer)
 end

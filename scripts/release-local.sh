@@ -14,6 +14,7 @@ rm -rf dist
 mkdir -p dist
 
 if [ -x android/gradlew ]; then
+  ./android/scripts/fetch-xms-sdk.sh
   if [ -f android/keystore.properties ]; then
     (cd android && ./gradlew --no-daemon assembleRelease)
     apk="$(find android -path '*outputs/apk/release/*.apk' | head -n1)"
@@ -33,7 +34,7 @@ if [ -f band-app/package.json ]; then
   fi
 fi
 
-if ls watchface/src/*.lua >/dev/null 2>&1; then
+if [ -f watchface/src/orbit.lua ]; then
   ./scripts/package-watchface.sh "$version" >/dev/null
 fi
 
