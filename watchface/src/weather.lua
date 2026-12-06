@@ -143,6 +143,46 @@ function W.decode(raw, now_s)
   return { sgv = f.g, trend = W.TRENDS[f.t], delta = nil, ts = ts * 1000, unit = "mgdl" }
 end
 
+-- Delta (ADR-15) -------------------------------------------------------------------
+-- The phone sends no delta: the face computes it from the previous decoded reading when
+-- both readings are at most max_gap_s apart (and the current one is fresh), else no delta.
+-- A clamped value (40 = LOW, 400 = HIGH) is not a real measurement, so no delta either.
+W.SETTINGS.delta_max_gap_s = 600
+W.SETTINGS.fresh_s = 600
+W.SETTINGS.clamp_low, W.SETTINGS.clamp_high = 40, 400
+
+function W.delta(prev, cur, now_s)
+  local s = W.SETTINGS
+  if type(prev) ~= "table" or type(cur) ~= "table" or not finite(now_s) then return nil end
+  if not (finite(prev.ts) and finite(cur.ts) and finite(prev.sgv) and finite(cur.sgv)) then return nil end
+  local gap = (cur.ts - prev.ts) / 1000
+  if gap <= 0 or gap > s.delta_max_gap_s then return nil end
+  local age = now_s - cur.ts / 1000
+  if age < -s.future_tolerance_s or age > s.fresh_s then return nil end
+  for _, r in ipairs({ prev, cur }) do
+    if r.sgv <= s.clamp_low or r.sgv >= s.clamp_high then return nil end
+  end
+  return cur.sgv - prev.sgv
+end
+
+-- Remembers the previous distinct reading. update() returns the reading with `delta` set
+-- (nil when not computable). The first reading after a restart has no delta.
+function W.new_tracker()
+  local t = { prev = nil, cur = nil }
+  function t:update(reading, now_s)
+    if not reading then return nil end
+    if not self.cur or reading.ts ~= self.cur.ts then
+      if self.cur and reading.ts > self.cur.ts then self.prev = self.cur end
+      if not self.cur or reading.ts > self.cur.ts then self.cur = reading end
+    end
+    local out = {}
+    for k, v in pairs(reading) do out[k] = v end
+    out.delta = (self.prev and reading.ts == self.cur.ts) and W.delta(self.prev, reading, now_s) or nil
+    return out
+  end
+  return t
+end
+
 -- Debug lines for the probe face.
 function W.debug_lines(raw, now_s)
   local lines = {}

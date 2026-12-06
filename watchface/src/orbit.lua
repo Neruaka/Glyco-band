@@ -241,11 +241,12 @@ local function now_s()
 end
 
 local wraw = {}   -- latest raw weather data source values
+local tracker = weather.new_tracker()
 
 local function read_reading()
   if SOURCE == "weather" then
     local reading = weather.decode(wraw, now_s())
-    return reading
+    return tracker:update(reading, now_s())  -- adds the delta (ADR-15)
   end
   for _, path in ipairs(DATA_PATHS) do
     local f = io.open(path, "r")

@@ -18,6 +18,8 @@ M.SETTINGS = {
   -- MiSans may lack it: switch only after checking on the device.
   thousands_sep = " ",
   low_battery_pct = 20,
+  display_low = 40,      -- at or below: show LOW instead of a number (Dexcom G6 range)
+  display_high = 400,    -- at or above: show HIGH
   future_tolerance_s = 120, -- clock skew allowed between phone and band; more = invalid
 }
 
@@ -169,6 +171,8 @@ end
 
 function M.fmt_value(sgv)
   if not finite(sgv) then return M.HIDDEN_TEXT end
+  if sgv <= S().display_low then return "LOW" end
+  if sgv >= S().display_high then return "HIGH" end
   if S().unit == "mmol" then
     return string.format("%.1f", sgv / M.MGDL_PER_MMOL)
   end
