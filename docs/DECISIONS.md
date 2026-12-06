@@ -79,3 +79,9 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context:** the owner corrected the gate 1 input: Wallet, Calculator and WatchDripXiaomi install from the mod catalogue, but opening any of them shows a black screen and reboots the band. Our band app embedded in a watchface was not installed.
 - **Decision:** gate 1 stays `pending` until our own minimal band app has been tried through the hidden install page (a later checkpoint, with the owner's consent, since it may reboot the band). In parallel, research the crash cause and the fallback channels that feed a Lua watchface without a band app while keeping Mi Fitness (weather, notifications, media), ahead of the guide's fallback B (Gadgetbridge).
 - **Consequences:** the watchface work stays useful in every branch; the band app work is paused.
+
+## ADR-12 — Owner decisions after the probes (CP-06, CP-07)
+
+- **Context:** probe v3 shows NuttX with a working shell (`ls`, `ps`, `help`), our `.rpk` copied into the watchface folder but not installed, an almost empty `/data/quickapp`, and readable weather data sources whose raw values look like the real value × 256.
+- **Decision (owner):** try our own band app through the hidden install page (CP-08), with the phone app stopped during the first opening to avoid a launch loop. If band apps cannot run, take fallback A: Gadgetbridge pushes glucose as weather fields read by the Lua watchface, after a few days of testing Gadgetbridge.
+- **Consequences:** the Orbit watchface gets a data-source abstraction (file or weather fields); the weather encoding and its precision are designed before any phone work on fallback A.
