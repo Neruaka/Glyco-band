@@ -24,25 +24,37 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - run: sudo apt-get update && sudo apt-get install -y lua5.4 jq
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        if: hashFiles('android/gradlew') != ''
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: hashFiles('band-app/package.json') != ''
+        with:
+          node-version: '22'
+
+      - name: Install band-app dependencies
+        if: hashFiles('band-app/package.json') != ''
+        working-directory: band-app
+        run: npm ci
 
       - name: Verify
         run: ./scripts/verify.sh
 
       - name: Version
         id: v
-        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+        env:
+          TAG: ${{ github.ref_name }}
+        run: echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
 
       - name: Prepare dist
         run: mkdir -p dist
-
-      - uses: actions/setup-java@v4
-        if: hashFiles('android/gradlew') != ''
-        with:
-          distribution: temurin
-          java-version: '17'
 
       - name: Build signed APK
         if: hashFiles('android/gradlew') != ''
@@ -51,6 +63,7 @@ jobs:
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VERSION: ${{ steps.v.outputs.version }}
         run: |
           if [ -z "$KS_B64" ]; then echo "::warning::Android signing secrets missing, APK skipped"; exit 0; fi
           echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
@@ -61,35 +74,36 @@ jobs:
             echo "keyPassword=$KEY_PASS"
           } > android/keystore.properties
           (cd android && ./gradlew --no-daemon assembleRelease)
-          cp "$(find android -path '*outputs/apk/release/*.apk' | head -n1)" \
-            "dist/glyco-band-${{ steps.v.outputs.version }}.apk"
-          rm -f android/keystore.properties "$RUNNER_TEMP/release.jks"
+          cp "$(find android -path '*outputs/apk/release/*.apk' | head -n1)" "dist/glyco-band-${VERSION}.apk"
 
-      - uses: actions/setup-node@v4
-        if: hashFiles('band-app/package.json') != ''
-        with:
-          node-version: '22'
+      - name: Remove Android signing material
+        if: always()
+        run: rm -f android/keystore.properties "$RUNNER_TEMP/release.jks"
 
       - name: Build signed RPK
         if: hashFiles('band-app/package.json') != ''
         env:
           PRIV_B64: ${{ secrets.BAND_SIGN_PRIVATE_PEM_BASE64 }}
           CERT_B64: ${{ secrets.BAND_SIGN_CERT_PEM_BASE64 }}
+          VERSION: ${{ steps.v.outputs.version }}
         run: |
           if [ -z "$PRIV_B64" ] || [ -z "$CERT_B64" ]; then echo "::warning::Band signing secrets missing, RPK skipped"; exit 0; fi
+          npm install -g aiot-toolkit@2.0.5
           mkdir -p band-app/sign/release
           echo "$PRIV_B64" | base64 -d > band-app/sign/release/private.pem
           echo "$CERT_B64" | base64 -d > band-app/sign/release/certificate.pem
-          npm install -g aiot-toolkit
-          cd band-app
-          npm ci || npm install
-          aiot release
-          cp "$(find dist -name '*.rpk' | head -n1)" "../dist/glyco-band-${{ steps.v.outputs.version }}.rpk"
-          rm -rf sign/release/private.pem sign/release/certificate.pem
+          (cd band-app && aiot release)
+          cp "$(find band-app/dist -name '*.rpk' | head -n1)" "dist/glyco-band-${VERSION}.rpk"
+
+      - name: Remove band signing material
+        if: always()
+        run: rm -f band-app/sign/release/private.pem band-app/sign/release/certificate.pem
 
       - name: Package watchface
         if: hashFiles('watchface/src/*.lua') != ''
-        run: ./scripts/package-watchface.sh "${{ steps.v.outputs.version }}"
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: ./scripts/package-watchface.sh "$VERSION"
 
       - name: Checksums
         working-directory: dist
@@ -103,11 +117,13 @@ jobs:
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.v.outputs.version }}
         run: |
           flags=""
-          case "$GITHUB_REF_NAME" in *-*) flags="--prerelease";; esac
-          notes="$(awk -v v="${{ steps.v.outputs.version }}" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md)"
+          case "$TAG" in *-*) flags="--prerelease";; esac
+          notes="$(awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md)"
           [ -n "$notes" ] || notes="See CHANGELOG.md."
           shopt -s nullglob
-          gh release create "$GITHUB_REF_NAME" dist/* --draft $flags \
-            --title "$GITHUB_REF_NAME" --notes "$notes"
+          gh release create "$TAG" dist/* --draft $flags \
+            --title "$TAG" --notes "$notes"

@@ -2,8 +2,9 @@
 *.jks
 *.p12
 *.keystore
-private.pem
-certificate.pem
+*.pfx
+*.p8
+*.pem
 keystore.properties
 # builds
 **/build/

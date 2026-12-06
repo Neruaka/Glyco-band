@@ -32,7 +32,7 @@ log "installing platform-tools, $PLATFORM, build-tools $BUILD_TOOLS"
 
 if ! command -v aiot >/dev/null; then
   log "installing aiot-toolkit into $NPM_PREFIX"
-  npm install -g --prefix "$NPM_PREFIX" aiot-toolkit
+  npm install -g --prefix "$NPM_PREFIX" aiot-toolkit@2.0.5
 fi
 
 log "versions"

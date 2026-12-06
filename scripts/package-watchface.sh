@@ -10,14 +10,12 @@ command -v python3 >/dev/null || { echo "python3 not found" >&2; exit 2; }
 mkdir -p dist
 out="dist/glyco-band-watchface-${version}.zip"
 rm -f "$out"
-python3 -I - "$out" <<'PY'
-import os, sys, zipfile
+git ls-files -z watchface | grep -zv '^watchface/tests/' | python3 -I -c '
+import sys, zipfile
 out = sys.argv[1]
+names = [n for n in sys.stdin.buffer.read().decode().split("\0") if n]
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-    for root, dirs, files in os.walk("watchface"):
-        dirs[:] = sorted(d for d in dirs if d != "tests")
-        for f in sorted(files):
-            if f != ".DS_Store":
-                z.write(os.path.join(root, f))
-PY
+    for n in sorted(names):
+        z.write(n)
+' "$out"
 echo "$out"
