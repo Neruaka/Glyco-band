@@ -5,6 +5,32 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 
 <!-- checkpoints go below this line -->
 
+## CP-04 — Install the probe watchface (gates 1 and 3)
+- **Status:** open
+- **Opened:** 2026-12-06
+
+### Why
+This one install tests two gates. The probe watchface carries our band app inside it (EasyFace ≥ 4.50 feature), so we learn whether the band accepts our app (gate 1), and the face shows on screen which file paths it can read (gate 3). The band app will show "waiting" because the phone app cannot talk to it yet; that is expected. Do it after CP-01 (you need EasyFace working). About 20 minutes.
+
+### Steps
+1. Check that your EasyFace is version 4.50 or newer (Help → About). If it is older, update it first from https://github.com/m0tral/EasyFace/releases.
+2. In Windows Explorer, open `\\wsl$\Ubuntu\home\fred\glyco-band\dist\watchface-spike\` and copy the folder `GlycoSpike` to a Windows folder, for example `C:\GlycoSpike`.
+3. In EasyFace, open `C:\GlycoSpike\GlycoSpike.fprj` and build it, as you did for the sample.
+4. Copy the full text of the build log (it should contain "App found, packing.."), or write down any error line containing "Rpk".
+5. Upload the built `.face` to the community database and install it on the band from Mi Fitness mod, as for the sample.
+6. On the band, wait 30 seconds on the watchface, then take a photo of the screen. It shows a list of numbered lines (`1 ok ...` or `1 -- ...`), a "discovery" line and a line starting with `os.execute:`.
+7. Open the band app list and scroll to the end. Note whether an app named "Glyco" (or `com.neruaka.glycoband`) appeared. If it did, open it and take a photo of its screen.
+8. Put your usual watchface back if you want; nothing else needs to stay installed.
+
+### Question
+1. Build log: paste it, or the error lines.
+2. Watchface: attach or describe the photo (all numbered lines, the discovery line, the `os.execute:` line).
+3. Band app list: did our app appear? yes / no. If yes, what does its screen show?
+
+### Answer
+_(pending)_
+
+
 ## CP-03 — Fix the Android signing settings
 - **Status:** open
 - **Opened:** 2026-12-06
