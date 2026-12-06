@@ -43,6 +43,7 @@ class MainActivity : Activity() {
             setOnClickListener { BridgeService.sendNow(this@MainActivity) }
         }
         listOf(status, start, stop, now).forEach { root.addView(it) }
+        DebugActions.install(this, root)
         setContentView(root)
     }
 
