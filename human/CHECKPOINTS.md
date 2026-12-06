@@ -5,6 +5,25 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 
 <!-- checkpoints go below this line -->
 
+## CP-07 — Two decisions: try our own band app, and the fallback if band apps cannot run
+- **Status:** open
+- **Opened:** 2026-12-06
+
+### Why
+The catalogue apps crash your band (black screen, reboot). Research (`docs/research/gate1-crash.md`) says the most likely cause is a reduced quick app runtime on the global 9 Pro firmware, but that is not proven: our band app is much simpler (plain JavaScript) and could still run. Only a real try settles gate 1. If band apps cannot run, the best fallback found (`docs/research/lua-data-channels.md`) feeds the watchface through the band's weather fields, but only Gadgetbridge can push custom weather, and Gadgetbridge replaces Mi Fitness as the band's companion app. These are your decisions; nothing is done before you answer. No steps, only answers.
+
+### Question
+1. **Try our own band app?** After CP-05 (installer page opens), you would install our `.rpk` from that page and open it once on the band. Risk: the same black screen and reboot as the catalogue apps; the band survived three such reboots, and the app can be removed from the same page. Options: yes / no / yes, but only after the probe results (CP-06).
+2. **If band apps cannot run, which way?**
+   - **A. Gadgetbridge + weather channel:** a small phone app turns each glucose reading into "weather" (for example air quality index = glucose, temperature = trend) that Gadgetbridge pushes to the band; our watchface shows it. Gadgetbridge replaces Mi Fitness while it is paired: steps, sleep and heart rate then go to Gadgetbridge (open source, local, Xiaomi support marked experimental), your Mi Fitness history stays in the Xiaomi cloud, and you can switch back by pairing Mi Fitness again. The team would first ask you to test Gadgetbridge for a few days.
+   - **B. Change watch** (the guide's plan D, for example Bangle.js 2, which already has a glucose widget).
+   - **C. Stop here** and publish what works (the watchface and the research) as is.
+   - Or describe another preference.
+
+### Answer
+_(pending)_
+
+
 ## CP-06 — Install probe v2 (find where band apps live)
 - **Status:** open
 - **Opened:** 2026-12-06
