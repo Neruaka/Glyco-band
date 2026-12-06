@@ -20,9 +20,12 @@ The Android build cannot sign the app: Gradle reports "keystore password was inc
 5. Optional check: in the same terminal, run `cd ~/glyco-band/android && ./gradlew assembleRelease` and note whether it ends with "BUILD SUCCESSFUL".
 6. Confirm that `band-app/sign/release/certificate.pem` was exported from this same `glyco.jks` (as in the guide, section 2.3). If you are not sure, say so.
 
+7. Unlock the phone, open the app "Glyco Bridge" (installed by the team), tap **Start**, and allow notifications when Android asks. Leave the phone unlocked for 3 minutes so the team can read the app's logs. The band shows nothing yet; that is expected.
+
 ### Question
 1. Does `./gradlew assembleRelease` end with "BUILD SUCCESSFUL"? yes / no / not tried.
 2. Were the band app `.pem` files made from this same `glyco.jks`? yes / no / not sure.
+3. Did you tap Start in Glyco Bridge? yes / no. Did a dialog other than the notification permission appear? If so, what did it say?
 
 ### Answer
 _(pending)_
