@@ -23,12 +23,13 @@ import java.util.Locale
  */
 class BridgeService : Service() {
     private lateinit var publisher: WeatherPublisher
-    private val dedup = ReadingDeduplicator()
+    private lateinit var pipeline: ReadingPipeline
     private var receiver: XdripReceiver? = null
 
     override fun onCreate() {
         super.onCreate()
         publisher = WeatherPublisher(this)
+        pipeline = ReadingPipeline(publish = { publisher.publish(it) })
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -85,23 +86,19 @@ class BridgeService : Service() {
     /** One publication per new reading; null means xDrip+ had no usable value. */
     private fun handle(reading: GlucoseReading?) {
         val now = System.currentTimeMillis()
-        val payload: WeatherPayload
         if (reading == null) {
-            payload = WeatherEncoder.noData(now)
             BridgeStatus.update { it.copy(lastXdrip = "${clock(now)} no data") }
         } else {
-            if (!dedup.shouldSend(reading.ts)) {
-                Log.i(BandSender.TAG, "skip duplicate ts=${reading.ts}")
-                return
-            }
-            payload = WeatherEncoder.encode(reading)
             BridgeStatus.update { it.copy(lastXdrip = "${clock(now)} ${reading.sgv} ${reading.trend}") }
         }
-        val error = publisher.publish(payload)
-        if (error == null && reading != null) dedup.markSent(reading.ts)
+        val out = pipeline.handle(reading, now)
+        if (out.skippedDuplicate) {
+            Log.i(BandSender.TAG, "skip duplicate ts=${reading?.ts}")
+            return
+        }
         BridgeStatus.update {
             it.copy(
-                lastPublish = "${clock(now)} " + (error?.let { e -> "FAIL $e" } ?: "OK ${payload.flag}"),
+                lastPublish = "${clock(now)} " + (out.error?.let { e -> "FAIL $e" } ?: "OK ${out.payload?.flag}"),
                 gadgetbridge = if (publisher.isGadgetbridgeInstalled()) "installed" else "not installed",
             )
         }

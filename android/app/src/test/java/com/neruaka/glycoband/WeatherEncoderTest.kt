@@ -170,3 +170,88 @@ class WeatherVectorsTest {
         }
     }
 }
+
+class ReadingPipelineTest {
+    private val published = mutableListOf<WeatherPayload>()
+    private var failNext = false
+    private val pipeline = ReadingPipeline(publish = {
+        if (failNext) "boom" else { published += it; null }
+    })
+
+    private fun r(ts: Long, sgv: Int = 120) = GlucoseReading(sgv, "Flat", 0, ts)
+
+    @Test
+    fun onePublicationPerNewReading() {
+        assertEquals(true, pipeline.handle(r(1_000_000), 5).published)
+        assertEquals(true, pipeline.handle(r(1_300_000), 6).published)
+        assertEquals(2, published.size)
+    }
+
+    @Test
+    fun duplicateAndOlderAreSkipped() {
+        pipeline.handle(r(2_000_000), 1)
+        assertEquals(true, pipeline.handle(r(2_000_000), 2).skippedDuplicate)
+        assertEquals(true, pipeline.handle(r(1_000_000), 3).skippedDuplicate)
+        assertEquals(1, published.size)
+    }
+
+    @Test
+    fun failedPublishIsNotMarkedSentSoItCanRetry() {
+        failNext = true
+        val out = pipeline.handle(r(3_000_000), 1)
+        assertEquals("boom", out.error)
+        failNext = false
+        assertEquals(true, pipeline.handle(r(3_000_000), 2).published)
+    }
+
+    @Test
+    fun invalidXdripValueBecomesExplicitNoData() {
+        assertEquals(null, XdripParser.parse(0.0, "Flat", 5L, null))
+        val out = pipeline.handle(null, 7_000_000)
+        assertEquals(GlucoseFlag.NO_DATA, out.payload!!.flag)
+        assertEquals(0, out.payload!!.glucose)
+        // no-data is never deduplicated: every attempt is published
+        pipeline.handle(null, 7_300_000)
+        assertEquals(2, published.size)
+    }
+
+    @Test
+    fun xdripLowAndHighAreClamped() {
+        // xDrip+ sends a numeric estimate; its LOW/HIGH labels are display-only (BroadcastGlucose.java:112,139).
+        val low = pipeline.handle(XdripParser.parse(25.0, "SingleDown", 10_000_000L, null), 1)
+        assertEquals(40, low.payload!!.glucose); assertEquals(GlucoseFlag.LOW, low.payload!!.flag)
+        val high = pipeline.handle(XdripParser.parse(499.6, "DoubleUp", 10_300_000L, null), 2)
+        assertEquals(400, high.payload!!.glucose); assertEquals(GlucoseFlag.HIGH, high.payload!!.flag)
+        assertEquals(0, XdripParser.parse(100.0, "NOT COMPUTABLE", 5L, null)!!.let { WeatherEncoder.encode(it).trend })
+    }
+}
+
+class BootPolicyTest {
+    @Test
+    fun startsOnlyOnBootAndOnlyIfEnabled() {
+        val boot = "android.intent.action.BOOT_COMPLETED"
+        assertEquals(true, BootPolicy.shouldStart(boot, true))
+        assertEquals(false, BootPolicy.shouldStart(boot, false))
+        assertEquals(false, BootPolicy.shouldStart("android.intent.action.MY_PACKAGE_REPLACED", true))
+        assertEquals(false, BootPolicy.shouldStart(null, true))
+    }
+}
+
+class TimeZoneIndependenceTest {
+    @Test
+    fun encodingIgnoresDefaultTimeZone() {
+        val saved = java.util.TimeZone.getDefault()
+        try {
+            val ts = ZonedDateTime.of(2026, 10, 25, 0, 30, 0, 0, ZoneOffset.UTC).toInstant().toEpochMilli()
+            val results = listOf("UTC", "Europe/Paris", "America/Los_Angeles", "Pacific/Kiritimati").map { id ->
+                java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(id))
+                WeatherEncoder.encode(GlucoseReading(110, "Flat", 0, ts)).toJson()
+            }
+            assertEquals(1, results.toSet().size)
+            val p = WeatherEncoder.encode(GlucoseReading(110, "Flat", 0, ts))
+            assertEquals(0, p.hour); assertEquals(30, p.minute); assertEquals(25, p.day)
+        } finally {
+            java.util.TimeZone.setDefault(saved)
+        }
+    }
+}

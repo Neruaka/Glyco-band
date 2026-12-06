@@ -25,6 +25,17 @@ does not call it.
 - Gadgetbridge must be installed; the publisher sends an explicit broadcast to its package
   (release or nightly). Mi Fitness must not compete for the band.
 
+## Gadgetbridge cache and reconnection
+
+Gadgetbridge keeps the latest weather and pushes it again, so the app does not republish:
+`GenericWeatherReceiver` stores each accepted broadcast even when the device service is not running
+(it only skips the push, lines 115-117); `WeatherRepository.setWeatherSpec` saves it to the cache
+(`cache_weather` preference, default on); `XiaomiWeatherService` sends the cached weather when the
+device connects and when the band requests it (subtype 3). A reading published while the band is out
+of range therefore reaches the band on reconnection; its age is computed by the face from the
+reading time, so it shows as stale or hidden. Caveat: Gadgetbridge must not be force-stopped, and
+`cache_weather` must stay enabled for a restart of Gadgetbridge itself.
+
 ## Wire encoding
 
 Glucose is bounded to 40-400 mg/dL on the wire. Values below 40 are sent as 40 and values above
