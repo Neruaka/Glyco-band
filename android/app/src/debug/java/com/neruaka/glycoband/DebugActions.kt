@@ -32,7 +32,17 @@ object DebugActions {
             text = "Send test reading"
             setOnClickListener { BridgeService.publish(activity, GlucoseReading(sgv = 123, trend = "Flat", delta = 0, ts = System.currentTimeMillis())) }
         }
+        val probe = Button(activity).apply {
+            text = "Send field probe"
+            setOnClickListener { error.text = "field probe: " + FieldProbe.send(activity, FieldProbe.MAIN) }
+        }
+        val probeNeg = Button(activity).apply {
+            text = "Send field probe (negatives)"
+            setOnClickListener { error.text = "field probe (neg): " + FieldProbe.send(activity, FieldProbe.NEGATIVES) }
+        }
         root.addView(test)
+        root.addView(probe)
+        root.addView(probeNeg)
         root.addView(button)
         root.addView(error)
     }

@@ -1,0 +1,319 @@
+{
+ "comment": "Dummy values for probe v5. json_fields = WeatherJson sent by the debug button (timestamp added at send time). expected = band data source -> value after Gadgetbridge (temperatures: Kelvin - 273); raw = value*256; value null = to be found by the probe. Negatives variant: today min, tomorrow max/min below zero.",
+ "probes": {
+  "main": {
+   "json_fields": {
+    "location": "G",
+    "currentTemp": 280,
+    "currentConditionCode": 500,
+    "todayMaxTemp": 284,
+    "todayMinTemp": 276,
+    "currentHumidity": 42,
+    "uvIndex": 4,
+    "airQuality": {
+     "aqi": 123
+    },
+    "pressure": 1013,
+    "windDirection": 222,
+    "windSpeed": 5.0,
+    "sunRise": 1796533800,
+    "sunSet": 1796566200,
+    "forecasts": [
+     {
+      "maxTemp": 288,
+      "minTemp": 279,
+      "conditionCode": 800
+     }
+    ]
+   },
+   "expected": {
+    "weatherCurrentTemperature": {
+     "json": "currentTemp",
+     "sent": 280,
+     "value": 7,
+     "raw": 1792
+    },
+    "weatherCurrentWeather": {
+     "json": "currentConditionCode",
+     "sent": 500,
+     "value": null,
+     "note": "Xiaomi code mapped from OWM 500 (light rain); value found by the probe",
+     "raw": null
+    },
+    "weatherTodayTemperatureMax": {
+     "json": "todayMaxTemp",
+     "sent": 284,
+     "value": 11,
+     "raw": 2816
+    },
+    "weatherTodayTemperatureMin": {
+     "json": "todayMinTemp",
+     "sent": 276,
+     "value": 3,
+     "raw": 768
+    },
+    "weatherTomorrowTemperatureMax": {
+     "json": "forecasts[0].maxTemp",
+     "sent": 288,
+     "value": 15,
+     "raw": 3840
+    },
+    "weatherTomorrowTemperatureMin": {
+     "json": "forecasts[0].minTemp",
+     "sent": 279,
+     "value": 6,
+     "raw": 1536
+    },
+    "weatherCurrentHumidity": {
+     "json": "currentHumidity",
+     "sent": 42,
+     "value": 42,
+     "raw": 10752
+    },
+    "weatherCurrentUVIndex": {
+     "json": "uvIndex",
+     "sent": 4,
+     "value": 4,
+     "raw": 1024
+    },
+    "weatherCurrentAirQualityIndex": {
+     "json": "airQuality.aqi",
+     "sent": 123,
+     "value": 123,
+     "raw": 31488
+    },
+    "weatherCurrentPressure": {
+     "json": "pressure",
+     "sent": 1013,
+     "value": null,
+     "note": "1013 or 101300 (Gadgetbridge sends pressure*100); found by the probe",
+     "raw": null
+    },
+    "weatherCurrentWindAngle": {
+     "json": "windDirection",
+     "sent": 222,
+     "value": null,
+     "note": "222 if the angle is passed through, else unknown",
+     "raw": null
+    },
+    "weatherCurrentWindSpeed": {
+     "json": "windSpeed",
+     "sent": 5.0,
+     "value": null,
+     "note": "Gadgetbridge sends a Beaufort level derived from windSpeed; found by the probe",
+     "raw": null
+    },
+    "weatherCurrentWindLevel": {
+     "json": "windSpeed",
+     "sent": 5.0,
+     "value": null,
+     "note": "unknown; found by the probe",
+     "raw": null
+    },
+    "weatherCurrentWindDirection": {
+     "json": "windDirection",
+     "sent": 222,
+     "value": null,
+     "note": "text direction; found by the probe",
+     "raw": null
+    },
+    "weatherCurrentSunRiseHour": {
+     "json": "sunRise",
+     "sent": 1796533800,
+     "value": null,
+     "note": "hypothesis: hour in some zone",
+     "raw": null
+    },
+    "weatherCurrentSunRiseMinute": {
+     "json": "sunRise",
+     "sent": 1796533800,
+     "value": null,
+     "raw": null
+    },
+    "weatherCurrentSunSetHour": {
+     "json": "sunSet",
+     "sent": 1796566200,
+     "value": null,
+     "raw": null
+    },
+    "weatherCurrentSunSetMinute": {
+     "json": "sunSet",
+     "sent": 1796566200,
+     "value": null,
+     "raw": null
+    },
+    "weatherCurrentTemperatureFeel": {
+     "json": null,
+     "sent": null,
+     "value": null,
+     "note": "never sent by Gadgetbridge: expected nil",
+     "raw": null
+    },
+    "weatherCurrentChanceOfRain": {
+     "json": null,
+     "sent": null,
+     "value": null,
+     "note": "never sent by Gadgetbridge: expected nil",
+     "raw": null
+    }
+   }
+  },
+  "negatives": {
+   "json_fields": {
+    "location": "G",
+    "currentTemp": 270,
+    "currentConditionCode": 500,
+    "todayMaxTemp": 284,
+    "todayMinTemp": 270,
+    "currentHumidity": 42,
+    "uvIndex": 4,
+    "airQuality": {
+     "aqi": 123
+    },
+    "pressure": 1013,
+    "windDirection": 222,
+    "windSpeed": 5.0,
+    "sunRise": 1796533800,
+    "sunSet": 1796566200,
+    "forecasts": [
+     {
+      "maxTemp": 270,
+      "minTemp": 263,
+      "conditionCode": 800
+     }
+    ]
+   },
+   "expected": {
+    "weatherCurrentTemperature": {
+     "json": "currentTemp",
+     "sent": 270,
+     "value": -3,
+     "raw": -768
+    },
+    "weatherCurrentWeather": {
+     "json": "currentConditionCode",
+     "sent": 500,
+     "value": null,
+     "note": "Xiaomi code mapped from OWM 500 (light rain); value found by the probe",
+     "raw": null
+    },
+    "weatherTodayTemperatureMax": {
+     "json": "todayMaxTemp",
+     "sent": 284,
+     "value": 11,
+     "raw": 2816
+    },
+    "weatherTodayTemperatureMin": {
+     "json": "todayMinTemp",
+     "sent": 270,
+     "value": -3,
+     "raw": -768
+    },
+    "weatherTomorrowTemperatureMax": {
+     "json": "forecasts[0].maxTemp",
+     "sent": 270,
+     "value": -3,
+     "raw": -768
+    },
+    "weatherTomorrowTemperatureMin": {
+     "json": "forecasts[0].minTemp",
+     "sent": 263,
+     "value": -10,
+     "raw": -2560
+    },
+    "weatherCurrentHumidity": {
+     "json": "currentHumidity",
+     "sent": 42,
+     "value": 42,
+     "raw": 10752
+    },
+    "weatherCurrentUVIndex": {
+     "json": "uvIndex",
+     "sent": 4,
+     "value": 4,
+     "raw": 1024
+    },
+    "weatherCurrentAirQualityIndex": {
+     "json": "airQuality.aqi",
+     "sent": 123,
+     "value": 123,
+     "raw": 31488
+    },
+    "weatherCurrentPressure": {
+     "json": "pressure",
+     "sent": 1013,
+     "value": null,
+     "note": "1013 or 101300 (Gadgetbridge sends pressure*100); found by the probe",
+     "raw": null
+    },
+    "weatherCurrentWindAngle": {
+     "json": "windDirection",
+     "sent": 222,
+     "value": null,
+     "note": "222 if the angle is passed through, else unknown",
+     "raw": null
+    },
+    "weatherCurrentWindSpeed": {
+     "json": "windSpeed",
+     "sent": 5.0,
+     "value": null,
+     "note": "Gadgetbridge sends a Beaufort level derived from windSpeed; found by the probe",
+     "raw": null
+    },
+    "weatherCurrentWindLevel": {
+     "json": "windSpeed",
+     "sent": 5.0,
+     "value": null,
+     "note": "unknown; found by the probe",
+     "raw": null
+    },
+    "weatherCurrentWindDirection": {
+     "json": "windDirection",
+     "sent": 222,
+     "value": null,
+     "note": "text direction; found by the probe",
+     "raw": null
+    },
+    "weatherCurrentSunRiseHour": {
+     "json": "sunRise",
+     "sent": 1796533800,
+     "value": null,
+     "note": "hypothesis: hour in some zone",
+     "raw": null
+    },
+    "weatherCurrentSunRiseMinute": {
+     "json": "sunRise",
+     "sent": 1796533800,
+     "value": null,
+     "raw": null
+    },
+    "weatherCurrentSunSetHour": {
+     "json": "sunSet",
+     "sent": 1796566200,
+     "value": null,
+     "raw": null
+    },
+    "weatherCurrentSunSetMinute": {
+     "json": "sunSet",
+     "sent": 1796566200,
+     "value": null,
+     "raw": null
+    },
+    "weatherCurrentTemperatureFeel": {
+     "json": null,
+     "sent": null,
+     "value": null,
+     "note": "never sent by Gadgetbridge: expected nil",
+     "raw": null
+    },
+    "weatherCurrentChanceOfRain": {
+     "json": null,
+     "sent": null,
+     "value": null,
+     "note": "never sent by Gadgetbridge: expected nil",
+     "raw": null
+    }
+   }
+  }
+ }
+}
