@@ -109,3 +109,15 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context (CP-09):** the band key was found in the Mi Fitness logs and Gadgetbridge paired with the band. A made-up reading from the phone app and then real xDrip+ readings reached the band; probe v4 decoded value, trend, time and check correctly, with a plausible age; the Orbit test face matched the mockup. Bug: the steps widget showed the raw weather temperature value.
 - **Decision:** gate 3 is go for the weather channel. Next: fix the steps source, study whether real weather can share the weather fields (owner message of 2026-12-06), write the test plan and the install guide, then a pre-release for the field test.
 - **Consequences:** phase 5 continues on `feat/fallback-a`; the owner's few-day Gadgetbridge trial doubles as the start of the field test once the steps bug is fixed.
+
+## ADR-17 — Health data sources are scaled by 256 (steps fix confirmed)
+
+- **Context:** CP-09 showed `3 840` steps on Orbit. Band data sources are fixed point (raw = value × 256), like battery and weather; Orbit printed the raw step count.
+- **Decision:** `layout.lua` divides steps and sleep by `DATA_SCALE = 256`, as it already did for battery (commit 88b4c63). A test checks that each widget reads only its own data source.
+- **Consequences:** CP-10 confirmed on the band that Orbit's steps follow the band's own count. The sleep unit after scaling is still unchecked (needs a night of data).
+
+## ADR-18 — Real weather dropped (option A)
+
+- **Context:** the owner first asked to keep the real weather next to glucose; research found it possible with limits (encoding v2, Breezy Weather as source, probe v5 to validate). The owner then chose option A: the current Orbit content is all that is needed.
+- **Decision:** no real weather. The weather fields stay fully used by the glucose encoding (ADR-13). Encoding v2 and the Breezy Weather receiver are not built; probe v5 and the debug "field probe" buttons stay as unused development tools and are not run.
+- **Consequences:** a real weather app must not push to Gadgetbridge at the same time, or it overwrites the reading until the next one (the check value rejects it). `docs/research/weather-coexistence.md` is kept for reference.
