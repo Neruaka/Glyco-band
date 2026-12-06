@@ -68,7 +68,7 @@ The mod keeps the international package name `com.xiaomi.wearable` and exports t
   `PathClassLoader` and builds `FragmentParams` through the obfuscated builder
   `FragmentParams$b` (methods `e(Class)` and `b()`). Then it calls `ActivityManager.startActivity`
   with calling package `com.android.shell`. **The obfuscated names depend on the app version**: they
-  may differ in 3.52.0i.
+  are still valid in 3.52.0i, and a public constructor makes them unnecessary (see `hidden-installer.md`).
 - Then: type the package name, tap "install third app", and pick the `.rpk` in the system file picker.
 - The same page in a patched Mi Fitness: "Profile -> About this app -> User Agreement", enter the package
   name, "install third app" (<https://github.com/maga32/RedmiWatch5-Noti/blob/main/README.md>, Redmi Watch 5).
