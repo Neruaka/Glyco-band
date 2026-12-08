@@ -5,6 +5,34 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 
 <!-- checkpoints go below this line -->
 
+## CP-13 — Install Orbit 1.0.1: sleep value and tap on sleep
+- **Status:** open
+- **Opened:** 2026-12-08
+
+### Why
+Fixes your two messages of 2026-12-08. The sleep source is in hours, as you guessed (6.9 now reads 6 h 54), and Orbit has a new tap zone on the sleep item that should open the band's sleep page. Neither can be proven without the band. Your answer decides the v1.0.1 release. About 10 minutes.
+
+### Steps
+1. Copy `\\wsl$\kali-linux\home\fred\glyco-band\dist\faces\glyco-orbit-v1.0.1.face` to the phone (83012 bytes).
+2. In Gadgetbridge: the band → App Manager (watchfaces) → **+** → pick the file. Select it on the band.
+3. Wait for the next glucose reading (up to 5 minutes).
+4. Compare the sleep value on Orbit with the duration on the band's own sleep screen.
+5. Tap the sleep item (icon or value) on Orbit.
+6. Go back to Orbit and check that glucose, age and steps still update.
+7. Tap the glucose value, then the steps: nothing should happen.
+8. Swipe in all four directions (also starting on the sleep item), then long-press: navigation and the watchface picker should work as before.
+
+If the band freezes or reboots, switch to another watchface and tell us.
+Do not write any glucose value.
+
+### Question
+1. Sleep on Orbit compared with the sleep screen: same / a few minutes apart (write both durations) / wrong (write both)
+2. Tap on sleep: opens the sleep page / nothing happens / something else (describe)
+3. Steps 6 to 8 all as expected? yes / no (describe)
+
+### Answer
+_(pending)_
+
 ## CP-12 — Install the Orbit face with bold date and age line
 - **Status:** closed
 - **Opened:** 2026-12-06

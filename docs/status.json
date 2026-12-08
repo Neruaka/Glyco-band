@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-08T20:00:11Z",
+  "updated": "2026-12-08T20:10:35Z",
   "milestone": "v1.0.1",
-  "summary": "Field test feedback: fixing the sleep value on Orbit and checking whether a tap can open the band sleep page.",
+  "summary": "Orbit 1.0.1 (sleep fix and tap on sleep) is built and reviewed; waiting for the owner to check it on the band (CP-13).",
   "phases": [
     {
       "n": 0,
@@ -67,9 +67,9 @@
     {
       "id": "watchface",
       "name": "Watchface",
-      "progress": 80,
-      "state": "in progress",
-      "note": "Fixing the sleep unit (v1.0.1)"
+      "progress": 90,
+      "state": "blocked",
+      "note": "Orbit 1.0.1 waiting for the band check (CP-13)"
     },
     {
       "id": "design",
