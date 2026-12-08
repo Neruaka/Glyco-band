@@ -102,8 +102,7 @@ function L.fmt_date(wday, day, month, lang)
 end
 
 -- Data source values are fixed point: raw = value * DATA_SCALE (seen on the band: battery
--- 55 % = 14080, the weather fields, and a step counter of 15 = 3840). The scale is a setting
--- of the face; sleep unit (minutes or seconds after scaling) is still unverified.
+-- 55 % = 14080, the weather fields, and a step counter of 15 = 3840).
 L.DATA_SCALE = 256
 
 function L.scaled(v)
@@ -124,12 +123,15 @@ function L.steps_from_raw(v)
   return n
 end
 
--- mode "minutes": scaled value is minutes; "seconds": scaled value is seconds.
-function L.sleep_minutes_from_raw(v, mode)
-  local n = L.scaled(v)
-  if n == nil or n <= 0 then return nil end
-  if mode == "seconds" then return math.floor(n / 60) end
-  return n
+-- Sleep duration is in hours with a fraction (raw 6.9 * 256 is a 6 h 54 night), so it must
+-- not be rounded before the conversion to minutes. Anything outside a day is rejected.
+function L.sleep_minutes_from_raw(v)
+  if type(v) ~= "number" then return nil end
+  local hours = v / L.DATA_SCALE
+  if not (hours > 0 and hours <= 24) then return nil end   -- also rejects NaN
+  local minutes = math.floor(hours * 60 + 0.5)
+  if minutes == 0 then return nil end
+  return minutes
 end
 
 return L

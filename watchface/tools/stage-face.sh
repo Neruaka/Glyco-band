@@ -47,12 +47,20 @@ OUT="dist/watchface-$FACE/$NAME"
 rm -rf "dist/watchface-$FACE"
 mkdir -p "$OUT/app/lua" "$OUT/images" "$OUT/output" # the compiler writes <name>.info into output/
 
+# Orbit only: native EasyFace tap zone over the sleep column, opening the band's sleep page
+# (docs/research/watchface-tap-action.md). It must come after the Lua widget.
+TAP_WIDGETS=""
+if [ "$FACE" = "orbit" ]; then
+  TAP_WIDGETS=$'\n        <Widget Shape="30" Name="btn_[sleep]_RGBA" X="120" Y="398" Width="96" Height="72" Alpha="255" Visible_Src="0" Bitmap="btn_sleep.png" />'
+  cp watchface/tools/btn_sleep.png "$OUT/images/btn_sleep.png"
+fi
+
 # Project file: same structure as the MiBand9Pro samples (DeviceType 367, Lua widget Shape 34).
 cat > "$OUT/$NAME.fprj" <<FPRJ
 <?xml version="1.0" encoding="utf-16" ?>
 <FaceProject DeviceType="367">
     <Screen Title="Glyco $FACE" Bitmap="preview.png">
-        <Widget Shape="34" Name="app_lua%2Fmain.lua" X="0" Y="0" Width="336" Height="480" Alpha="0" Visible_Src="0" />
+        <Widget Shape="34" Name="app_lua%2Fmain.lua" X="0" Y="0" Width="336" Height="480" Alpha="0" Visible_Src="0" />${TAP_WIDGETS}
     </Screen>
 </FaceProject>
 FPRJ

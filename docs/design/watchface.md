@@ -23,6 +23,7 @@ Minimal, but not empty: one ring gives the glucose value a context (where it sit
 
 Fonts: the band's system font (`MiSans`), weights as close as available to the table above.
 All text must fit at the extreme values below without overlapping the ring.
+A tap on the sleep column opens the band's sleep page (native tap zone, 96 × 72 px at x = 120, y = 398).
 
 ## Ring
 
@@ -91,7 +92,7 @@ Draw arrows as small PNG images (the system font may not contain these glyphs).
 | --- | --- |
 | Glucose, trend, delta, timestamp | JSON file written by the band app (path: see `docs/research/`) |
 | Steps | system data source `healthStepCount` |
-| Sleep duration | system data source `healthSleepDuration` / `healthSleepDurationMinute` (verify on the 9 Pro; fall back to `--`) |
+| Sleep duration | system data source `healthSleepDuration`, in hours with a fraction (raw value / 256), `--` if absent; confirmed on the band |
 | Battery | system data source `systemStatusBattery` |
 | Time and date | system time data sources |
 

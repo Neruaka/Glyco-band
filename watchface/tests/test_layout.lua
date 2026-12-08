@@ -42,8 +42,14 @@ test("raw conversions", function()
   eq(L.battery_from_raw(25600), 100); eq(L.battery_from_raw(22272), 87); eq(L.battery_from_raw(87), 87)
   eq(L.battery_from_raw(nil), nil)
   eq(L.steps_from_raw(8412 * 256), 8412); eq(L.steps_from_raw(3840), 15); eq(L.steps_from_raw(-256), nil); eq(L.steps_from_raw(0 / 0), nil)
-  eq(L.sleep_minutes_from_raw(432 * 256), 432); eq(L.sleep_minutes_from_raw(25920 * 256, "seconds"), 432)
-  eq(L.sleep_minutes_from_raw(0), nil)
+end)
+test("sleep raw is hours * 256", function()
+  eq(L.sleep_minutes_from_raw(math.floor(6.9 * 256)), 414)   -- raw 1766: 6 h 54
+  eq(L.sleep_minutes_from_raw(7.2 * 256), 432); eq(L.sleep_minutes_from_raw(24 * 256), 1440)
+  for _, bad in ipairs({ 0, 1, -256, 24 * 256 + 1, 432 * 256, 0 / 0, math.huge, -math.huge, "1766", true }) do
+    eq(L.sleep_minutes_from_raw(bad), nil, tostring(bad))
+  end
+  eq(L.sleep_minutes_from_raw(nil), nil)
 end)
 test("label top and text width", function()
   eq(L.label_top(282, 78), 208)

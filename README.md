@@ -13,7 +13,7 @@ Glucose on the Xiaomi Smart Band 9 Pro. A companion Android app (Glyco Bridge) r
 
 ## Status
 
-**v1.0.0: personal use, comfort display only.** It works end to end on one setup (Band 9 Pro, global firmware 2.1.58). It has been used by a single person and is not validated for anyone else. Current state: [docs/STATE.md](docs/STATE.md); decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
+**v1.0.1: personal use, comfort display only.** It works end to end on one setup (Band 9 Pro, global firmware 2.1.58). It has been used by a single person and is not validated for anyone else. Current state: [docs/STATE.md](docs/STATE.md); decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## What the watchface shows
 
@@ -21,7 +21,7 @@ Glucose on the Xiaomi Smart Band 9 Pro. A companion Android app (Glyco Bridge) r
 - a ring that places the value relative to the target range;
 - the age of the reading: flagged as stale after 10 minutes, value hidden after 30 minutes;
 - `LOW` at 40 mg/dL and `HIGH` at 400 mg/dL (the sensor range is bounded to 40-400 on the wire);
-- time, date, steps, sleep and battery. Steps follow the band's own count (confirmed on the band). Sleep has not been verified over a full night yet.
+- time, date, steps, sleep and battery. Steps follow the band's own count (confirmed on the band). The sleep duration is correct and tapping the sleep item opens the band's sleep page (both confirmed on the band).
 
 It shows no alarms. Design spec: [docs/design/watchface.md](docs/design/watchface.md).
 

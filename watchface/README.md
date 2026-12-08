@@ -52,7 +52,8 @@ watchface/tools/build-face.sh dist/watchface-spike/GlycoSpike dist/build/probe.f
 
 It prints the key lines of the compiler log (full log next to the output), deletes any
 previous output first, and fails if the compiler exits with an error, reports errors, or
-produces no `.face`.
+produces no `.face`. The compiler runs from a temporary copy without `adb`, so a build
+never touches a connected device or emulator.
 
 ## Orbit v1
 
@@ -68,8 +69,8 @@ watchface/tools/stage-face.sh --face=orbit [path/to/release.rpk]
 
 Unproven on the band (hypotheses): `lvgl.Arc` and its style keys, the `ImageBar` fallback
 (needs `ring_fill_<token>.png` assets), `Image` from PNG files, the bold font name, the
-label ascent ratio, the scale of the step, sleep and battery data sources, and the AOD
-face packaging. `os.time()` is UTC and `os.date()` gives local time (seen on the band).
+label ascent ratio, the sleep tap zone, and the AOD face packaging. The system data
+sources are fixed point (raw = value * 256); sleep duration is in hours (6.9 is 6 h 54). `os.time()` is UTC and `os.date()` gives local time (seen on the band).
 An error while rendering or reading shows `---` (a decorative ring error only hides the ring).
 
 ## Upload package
