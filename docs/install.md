@@ -77,7 +77,7 @@ Before you start, let Mi Fitness sync fully. Anything not synced then may never 
 
 ### Known limitations
 
-- Sleep shows `--` until data is available; its unit after scaling has not been verified over a full night.
+- Sleep shows `--` until data is available. With data, the duration is correct, and tapping the sleep item opens the band's sleep page (both confirmed on the band with Orbit).
 - The language and date format are not yet configurable.
 - Gadgetbridge support for the Band 9 Pro is experimental; steps, heart rate and notification sync over several days are not fully verified.
 - Glyco Bridge accepts the xDrip+ broadcast, so another app installed on the phone could send it a false reading: install only apps you trust, and remember this is a comfort display where xDrip+ remains the reference.
