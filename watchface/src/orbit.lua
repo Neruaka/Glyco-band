@@ -34,8 +34,6 @@ local AOD = false
 local CLOCK_OFFSET_S = 0
 -- Ring backend: "auto" tries lvgl.Arc, then the ImageBar widget, then nothing (marker only).
 local ARC_BACKEND = "auto"
--- Unit of the healthSleepDuration data source: "minutes" or "seconds" (hypothesis, unverified).
-local SLEEP_RAW_UNIT = "minutes"
 local FONT_REGULAR = "MiSans-Regular"
 local FONT_BOLD = "MiSans-Demibold"          -- hypothesis: only seen in comments of a sample
 
@@ -308,7 +306,7 @@ local function refresh()
     local reading = read_reading()
     local sdata = {
       steps = layout.steps_from_raw(sys.steps),
-      sleep_min = layout.sleep_minutes_from_raw(sys.sleep, SLEEP_RAW_UNIT),
+      sleep_min = layout.sleep_minutes_from_raw(sys.sleep),
       battery = layout.battery_from_raw(sys.battery),
     }
     local v = glyco.view(reading, now_s(), sdata)
@@ -318,8 +316,8 @@ local function refresh()
   if not ok then pcall(fallback_view) end
 end
 
--- Data sources. Names come from MiBand8Pro/dataman_dataSrc_list.txt; whether each one fires
--- on the 9 Pro, and in which unit, is unverified (hypothesis).
+-- Data sources. Names come from MiBand8Pro/dataman_dataSrc_list.txt. Values are raw = value
+-- * 256; unit conversions are in layout.lua.
 local function sub(name, cb)
   try(dataman.subscribe, name, root, function(_, value) pcall(cb, value) end)
 end
