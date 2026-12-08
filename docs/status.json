@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-08T20:10:35Z",
+  "updated": "2026-12-08T20:37:32Z",
   "milestone": "v1.0.1",
-  "summary": "Orbit 1.0.1 (sleep fix and tap on sleep) is built and reviewed; waiting for the owner to check it on the band (CP-13).",
+  "summary": "v1.0.1 is released with the sleep fix and tap to the sleep page; the owner field test continues.",
   "phases": [
     {
       "n": 0,
@@ -67,9 +67,9 @@
     {
       "id": "watchface",
       "name": "Watchface",
-      "progress": 90,
-      "state": "blocked",
-      "note": "Orbit 1.0.1 waiting for the band check (CP-13)"
+      "progress": 100,
+      "state": "done",
+      "note": "Orbit 1.0.1 released, checked on the band"
     },
     {
       "id": "design",
@@ -83,14 +83,14 @@
       "name": "CI and releases",
       "progress": 100,
       "state": "done",
-      "note": "Release v1.0.0 published, checksums verified"
+      "note": "Release v1.0.1 published"
     },
     {
       "id": "docs",
       "name": "Documentation",
       "progress": 100,
       "state": "done",
-      "note": "README and install guide for v1.0.0"
+      "note": "README and install guide for v1.0.1"
     }
   ]
 }

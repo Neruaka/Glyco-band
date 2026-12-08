@@ -6,7 +6,7 @@ Newest first. Each checkpoint has a status: `open`, `answered` or `closed`.
 <!-- checkpoints go below this line -->
 
 ## CP-13 — Install Orbit 1.0.1: sleep value and tap on sleep
-- **Status:** open
+- **Status:** closed
 - **Opened:** 2026-12-08
 
 ### Why

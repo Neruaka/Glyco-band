@@ -1,10 +1,10 @@
 # Project state
 
-_Last update: 2026-12-08 20:10 UTC_
+_Last update: 2026-12-08 20:37 UTC_
 
 ## Current milestone
 
-**v1.0.0 released** (2026-12-06): https://github.com/Neruaka/glyco-band/releases/tag/v1.0.0. Next: the owner's field test.
+**v1.0.1 released** (2026-12-08): https://github.com/Neruaka/glyco-band/releases/tag/v1.0.1. The field test continues.
 
 ## Gates
 
@@ -30,14 +30,13 @@ Owner field test, 3 days in: everything works except the sleep value.
 
 ## In progress
 
-- v1.0.1 on `fix/sleep-unit` (PR #4, reviewed, nothing blocking): sleep read as hours, native tap zone to the sleep page, compiler no longer runs adb.
+- Field test by the owner (`docs/testing/field-test.md`).
 
 ## Blocked
 
-- CP-13: the owner installs Orbit 1.0.1 and checks the sleep value and the tap.
+- Nothing.
 
 ## Next
 
-- On the CP-13 answer: merge PR #4, changelog, release v1.0.1. If the tap zone causes trouble, remove it and ship the sleep fix alone.
-- With the release: update `README.md`, `docs/install.md` and the sleep data source line of `docs/design/watchface.md`.
+- Field test findings → `fix/<topic>` branches and patch releases.
 - Open: possible Dexcom special codes of 13 or more (needs a sensor warm-up log).

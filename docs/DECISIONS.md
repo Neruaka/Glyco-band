@@ -133,3 +133,9 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context:** field test: a 6.9 h night showed as `0 h 07`. The owner also asked for a tap on sleep to open the band's sleep page; no Lua API for that was found, but the EasyFace compiler has a native `sleep` button action (`docs/research/watchface-tap-action.md`). The review found that the compiler uploads each build through adb and contains `shell rm` and `reboot` commands.
 - **Decision:** read `healthSleepDuration` as hours; add the native tap zone to Orbit only; compile from a temporary copy of the compiler without adb. The v1.0.1 release waits for the band check (CP-13).
 - **Consequences:** the tap and the sleep unit are unproven until CP-13. If the tap zone disturbs the face, it is removed and the sleep fix ships alone.
+
+## ADR-21 — v1.0.1 released
+
+- **Context:** CP-13, answered by the owner directly to the lead (2026-12-08): Orbit 1.0.1 installed, sleep value correct, tap opens the sleep page, glucose, age, steps and navigation work as before. The owner asked to publish.
+- **Decision:** merge PR #4 and publish v1.0.1 with the exact face tested on the band.
+- **Consequences:** the sleep unit (hours) and the native tap zone are confirmed on the 9 Pro.
