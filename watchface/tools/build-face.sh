@@ -4,6 +4,8 @@
 # Compiler: the environment variable EASYFACE_COMPILER is required: the WSL path of the
 # EasyFace command-line compiler, e.g. /mnt/c/<...>/EasyFace/Compiler.exe
 # Full compiler output goes to <out.face>.log. Nothing else on the Windows side is touched.
+# The compiler uploads every build with adb (and can run "shell rm" and "reboot") when adb.exe
+# sits next to it, so it runs from a temporary copy that has no adb. The install is not modified.
 # Compiler command (docs/research/easyface-cli.md): Compiler.exe -b <fprj> <output dir> <name.face> <id>
 set -euo pipefail
 
@@ -32,19 +34,32 @@ OUT_WIN="$(wslpath -w "$OUT_ABS")"
 echo "compiler: $COMPILER"
 echo "project:  $FPRJ_WIN"
 echo "output:   $OUT_WIN\\$NAME"
+SANDBOX="$(mktemp -d "$OUT_ABS/.compiler-XXXXXX")"
+trap 'rm -rf "$SANDBOX"' EXIT
+# Explicit list: nothing from adb is ever copied.
+cp "$COMPILER" "$SANDBOX/Compiler.exe"
+SRC_DIR="$(dirname "$COMPILER")"
+for f in DeviceInfo.db setting.xml; do
+  [ ! -f "$SRC_DIR/$f" ] || cp "$SRC_DIR/$f" "$SANDBOX/$f"
+done
+chmod +x "$SANDBOX/Compiler.exe"
+
 # Remove any previous output so a stale file can never be taken for a fresh build.
 rm -f "$OUT_ABS/$NAME"
 set +e
-"$COMPILER" -b "$FPRJ_WIN" "$OUT_WIN" "$NAME" "$FID" >"$LOG" 2>&1
+"$SANDBOX/Compiler.exe" -b "$FPRJ_WIN" "$OUT_WIN" "$NAME" "$FID" >"$LOG" 2>&1
 RC=$?
 set -e
 echo "exit code: $RC (log: $LOG)"
-grep -a -E "App found|Rpk packing|No Errors|Errors:|rror|warn" "$LOG" | head -20 || true
+grep -a -E "adb|App found|Rpk packing|No Errors|Errors:|rror|warn" "$LOG" | head -20 || true
 if [ "$RC" -ne 0 ]; then
   echo "error: the compiler failed (exit code $RC), see $LOG" >&2; exit 2
 fi
 if grep -a -q -E "Errors: *[1-9]|Unhandled Exception|Rpk packing failed" "$LOG"; then
   echo "error: the compiler reported errors, see $LOG" >&2; exit 2
+fi
+if grep -a -q "Upload is complete" "$LOG"; then
+  echo "error: the compiler uploaded through adb (is adb on the Windows PATH?), see $LOG" >&2; exit 2
 fi
 if [ ! -f "$OUT_ABS/$NAME" ]; then
   echo "error: no .face produced at $OUT_ABS/$NAME (see $LOG)" >&2; exit 2
