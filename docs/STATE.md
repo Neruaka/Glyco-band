@@ -1,6 +1,6 @@
 # Project state
 
-_Last update: 2026-12-08 20:00 UTC_
+_Last update: 2026-12-08 20:10 UTC_
 
 ## Current milestone
 
@@ -30,13 +30,14 @@ Owner field test, 3 days in: everything works except the sleep value.
 
 ## In progress
 
-- Field test by the owner (CP-09 item 6, `docs/testing/field-test.md`): Gadgetbridge over several days, sleep after a night, steps, heart rate, notifications, disconnections, band battery.
+- v1.0.1 on `fix/sleep-unit` (PR #4, reviewed, nothing blocking): sleep read as hours, native tap zone to the sleep page, compiler no longer runs adb.
 
 ## Blocked
 
-- Nothing. The team is stopped; the next work depends on the field test feedback.
+- CP-13: the owner installs Orbit 1.0.1 and checks the sleep value and the tap.
 
 ## Next
 
-- Field test findings → `fix/<topic>` branches and patch releases (v1.0.x).
-- Open questions: sleep unit after scaling (needs a night of data); possible Dexcom special codes of 13 or more (needs a sensor warm-up log); APK signing secrets in CI (owner decision, not needed for local releases).
+- On the CP-13 answer: merge PR #4, changelog, release v1.0.1. If the tap zone causes trouble, remove it and ship the sleep fix alone.
+- With the release: update `README.md`, `docs/install.md` and the sleep data source line of `docs/design/watchface.md`.
+- Open: possible Dexcom special codes of 13 or more (needs a sensor warm-up log).

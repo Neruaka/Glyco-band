@@ -127,3 +127,9 @@ Format: `## ADR-NN — Title`, then Context, Options, Decision, Consequences.
 - **Context:** the owner asked for a larger date, age line and bottom row (CP-11), then a larger and bolder date and age line (CP-12).
 - **Decision:** date 21 px demibold, age line 18 px demibold (moved 13 px lower to keep clear of the ring marker and ends), bottom row values 22 px and icons 22 px. Time, glucose value and ring are frozen by a test. `MiSans-Demibold` is confirmed on the band (CP-12: visibly bolder).
 - **Consequences:** the owner gave the go for v1.0.0 with this face (CP-12).
+
+## ADR-20 — v1.0.1: sleep in hours, native tap zone, compiler without adb
+
+- **Context:** field test: a 6.9 h night showed as `0 h 07`. The owner also asked for a tap on sleep to open the band's sleep page; no Lua API for that was found, but the EasyFace compiler has a native `sleep` button action (`docs/research/watchface-tap-action.md`). The review found that the compiler uploads each build through adb and contains `shell rm` and `reboot` commands.
+- **Decision:** read `healthSleepDuration` as hours; add the native tap zone to Orbit only; compile from a temporary copy of the compiler without adb. The v1.0.1 release waits for the band check (CP-13).
+- **Consequences:** the tap and the sleep unit are unproven until CP-13. If the tap zone disturbs the face, it is removed and the sleep fix ships alone.
