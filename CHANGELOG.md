@@ -6,6 +6,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-08
+
+### Added
+
+- Orbit watchface: tapping the sleep icon or value opens the band's sleep page.
+
+### Fixed
+
+- Orbit watchface: sleep duration is now read in hours, so it is displayed correctly.
+- Building the compiled watchface no longer lets the compiler run `adb`.
+
 ## [1.0.0] - 2026-12-06
 
 First release. Shows the current glucose reading, its trend and its age on the Xiaomi Smart Band 9 Pro, without any cloud service.
