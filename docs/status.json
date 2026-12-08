@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-06T17:42:57Z",
-  "milestone": "v1.0.0",
-  "summary": "v1.0.0 is released with the signed app and the Orbit watchface; the owner field test is in progress.",
+  "updated": "2026-12-08T20:00:11Z",
+  "milestone": "v1.0.1",
+  "summary": "Field test feedback: fixing the sleep value on Orbit and checking whether a tap can open the band sleep page.",
   "phases": [
     {
       "n": 0,
@@ -67,9 +67,9 @@
     {
       "id": "watchface",
       "name": "Watchface",
-      "progress": 100,
-      "state": "done",
-      "note": "Orbit v1.0.0 released"
+      "progress": 80,
+      "state": "in progress",
+      "note": "Fixing the sleep unit (v1.0.1)"
     },
     {
       "id": "design",
